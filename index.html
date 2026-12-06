@@ -362,12 +362,12 @@ $('#sres').addEventListener('click', async e => {
 /* ---------- Plataformas ---------- */
 async function loadProviderList(){
   if (D) return D.providers;
-  const c = store.get('quevemos.provlist', null);
+  const c = store.get('quevemos.provlist2', null);
   if (c && Date.now() - c.t < 7 * 864e5) return c.list;
   const r = await tmdb('/watch/providers/movie', { watch_region: REGION });
   const list = (r.results || []).sort((a, b) => (a.display_priorities?.[REGION] ?? 99) - (b.display_priorities?.[REGION] ?? 99))
     .slice(0, 20).map(p => ({ id: p.provider_id, name: p.provider_name, logo: p.logo_path }));
-  store.set('quevemos.provlist', { t: Date.now(), list });
+  store.set('quevemos.provlist2', { t: Date.now(), list });
   return list;
 }
 async function renderPlatPicker(){
@@ -695,6 +695,11 @@ $('#refAll').onclick = async () => {
 
 render();
 if (!key) openSettings();
+// Completa logos de plataformas elegidas con versiones anteriores
+if (!D && key && myPlats.some(p => !p.logo)) loadProviderList().then(list => {
+  myPlats = myPlats.map(p => ({ ...p, logo: p.logo || list.find(x => x.id === p.id)?.logo || '' }));
+  store.set('quevemos.plats', myPlats); renderPlatRow();
+}).catch(() => {});
 }
 </script>
 </body>
