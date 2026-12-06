@@ -338,7 +338,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261207002538';
+const VERSION = '20261207002903';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 let key = D ? 'demo' : store.get('quevemos.key', '');
@@ -1161,7 +1161,7 @@ $('#faClose').onclick = () => $('#faDlg').close();
 const SB_URL = 'https://ovhiwpequcgklrguscmf.supabase.co', SB_KEY = 'sb_publishable_n5h96dAbVe4driXUkliD0g_H4V8prvv';
 let sb = null;
 try { if (!D && window.supabase) sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } }); } catch {}
-let user = null, syncT = null;
+let user = null, syncT = null, syncErr = '';
 let gone = store.get('quevemos.gone', []);
 let platsT = store.get('quevemos.platsT', 0);
 const kOf = i => i.type + i.id, tOf = i => i.mod || i.added || 0;
@@ -1170,7 +1170,8 @@ async function doPush(){
   if (!sb || !user) return;
   const data = { items, gone, plats: myPlats, platsT, nope: nope.slice(-300), key, cat2: cat };
   const { error } = await sb.from('library').upsert({ user_id: user.id, data, updated_at: new Date().toISOString() });
-  if (error) toast('No se pudo sincronizar: ' + error.message);
+  if (error) { syncErr = [error.code, error.message, error.details, error.hint].filter(Boolean).join(' · '); toast('No se pudo sincronizar: ' + error.message); }
+  else syncErr = '';
 }
 function merge(r){
   r = r || {};
@@ -1198,7 +1199,7 @@ async function pull(){
   pulling = true;
   try {
     const { data, error } = await sb.from('library').select('data').eq('user_id', user.id).maybeSingle();
-    if (error) { toast('No se pudo sincronizar: ' + error.message); return; }
+    if (error) { syncErr = [error.code, error.message, error.details, error.hint].filter(Boolean).join(' · '); toast('No se pudo sincronizar: ' + error.message); return; }
     merge(data?.data); render(); await doPush();
   } finally { pulling = false; }
 }
@@ -1211,6 +1212,7 @@ function renderAcct(){
   if (!sb) { b.innerHTML = '<p>No se pudo cargar la cuenta. Revisa la conexión y recarga.</p>'; return; }
   b.innerHTML = user
     ? `<p>Tu cuenta: <b>${esc(user.email)}</b>. Tu lista, estrellas, plataformas y clave se guardan en la nube y las ves igual en todos tus dispositivos.</p>
+       ${syncErr ? `<p style="color:#d4502b">Último error: ${esc(syncErr)}</p>` : ''}
        <div class="wrapc"><button class="db" id="syncNow">Sincronizar ahora</button><button class="db" id="logout">Cerrar sesión</button></div>`
     : `<p><b>Tu cuenta.</b> Entra para tener la misma lista en el móvil y el ordenador (y no volver a poner la clave).</p>
        <input id="em" type="email" placeholder="Email" autocomplete="email" autocapitalize="off">
@@ -1230,7 +1232,7 @@ $('#acct').addEventListener('click', async e => {
     toast('Dentro. Sincronizando…');
   }
   if (id === 'logout') { await sb.auth.signOut(); toast('Sesión cerrada (tu lista sigue en este dispositivo)'); }
-  if (id === 'syncNow') { await pull(); toast('Sincronizado'); }
+  if (id === 'syncNow') { await pull(); renderAcct(); if (!syncErr) toast('Sincronizado'); }
 });
 async function initAuth(){
   if (!sb) return;
