@@ -265,7 +265,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261206203358';
+const VERSION = '20261206203622';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 let key = D ? 'demo' : store.get('quevemos.key', '');
@@ -347,7 +347,7 @@ async function fetchFull(type, id){
     year: date ? date.slice(0, 4) : '', people: [...new Set(people)].slice(0, 3),
     cast: (d.credits?.cast || []).slice(0, 3).map(c => c.name), genres: (d.genres || []).map(g => g.name).slice(0, 2),
     length: isMovie ? (d.runtime ? d.runtime + ' min' : '') : (d.number_of_seasons ? d.number_of_seasons + (d.number_of_seasons > 1 ? ' temporadas' : ' temporada') : ''),
-    rating: d.vote_average ? Math.round(d.vote_average * 10) / 10 : null, poster: d.poster_path || '',
+    rating: d.vote_average ? Math.round(d.vote_average * 10) / 10 : null, poster: d.poster_path || '', overview: d.overview || '',
     imdb: d.external_ids?.imdb_id || '', prov: providersFrom(d['watch/providers']), checked: Date.now()
   };
 }
@@ -467,7 +467,13 @@ $('#sres').addEventListener('click', async e => {
   const p = e.target.closest('.row[data-person]');
   if (p) { const id = D ? p.dataset.person : +p.dataset.person; showPerson(id, p.dataset.pn); $('#sres').scrollTop = 0; return; }
   const r = e.target.closest('.row[data-id]'); if (!r) return;
-  await add(r.dataset.t, +r.dataset.id); drawResults();
+  const t = r.dataset.t, id = +r.dataset.id;
+  if (e.target.closest('.ab')) { if (!e.target.closest('.ab').classList.contains('on')) { await add(t, id); drawResults(); } return; }
+  const x = lastRes.find(z => z.media_type === t && z.id === id); if (!x) return;
+  const date = x.release_date || x.first_air_date || '';
+  openDetail(t + id, { type: t, id, title: x.title || x.name, year: String(date).slice(0, 4), date: String(date).length > 4 ? date : '',
+    rating: x.vote_average ? Math.round(x.vote_average * 10) / 10 : null, overview: x.overview || '', backdrop: x.backdrop_path || '',
+    poster: x.poster_path || '', genres: (x.genre_ids || []).map(g => genreMap?.[g]).filter(Boolean), plats: [], recFrom: [], people: [] });
 });
 
 /* ---------- Plataformas ---------- */
@@ -634,48 +640,59 @@ function card(c, forYou, small, upcoming){
   </button>`;
 }
 /* ---------- Ficha de detalle ---------- */
-let lastPool = new Map(), detKey = '', faCache = {};
-function openDetail(k){
-  const c = lastPool.get(k); if (!c) return;
-  detKey = k; drawDetail();
+let lastPool = new Map(), detKey = '', detObj = null, faCache = {}, fullCache = {};
+function openDetail(k, obj){
+  const c = obj || lastPool.get(k); if (!c) return;
+  detKey = k; detObj = c; drawDetail();
   if (!$('#det').open) $('#det').showModal();
+  $('#det').scrollTop = 0;
   loadTrailer(c);
   if (!(k in faCache)) { faCache[k] = ''; findFA(c.type, c.id).then(u => { faCache[k] = u; if (detKey === k) drawDetail(); }); }
+  if (!(k in fullCache)) { fullCache[k] = null; fetchFull(c.type, c.id).then(f => { fullCache[k] = f; if (detKey === k) drawDetail(); }).catch(() => {}); }
 }
 function drawDetail(){
-  const c = lastPool.get(detKey); if (!c) return;
+  const c = detObj; if (!c) return;
+  const k = detKey, f = fullCache[k], fa = faCache[k];
   const has = items.some(i => i.type === c.type && i.id === c.id);
   const reason = c.sc?.why || c.sc?.gwhy;
-  const meta = [c.type === 'movie' ? 'Película' : 'Serie', c.year, c.rating && '★ ' + c.rating, c.date && c.date > daysAgo(0) && 'Estreno ' + fdate(c.date)].filter(Boolean).join(' · ');
-  const img = c.backdrop ? `<img src="${IMG}w780${esc(c.backdrop)}" alt="">` : c.poster ? `<img src="${IMG}w500${esc(c.poster)}" alt="" style="object-position:center 20%">` : ph(c.title);
-  const plats = (c.plats || []).map(n => myPlats.find(p => p.name === n) || { name: n }).map(p => tag(p)).join('');
-  const k = detKey, fa = faCache[k];
+  const rating = c.rating || f?.rating;
+  const meta = [c.type === 'movie' ? 'Película' : 'Serie', c.year || f?.year, f?.length, rating && '★ ' + rating, c.date && c.date > daysAgo(0) && 'Estreno ' + fdate(c.date)].filter(Boolean).join(' · ');
+  const bd = c.backdrop, pst = c.poster || f?.poster;
+  const img = bd ? `<img src="${IMG}w780${esc(bd)}" alt="">` : pst ? `<img src="${IMG}w500${esc(pst)}" alt="" style="object-position:center 20%">` : ph(c.title);
+  const platList = f ? (f.prov?.flat || []) : (c.plats || []).map(n => myPlats.find(p => p.name === n) || { name: n });
+  const rent = f && !platList.length ? (f.prov?.rent || []).slice(0, 3) : [];
+  const plats = platList.map(p => tag(p)).join('') + (rent.length ? '<span class="m">Alquiler o compra:</span>' + rent.map(p => tag(p, true)).join('') : '');
+  const who = f?.people?.length ? `${c.type === 'movie' ? 'Dir. ' : 'Creada por '}${f.people.map(p => `<button class="plink" data-who="${esc(p)}">${esc(p)}</button>`).join(', ')}` : '';
+  const overview = c.overview || f?.overview || '';
   $('#det').innerHTML = `<div class="dimg">${img}<button class="dx" data-d="close" aria-label="Cerrar">${ICON.x}</button></div>
     <div class="dbody">
       <h2>${esc(c.title)}</h2><div class="m">${esc(meta)}</div>
+      ${who ? `<div class="m" style="margin-top:4px">${who}</div>` : ''}
+      ${f?.cast?.length ? `<div class="m">Con ${esc(f.cast.join(', '))}</div>` : ''}
       ${reason ? `<div class="why">${esc(reason)}</div>` : ''}
-      ${plats ? `<div class="tags">${plats}</div>` : ''}
-      ${c.overview ? `<p>${esc(c.overview)}</p>` : ''}
+      ${plats ? `<div class="tags">${plats}</div>` : f ? '<div class="m" style="margin-top:10px">No está en plataformas en España ahora mismo</div>' : ''}
+      ${overview ? `<p>${esc(overview)}</p>` : ''}
       <div class="dact">
         <button class="w${has ? ' done' : ''}" data-d="add">${has ? ICON.check + ' En tu lista' : ICON.plus + ' Añadir a mi lista'}</button>
         ${trailers[k] ? `<a href="${esc(trailers[k])}" target="_blank" rel="noopener">▶ Tráiler</a>` : ''}
         <a class="f" href="${esc(fa || faSearch(c))}" target="_blank" rel="noopener">FilmAffinity</a>
-        ${has ? '' : '<button data-d="nope">No me interesa</button>'}
+        ${has || !lastPool.has(k) ? '' : '<button data-d="nope">No me interesa</button>'}
       </div>
     </div>`;
 }
 $('#det').addEventListener('click', async e => {
   if (e.target === $('#det')) { $('#det').close(); return; }
+  const w = e.target.closest('[data-who]'); if (w) { $('#det').close(); openSearch(w.dataset.who); return; }
   const b = e.target.closest('[data-d]'); if (!b) return;
-  const c = lastPool.get(detKey); if (!c) return;
+  const c = detObj; if (!c) return;
   if (b.dataset.d === 'close') $('#det').close();
-  if (b.dataset.d === 'add' && !b.classList.contains('done')) { await add(c.type, c.id); drawDetail(); }
+  if (b.dataset.d === 'add' && !b.classList.contains('done')) { await add(c.type, c.id); drawDetail(); if (!$('#srch').hidden) drawResults(); }
   if (b.dataset.d === 'nope') {
     nope.push({ type: c.type, id: c.id, genres: c.genres || [] }); store.set('quevemos.nope', nope.slice(-300)); push();
     $('#det').close(); renderHome(); toast('Vale, no te lo vuelvo a sugerir');
   }
 });
-$('#det').addEventListener('close', () => { detKey = ''; });
+$('#det').addEventListener('close', () => { detKey = ''; detObj = null; });
 function renderHome(){
   if (ui.view !== 'home') return;
   const pend = items.filter(i => !i.seen && (!ui.plat || (i.prov?.flat || []).some(p => p.name === ui.plat))).slice(0, 4);
