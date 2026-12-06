@@ -197,7 +197,7 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 </nav>
 
 <style>
-.srch{position:fixed;inset:0;background:var(--sheet);z-index:30;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+.srch{position:fixed;inset:0;background:var(--sheet);z-index:32;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
 .sbar{display:flex;gap:10px;align-items:center;padding:14px 18px;max-width:640px;width:100%;margin:0 auto}
 .sbar label{flex:1;display:flex;align-items:center;gap:10px;height:54px;border-radius:20px;background:var(--s2);padding:0 16px;color:var(--mute)}
 .sbar input{flex:1;background:none;border:0;outline:none;font-size:17px;color:var(--ink)}
@@ -210,6 +210,10 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .pchips{margin-bottom:14px}.pchips .chip{height:36px;font-size:13px}
 .bds{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.bd{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--s3);color:var(--txt2)}
 .bd.ok{background:var(--ok);color:#0b2a1a}.bd img{width:14px;height:14px;border-radius:4px}
+.tiles{padding-top:12px}.tile{flex:0 0 150px;height:96px;border-radius:18px;padding:12px;display:flex;flex-direction:column;justify-content:flex-end;text-align:left;color:#fff;scroll-snap-align:start;box-shadow:0 8px 18px var(--sh2)}
+.tile b{font-size:15px;line-height:1.15;font-weight:700;letter-spacing:-.01em}.tile small{font-size:11px;opacity:.85;margin-top:3px}
+.ctitle{font:700 24px/1.15 Inter;letter-spacing:-.025em;margin:4px 0 8px}.cblurb{font-size:15px;line-height:1.5;color:var(--txt2);margin:0 0 10px}
+#page{z-index:31}
 .sug{margin:0 0 14px;color:var(--mute);font-size:14px}.sug span{display:block;margin-bottom:8px}.sug .chip{background:var(--s2);color:var(--ink);font-weight:600}
 .sres .row .ab{margin-left:auto;flex:none}
 #dlg{margin:auto auto 0;width:100%;max-width:640px;max-height:88vh;border-radius:30px 30px 0 0;padding:0 22px calc(22px + env(safe-area-inset-bottom));overflow:auto}
@@ -264,6 +268,10 @@ dialog .chip{background:var(--s3);color:var(--mute)}dialog .chip.on{background:v
 .toast{position:fixed;left:50%;bottom:calc(84px + max(12px,calc(env(safe-area-inset-bottom) - 14px)));transform:translateX(-50%);background:var(--ink);color:var(--sheet);padding:12px 18px;border-radius:999px;font-size:14px;font-weight:500;opacity:0;transition:opacity .2s;pointer-events:none;z-index:40;white-space:nowrap;max-width:calc(100% - 28px);overflow:hidden;text-overflow:ellipsis}
 .toast.show{opacity:1}
 </style>
+<div class="srch" id="page" hidden>
+  <div class="sbar"><button class="link" data-pback>← Explorar</button></div>
+  <div class="sres" id="pres"></div>
+</div>
 <div class="srch" id="srch" hidden>
   <div class="sbar">
     <label><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input id="q" type="text" placeholder="Película, serie, director…" autocomplete="off" enterkeyhint="search"></label>
@@ -317,7 +325,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261206212414';
+const VERSION = '20261206213235';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 let key = D ? 'demo' : store.get('quevemos.key', '');
@@ -1007,7 +1015,7 @@ function renderHome(){
     <div><b>${esc(i.title)}</b><small>${esc([(i.prov?.flat || [])[0]?.name || 'Sin plataforma', i.length].filter(Boolean).join(' · '))}</small></div></div>`).join('')
     : `<div class="row" style="padding:16px;color:var(--mute)">Nada pendiente. Toca + para añadir.</div>`;
   const heroBox = $('#homeHero'), body = $('#homeBody');
-  heroBox.innerHTML = ''; $('.top [data-q7]')?.classList.toggle('on', ui.q7);
+  heroBox.innerHTML = colTiles(); $('.top [data-q7]')?.classList.toggle('on', ui.q7);
   if (!key) { body.innerHTML = `<div class="hint"><b>Falta la clave de TMDB</b>Ponla en Ajustes, o entra con tu cuenta.<br><button class="pill light" data-go="settings">Abrir ajustes</button></div>`; return; }
   if (!myPlats.length) { body.innerHTML = `<div class="hint"><b>¿Qué plataformas tienes?</b>Márcalas y aquí verás lo nuevo de cada una.<br><button class="pill light" data-go="settings">Elegir plataformas</button></div>`; return; }
   if (!home.data || !home.data.porPlat) {
@@ -1035,6 +1043,7 @@ function renderHome(){
   body.innerHTML = out;
 }
 $('#v-home').addEventListener('click', e => {
+  const col = e.target.closest('[data-col]'); if (col) { openCol(col.dataset.col); return; }
   const b = e.target.closest('[data-h="add"]');
   if (b) { if (!b.classList.contains('done')) add(b.dataset.t, +b.dataset.id); return; }
   if (e.target.closest('a')) return;
@@ -1217,6 +1226,129 @@ $('#upd').onclick = () => { location.replace(location.pathname + '?v=' + Date.no
 setTimeout(checkUpdate, 1500);
 
 
+/* ---------- Colecciones ---------- */
+const COLS = [
+  { id: 'palma', title: 'Palmas de Oro', sub: 'Cannes, 2000–2025', blurb: 'Las ganadoras del gran premio de Cannes en lo que va de siglo: del cine social de los Dardenne y Loach al Parásitos de Bong Joon-ho.', items: [
+    ['It Was Just an Accident', 2025], ['Anora', 2024], ['Anatomy of a Fall', 2023], ['Triangle of Sadness', 2022], ['Titane', 2021], ['Parasite', 2019], ['Shoplifters', 2018],
+    ['The Square', 2017], ['I, Daniel Blake', 2016], ['Dheepan', 2015], ['Winter Sleep', 2014], ['Blue Is the Warmest Color', 2013], ['Amour', 2012], ['The Tree of Life', 2011],
+    ['Uncle Boonmee Who Can Recall His Past Lives', 2010], ['The White Ribbon', 2009], ['The Class', 2008], ['4 Months, 3 Weeks and 2 Days', 2007], ['The Wind That Shakes the Barley', 2006],
+    ['L\'Enfant', 2005], ['Fahrenheit 9/11', 2004], ['Elephant', 2003], ['The Pianist', 2002], ['The Son\'s Room', 2001], ['Dancer in the Dark', 2000]] },
+  { id: 'leon', title: 'Leones de Oro', sub: 'Venecia, 2000–2025', blurb: 'El premio mayor de la Mostra: un palmarés que mezcla autores consagrados con descubrimientos de Irán, Rusia o Filipinas.', items: [
+    ['Father Mother Sister Brother', 2025], ['The Room Next Door', 2024], ['Poor Things', 2023], ['All the Beauty and the Bloodshed', 2022], ['Happening', 2021], ['Nomadland', 2020],
+    ['Joker', 2019], ['Roma', 2018], ['The Shape of Water', 2017], ['The Woman Who Left', 2016], ['From Afar', 2015], ['A Pigeon Sat on a Branch Reflecting on Existence', 2014],
+    ['Pietà', 2012], ['Faust', 2011], ['Somewhere', 2010], ['Lebanon', 2009], ['The Wrestler', 2008], ['Lust, Caution', 2007], ['Still Life', 2006], ['Brokeback Mountain', 2005],
+    ['Vera Drake', 2004], ['The Return', 2003], ['The Magdalene Sisters', 2002], ['Monsoon Wedding', 2001], ['The Circle', 2000]] },
+  { id: 'oso', title: 'Osos de Oro', sub: 'Berlinale, 2002–2025', blurb: 'Berlín premia el cine más político y arriesgado de los tres grandes festivales. Aquí está Alcarràs, Nader y Simin o Taxi Teherán.', items: [
+    ['Dreams', 2024], ['Dahomey', 2024], ['On the Adamant', 2023], ['Alcarràs', 2022], ['Bad Luck Banging or Loony Porn', 2021], ['There Is No Evil', 2020], ['Synonyms', 2019],
+    ['Touch Me Not', 2018], ['On Body and Soul', 2017], ['Fire at Sea', 2016], ['Taxi', 2015], ['Black Coal, Thin Ice', 2014], ['Child\'s Pose', 2013], ['Caesar Must Die', 2012],
+    ['A Separation', 2011], ['Honey', 2010], ['The Milk of Sorrow', 2009], ['Elite Squad', 2007], ['Tuya\'s Marriage', 2006], ['Grbavica', 2006], ['Head-On', 2004], ['In This World', 2002], ['Spirited Away', 2001], ['Bloody Sunday', 2002]] },
+  { id: 'goya', title: 'Goya a mejor película', sub: '2004–2025', blurb: 'Dos décadas del premio grande del cine español, de Te doy mis ojos a El 47.', items: [
+    ['El 47', 2024], ['La infiltrada', 2024], ['La sociedad de la nieve', 2023], ['As bestas', 2022], ['El buen patrón', 2021], ['Las niñas', 2020], ['Dolor y gloria', 2019],
+    ['Campeones', 2018], ['La librería', 2017], ['Tarde para la ira', 2016], ['Truman', 2015], ['La isla mínima', 2014], ['Vivir es fácil con los ojos cerrados', 2013],
+    ['Blancanieves', 2012], ['No habrá paz para los malvados', 2011], ['Pa negre', 2010], ['Celda 211', 2009], ['Camino', 2008], ['La soledad', 2007], ['Volver', 2006],
+    ['La vida secreta de las palabras', 2005], ['Mar adentro', 2004], ['Te doy mis ojos', 2003]] },
+  { id: 'nv', title: 'Nouvelle Vague', sub: 'Francia, 1958–1969', blurb: 'Jóvenes críticos de Cahiers du Cinéma que salieron a la calle con cámara al hombro y cambiaron el cine: Godard, Truffaut, Varda, Rohmer, Resnais, Chabrol.', items: [
+    ['Les Quatre Cents Coups', 1959], ['À bout de souffle', 1960], ['Hiroshima mon amour', 1959], ['Le Beau Serge', 1958], ['Tirez sur le pianiste', 1960], ['L\'Année dernière à Marienbad', 1961],
+    ['Une femme est une femme', 1961], ['Paris nous appartient', 1961], ['Jules et Jim', 1962], ['Cléo de 5 à 7', 1962], ['Vivre sa vie', 1962], ['Le Mépris', 1963],
+    ['Bande à part', 1964], ['Les Parapluies de Cherbourg', 1964], ['Alphaville', 1965], ['Pierrot le fou', 1965], ['Le Bonheur', 1965], ['La Collectionneuse', 1967],
+    ['Baisers volés', 1968], ['Ma nuit chez Maud', 1969]] },
+  { id: 'thriller', title: 'Clásicos del thriller', sub: 'De Lang a Fincher', blurb: 'Suspense de manual: Hitchcock, el noir de los cuarenta, la paranoia de los setenta y los asesinos en serie de los noventa.', items: [
+    ['M', 1931], ['Double Indemnity', 1944], ['The Third Man', 1949], ['The Wages of Fear', 1953], ['Rear Window', 1954], ['Les Diaboliques', 1955], ['Vertigo', 1958],
+    ['North by Northwest', 1959], ['Psycho', 1960], ['Blow-Up', 1966], ['Le Samouraï', 1967], ['Le Cercle Rouge', 1970], ['Klute', 1971], ['The French Connection', 1971],
+    ['The Conversation', 1974], ['Chinatown', 1974], ['Taxi Driver', 1976], ['Blood Simple', 1984], ['The Silence of the Lambs', 1991], ['Se7en', 1995], ['Memories of Murder', 2003], ['Zodiac', 2007]] },
+  { id: 'exist', title: 'Existencialismo y cine', sub: 'Sentido, vacío, muerte', blurb: 'Películas que se preguntan para qué vivimos: el silencio de Dios en Bergman, la incomunicación en Antonioni, la búsqueda en Tarkovski o Kiarostami.', items: [
+    ['Ikiru', 1952], ['The Seventh Seal', 1957], ['Wild Strawberries', 1957], ['L\'Avventura', 1960], ['La Dolce Vita', 1960], ['La Notte', 1961], ['L\'Eclisse', 1962],
+    ['Winter Light', 1963], ['8½', 1963], ['The Fire Within', 1963], ['Persona', 1966], ['Solaris', 1972], ['The Passenger', 1975], ['Mirror', 1975], ['Stalker', 1979],
+    ['Paris, Texas', 1984], ['Taste of Cherry', 1997], ['Synecdoche, New York', 2008], ['Drive My Car', 2021], ['Perfect Days', 2023]] },
+  { id: 'neo', title: 'Neorrealismo italiano', sub: '1943–1957', blurb: 'La Italia de la posguerra rodada en la calle y con actores no profesionales: Rossellini, De Sica, Visconti y el primer Fellini.', items: [
+    ['Ossessione', 1943], ['Rome, Open City', 1945], ['Paisan', 1946], ['Shoeshine', 1946], ['Germany, Year Zero', 1948], ['Bicycle Thieves', 1948], ['La terra trema', 1948],
+    ['Bitter Rice', 1949], ['Stromboli', 1950], ['Bellissima', 1951], ['Umberto D.', 1952], ['I Vitelloni', 1953], ['La Strada', 1954], ['Il Tetto', 1956], ['Nights of Cabiria', 1957]] },
+  { id: 'best26', title: 'Lo mejor de 2026', sub: 'según la nota', blurb: 'Las películas de este año mejor valoradas en TMDB, con un mínimo de votos para que la nota signifique algo.', disc: { 'primary_release_year': 2026, 'vote_count.gte': 80, sort_by: 'vote_average.desc', without_genres: '99,10770' } },
+  { id: 'best25', title: 'Lo mejor de 2025', sub: 'según la nota', blurb: 'Lo mejor valorado del año pasado, por si se te escapó algo.', disc: { 'primary_release_year': 2025, 'vote_count.gte': 300, sort_by: 'vote_average.desc', without_genres: '99,10770' } },
+  { id: 'kr', title: 'Cine coreano', sub: 'del siglo XXI', blurb: 'De Park Chan-wook y Bong Joon-ho a Hong Sang-soo y Lee Chang-dong: la cinematografía más vital de las últimas décadas.', disc: { with_origin_country: 'KR', 'primary_release_date.gte': '2000-01-01', 'vote_count.gte': 250, sort_by: 'vote_average.desc', without_genres: '16,99' } },
+  { id: 'jp', title: 'Japón clásico', sub: '1945–1975', blurb: 'La edad de oro de Ozu, Kurosawa, Mizoguchi, Naruse y Kobayashi.', disc: { with_origin_country: 'JP', 'primary_release_date.gte': '1945-01-01', 'primary_release_date.lte': '1975-12-31', 'vote_count.gte': 120, sort_by: 'vote_average.desc', without_genres: '16' } },
+  { id: 'ir', title: 'Cine iraní', sub: 'Kiarostami, Panahi, Farhadi', blurb: 'Un cine que hace mucho con poco y casi siempre bajo censura.', disc: { with_origin_country: 'IR', 'vote_count.gte': 60, sort_by: 'vote_average.desc', without_genres: '99' } },
+  { id: 'ar', title: 'Cine argentino', sub: 'del siglo XXI', blurb: 'De Lucrecia Martel a Mariano Llinás, pasando por los thrillers de Campanella o Trapero.', disc: { with_origin_country: 'AR', 'primary_release_date.gte': '2000-01-01', 'vote_count.gte': 120, sort_by: 'vote_average.desc', without_genres: '99,16' } }
+];
+let colRes = store.get('quevemos.colres', {});
+const colData = {};
+let colOpen = null;
+async function resolveTitle(t, y){
+  const k = t + '|' + y;
+  if (colRes[k] !== undefined) return colRes[k];
+  if (D) { const c = D.catalog.find(x => nrm(x.title) === nrm(t) || (x.original && nrm(x.original) === nrm(t))); return c ? { media_type: c.type, id: c.id, title: c.title, release_date: c.year, poster_path: '', vote_average: c.rating } : { media_type: 'movie', id: 0, title: t, release_date: String(y), poster_path: '' }; }
+  const pick = r => (r.results || [])[0];
+  let x = null;
+  for (const yy of [y, y - 1, y + 1, null]) {
+    const r = await tmdb('/search/movie', yy ? { query: t, primary_release_year: yy } : { query: t }).catch(() => ({}));
+    x = pick(r); if (x) break;
+  }
+  const v = x ? { media_type: 'movie', id: x.id, title: x.title, original_title: x.original_title, release_date: x.release_date || '', poster_path: x.poster_path || '', backdrop_path: x.backdrop_path || '', overview: x.overview || '', vote_average: x.vote_average, genre_ids: x.genre_ids || [] } : null;
+  colRes[k] = v; store.set('quevemos.colres', colRes);
+  return v;
+}
+async function loadCol(c){
+  if (colData[c.id]) return colData[c.id];
+  let works;
+  if (c.items) works = (await Promise.all(c.items.map(([t, y]) => resolveTitle(t, y)))).filter(Boolean);
+  else if (D) works = [];
+  else {
+    const [a, b] = await Promise.all([1, 2].map(p => tmdb('/discover/movie', { ...c.disc, page: p }).catch(() => ({}))));
+    works = [...(a.results || []), ...(b.results || [])].map(x => ({ media_type: 'movie', id: x.id, title: x.title, original_title: x.original_title, release_date: x.release_date || '', poster_path: x.poster_path || '', backdrop_path: x.backdrop_path || '', overview: x.overview || '', vote_average: x.vote_average, genre_ids: x.genre_ids || [] }));
+  }
+  const seen = new Set(); works = works.filter(w => !w.id || (!seen.has(w.id) && seen.add(w.id)));
+  colData[c.id] = works;
+  Promise.all(works.filter(w => w.id).map(w => provOf('movie', w.id))).then(() => { if (colOpen?.c.id === c.id) drawCol(); });
+  return works;
+}
+function colTiles(){
+  return `<div class="shh"><h2>Colecciones</h2></div><div class="rail tiles">${COLS.map(c => `<button class="tile" data-col="${c.id}" style="background:${tint(c.title + 'col')}"><b>${esc(c.title)}</b><small>${esc(c.sub)}</small></button>`).join('')}</div>`;
+}
+async function openCol(id){
+  const c = COLS.find(x => x.id === id); if (!c) return;
+  colOpen = { c, filter: 'all', sort: c.items ? 'list' : 'rating', loading: true };
+  $('#page').hidden = false; $('#page').scrollTop = 0; drawCol();
+  await loadCol(c); colOpen.loading = false; drawCol();
+}
+function drawCol(){
+  const S = colOpen; if (!S) return;
+  const c = S.c, all = colData[c.id] || [];
+  const own = w => items.find(i => i.type === 'movie' && i.id === w.id);
+  const mineOf = w => (provCache['movie' + w.id] || []).filter(p => myPlats.some(m => m.id === p.id || m.name === p.name));
+  let list = all.slice();
+  if (S.filter === 'plats') list = list.filter(w => mineOf(w).length);
+  if (S.filter === 'miss') list = list.filter(w => !own(w)?.seen);
+  if (S.sort === 'rating') list.sort((a, b) => (b.vote_average || 0) - (a.vote_average || 0));
+  if (S.sort === 'year') list.sort((a, b) => (a.release_date || '').localeCompare(b.release_date || ''));
+  const nSeen = all.filter(w => own(w)?.seen).length, nPlat = all.filter(w => mineOf(w).length).length;
+  const chip = (on, attr, label) => `<button class="chip${on ? ' on' : ''}" ${attr}>${label}</button>`;
+  $('#pres').innerHTML = `<h2 class="ctitle">${esc(c.title)}</h2><p class="cblurb">${esc(c.blurb)}</p>
+    <div class="pstats">${S.loading ? 'Cargando…' : [`${all.length} películas`, nSeen && `has visto ${nSeen}`, nPlat && `${nPlat} en tus plataformas`].filter(Boolean).join(' · ')}</div>
+    <div class="wrapc pchips">${chip(S.filter === 'all', 'data-cf="all"', 'Todas')}${chip(S.filter === 'plats', 'data-cf="plats"', 'En mis plataformas')}${chip(S.filter === 'miss', 'data-cf="miss"', 'No vistas')}<span class="csep"></span>${c.items ? chip(S.sort === 'list', 'data-cs="list"', 'Orden original') : ''}${chip(S.sort === 'year', 'data-cs="year"', 'Por año')}${chip(S.sort === 'rating', 'data-cs="rating"', 'Mejor nota')}</div>
+    ${S.loading ? '' : !list.length ? `<div class="empty">${D && !c.items ? 'En la demo no hay colecciones automáticas.' : 'Nada con este filtro.'}</div>` : list.map(w => {
+      const o = own(w), m = mineOf(w);
+      const orig = w.original_title && nrm(w.original_title) !== nrm(w.title) ? w.original_title : '';
+      const sub = [(w.release_date || '').slice(0, 4), orig, w.vote_average && '★ ' + Math.round(w.vote_average * 10) / 10].filter(Boolean).join(' · ');
+      const badges = [o?.seen ? '<span class="bd ok">✓ Vista</span>' : o ? '<span class="bd">En tu lista</span>' : '',
+        ...m.slice(0, 2).map(p => `<span class="bd pl">${p.logo ? `<img src="${IMG}w92${esc(p.logo)}" alt="">` : ''}${esc(p.name)}</span>`)].join('');
+      return `<div class="row"${w.id ? ` data-cw="${w.id}"` : ''}><div class="th">${poster(w.poster_path, w.title, 'w92')}</div>
+        <div><b>${esc(w.title)}</b><small>${esc(sub)}</small>${badges ? `<div class="bds">${badges}</div>` : ''}</div>
+        ${o || !w.id ? '' : '<span class="ab">+ Añadir</span>'}</div>`;
+    }).join('')}`;
+}
+function closePage(){ $('#page').hidden = true; colOpen = null; }
+$('#page').addEventListener('click', async e => {
+  if (e.target.closest('[data-pback]')) { closePage(); return; }
+  const f = e.target.closest('[data-cf]'), s = e.target.closest('[data-cs]');
+  if (f) { colOpen.filter = f.dataset.cf; drawCol(); return; }
+  if (s) { colOpen.sort = s.dataset.cs; drawCol(); return; }
+  const r = e.target.closest('[data-cw]'); if (!r) return;
+  const w = (colData[colOpen.c.id] || []).find(x => x.id === +r.dataset.cw); if (!w) return;
+  if (e.target.closest('.ab')) { await add('movie', w.id); drawCol(); return; }
+  openDetail('movie' + w.id, { type: 'movie', id: w.id, title: w.title, year: (w.release_date || '').slice(0, 4), date: w.release_date || '', rating: w.vote_average ? Math.round(w.vote_average * 10) / 10 : null,
+    overview: w.overview || '', backdrop: w.backdrop_path || '', poster: w.poster_path || '', genres: [], plats: [], recFrom: [], people: [] });
+});
+
 /* ---------- Gestos: bajar para cerrar hojas, deslizar a la derecha para volver ---------- */
 function sheetSwipe(dlg){
   let y0 = null, x0 = 0, dy = 0, t0 = 0;
@@ -1260,6 +1392,7 @@ function backSwipe(el, onBack){
     x0 = null;
   });
 }
+backSwipe($('#page'), el => { el.style.transform = 'translateX(100%)'; setTimeout(() => { closePage(); el.style.transition = 'none'; el.style.transform = ''; }, 210); });
 backSwipe($('#srch'), el => {
   if (personName) {          // volver de la filmografía a los resultados
     el.style.transform = '';
