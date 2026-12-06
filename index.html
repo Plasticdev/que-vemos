@@ -160,7 +160,7 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 </main>
 
 <style>
-.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(calc(100% - 28px),460px);display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:8px;border-radius:30px;background:var(--dock);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 20px 40px var(--sh),inset 0 1px 0 #ffffff14;z-index:20}
+.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,calc(env(safe-area-inset-bottom) - 14px));width:min(calc(100% - 28px),460px);display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:8px;border-radius:30px;background:var(--dock);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 20px 40px var(--sh),inset 0 1px 0 #ffffff14;z-index:20}
 .dock button{height:54px;border-radius:22px;display:grid;place-items:center;color:var(--docki);background:var(--dockb)}
 .dock button.on{background:var(--dockon);color:var(--dockia)}
 .dock .plus{background:var(--ink);color:var(--sheet);box-shadow:0 8px 18px #0005}
@@ -209,7 +209,7 @@ dialog .chip{background:var(--s3);color:var(--mute)}dialog .chip.on{background:v
 .db{height:46px;padding:0 18px;border-radius:999px;background:var(--s3);font-weight:600;font-size:15px;display:inline-flex;align-items:center}
 .db.main{background:var(--ink);color:var(--sheet)}
 .upd{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:45;height:44px;padding:0 18px;border-radius:999px;background:var(--acc);color:#fff;font-weight:600;font-size:14px;box-shadow:0 10px 24px #0006}
-.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--sheet);padding:12px 18px;border-radius:999px;font-size:14px;font-weight:500;opacity:0;transition:opacity .2s;pointer-events:none;z-index:40;white-space:nowrap;max-width:calc(100% - 28px);overflow:hidden;text-overflow:ellipsis}
+.toast{position:fixed;left:50%;bottom:calc(84px + max(12px,calc(env(safe-area-inset-bottom) - 14px)));transform:translateX(-50%);background:var(--ink);color:var(--sheet);padding:12px 18px;border-radius:999px;font-size:14px;font-weight:500;opacity:0;transition:opacity .2s;pointer-events:none;z-index:40;white-space:nowrap;max-width:calc(100% - 28px);overflow:hidden;text-overflow:ellipsis}
 .toast.show{opacity:1}
 </style>
 <div class="srch" id="srch" hidden>
@@ -265,7 +265,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261206203209';
+const VERSION = '20261206203358';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 let key = D ? 'demo' : store.get('quevemos.key', '');
