@@ -140,6 +140,7 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 
 <style>
 .li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;padding:12px;background:var(--s2);border-radius:26px;margin-bottom:12px}
+.li .po,.li h3{cursor:pointer}
 .li .po{width:96px;aspect-ratio:2/3;border-radius:18px;overflow:hidden;background:var(--s3);position:relative}
 .li .po img,.li .po .ph{width:100%;height:100%;object-fit:cover;display:block}
 .li h3{font:700 18px/1.15 Inter;letter-spacing:-.02em;margin:2px 0 4px}
@@ -214,7 +215,18 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 #det h2{font:800 30px/1.05 Inter;letter-spacing:-.04em;margin:0 0 6px;color:var(--ink)}
 #det .m{color:var(--mute);font-size:14px}
 #det .why{color:var(--why);font-size:14px;margin-top:6px}
-#det p{color:var(--txt2);font-size:15px;line-height:1.5;margin:14px 0 0}
+#det p{color:var(--txt2);font-size:15px;line-height:1.55;margin:0}
+#det h4{font:600 15px Inter;letter-spacing:-.01em;margin:24px 0 10px;color:var(--ink)}
+#det .rt{color:var(--ink);font-weight:600}
+#det .gen{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}#det .gen span{font-size:12px;font-weight:500;padding:4px 10px;border-radius:999px;background:var(--s3);color:var(--txt2)}
+#det .tagl{font-style:italic;color:var(--mute);font-size:14px;margin-top:10px}
+#det .dstars{display:flex;margin-top:10px}#det .dstars button{font-size:28px;color:var(--star0);width:40px;height:44px}#det .dstars button.on{color:#ffc53d}
+#det .cast{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;margin:0 -22px;padding:0 22px}#det .cast::-webkit-scrollbar{display:none}
+#det .cast button{flex:0 0 78px;text-align:center;display:flex;flex-direction:column;align-items:center}
+#det .av{width:64px;height:64px;border-radius:50%;overflow:hidden;background:var(--s3);display:block}#det .av img,#det .av i{width:100%;height:100%;object-fit:cover;display:block}
+#det .cast b{font-size:12px;font-weight:600;line-height:1.2;margin-top:6px;color:var(--ink)}#det .cast small{font-size:11px;color:var(--mute);line-height:1.2;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#det .info{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:0;font-size:14px}#det .info dt{color:var(--mute)}#det .info dd{margin:0;color:var(--ink)}
+#det .rail.mini{margin:0 -22px;padding:0 22px 4px;max-width:none;scroll-padding-inline:22px}#det .rail.mini .pc.sm{flex-basis:108px}
 #det .tags{margin:12px 0 0}
 #det .dact{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
 #det .dact a,#det .dact button{height:46px;padding:0 18px;border-radius:999px;font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:6px;background:var(--s3);color:var(--ink)}
@@ -287,7 +299,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261206210656';
+const VERSION = '20261206211046';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 let key = D ? 'demo' : store.get('quevemos.key', '');
@@ -717,53 +729,127 @@ function card(c, forYou, small, upcoming){
 }
 /* ---------- Ficha de detalle ---------- */
 let lastPool = new Map(), detKey = '', detObj = null, faCache = {}, fullCache = {};
+const STATUS = { 'Returning Series': 'En emisión', Ended: 'Finalizada', Canceled: 'Cancelada', 'In Production': 'En producción', Planned: 'Anunciada', Released: 'Estrenada' };
+const langName = c => { try { return new Intl.DisplayNames(['es'], { type: 'language' }).of(c); } catch { return c; } };
+const regionName = c => { try { return new Intl.DisplayNames(['es'], { type: 'region' }).of(c); } catch { return c; } };
+const fullDate = d => { if (!d || d.length < 10) return d || ''; const [y, m, dd] = d.split('-').map(Number); return new Date(y, m - 1, dd).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }); };
+const hm = m => m ? (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ' ' + (m % 60) + ' min' : ''}` : m + ' min') : '';
+async function fetchDetail(type, id){
+  if (D) {
+    await new Promise(r => setTimeout(r, 200));
+    const c = D.catalog.find(x => x.id === id && x.type === type); if (!c) return null;
+    const recs = D.catalog.filter(x => x.id !== id && (x.recFrom || []).includes(id) || (c.recFrom || []).includes(x.id)).slice(0, 10);
+    return { ...structuredClone(c), runtime: parseInt(c.length) || 0, castFull: c.cast.map(n => ({ id: n, name: n, character: '', photo: '' })), peopleFull: c.people.map(n => ({ id: n, name: n })),
+      genresAll: c.genres, recs: recs.map(r => ({ type: r.type, id: r.id, title: r.title, year: r.year, poster: '', rating: r.rating, overview: r.overview || '', backdrop: '', plats: r.prov.flat.map(p => p.name), recFrom: [], people: [] })) };
+  }
+  const d = await tmdb(`/${type}/${id}`, { append_to_response: 'credits,external_ids,watch/providers,recommendations' });
+  const isMovie = type === 'movie';
+  const date = isMovie ? d.release_date : d.first_air_date;
+  const people = isMovie ? (d.credits?.crew || []).filter(c => c.job === 'Director').map(c => ({ id: c.id, name: c.name })) : (d.created_by || []).map(c => ({ id: c.id, name: c.name }));
+  const writers = isMovie ? (d.credits?.crew || []).filter(c => c.job === 'Screenplay' || c.job === 'Writer').map(c => c.name) : [];
+  return {
+    type, id: d.id, title: isMovie ? d.title : d.name, original: isMovie ? d.original_title : d.original_name, tagline: d.tagline || '',
+    year: date ? date.slice(0, 4) : '', date: date || '', overview: d.overview || '', poster: d.poster_path || '', backdrop: d.backdrop_path || '',
+    rating: d.vote_average ? Math.round(d.vote_average * 10) / 10 : null, votes: d.vote_count || 0,
+    runtime: isMovie ? d.runtime : (d.episode_run_time || [])[0] || 0, seasons: d.number_of_seasons, episodes: d.number_of_episodes, status: d.status,
+    genresAll: (d.genres || []).map(g => g.name), countries: (d.production_countries || d.origin_country || []).map(c => c.iso_3166_1 || c), lang: d.original_language,
+    peopleFull: people, people: people.map(p => p.name), writers: [...new Set(writers)].slice(0, 3),
+    castFull: (d.credits?.cast || []).slice(0, 12).map(c => ({ id: c.id, name: c.name, character: c.character || '', photo: c.profile_path || '' })),
+    cast: (d.credits?.cast || []).slice(0, 3).map(c => c.name), imdb: d.external_ids?.imdb_id || '', prov: providersFrom(d['watch/providers']),
+    recs: (d.recommendations?.results || []).slice(0, 12).map(x => { const dt = x.release_date || x.first_air_date || ''; return { type: x.media_type || type, id: x.id, title: x.title || x.name, year: dt.slice(0, 4), date: dt,
+      poster: x.poster_path || '', backdrop: x.backdrop_path || '', overview: x.overview || '', rating: x.vote_average ? Math.round(x.vote_average * 10) / 10 : null, genres: [], plats: [], recFrom: [], people: [] }; })
+  };
+}
 function openDetail(k, obj){
   const c = obj || lastPool.get(k); if (!c) return;
   detKey = k; detObj = c; drawDetail();
   if (!$('#det').open) $('#det').showModal();
   $('#det').scrollTop = 0;
   loadTrailer(c);
+  const own = items.find(i => i.type + i.id === k);
+  if (own?.fa) faCache[k] = own.fa;
   if (!(k in faCache)) { faCache[k] = ''; findFA(c.type, c.id).then(u => { faCache[k] = u; if (detKey === k) drawDetail(); }); }
-  if (!(k in fullCache)) { fullCache[k] = null; fetchFull(c.type, c.id).then(f => { fullCache[k] = f; if (detKey === k) drawDetail(); }).catch(() => {}); }
+  if (!fullCache[k]) fetchDetail(c.type, c.id).then(f => { if (f) { fullCache[k] = f; if (detKey === k) drawDetail(); } }).catch(() => {});
 }
 function drawDetail(){
   const c = detObj; if (!c) return;
-  const k = detKey, f = fullCache[k], fa = faCache[k];
-  const has = items.some(i => i.type === c.type && i.id === c.id);
-  const reason = c.sc?.why || c.sc?.gwhy;
-  const rating = c.rating || f?.rating;
-  const meta = [c.type === 'movie' ? 'Película' : 'Serie', c.year || f?.year, f?.length, rating && '★ ' + rating, c.date && c.date > daysAgo(0) && 'Estreno ' + fdate(c.date)].filter(Boolean).join(' · ');
-  const bd = c.backdrop, pst = c.poster || f?.poster;
+  const k = detKey, f = fullCache[k] || null, fa = faCache[k];
+  const own = items.find(i => i.type + i.id === k);
+  const reason = c.sc?.why;
+  const rating = f?.rating ?? c.rating;
+  const votes = f?.votes ? ` (${f.votes.toLocaleString('es-ES')} votos)` : '';
+  const meta = [c.type === 'movie' ? 'Película' : 'Serie', f?.year || c.year, f && (c.type === 'movie' ? hm(f.runtime) : f.seasons && `${f.seasons} temporada${f.seasons > 1 ? 's' : ''}`)].filter(Boolean).join(' · ');
+  const bd = c.backdrop || f?.backdrop, pst = c.poster || f?.poster;
   const img = bd ? `<img src="${IMG}w780${esc(bd)}" alt="">` : pst ? `<img src="${IMG}w500${esc(pst)}" alt="" style="object-position:center 20%">` : ph(c.title);
-  const platList = f ? (f.prov?.flat || []) : (c.plats || []).map(n => myPlats.find(p => p.name === n) || { name: n });
-  const rent = f && !platList.length ? (f.prov?.rent || []).slice(0, 3) : [];
+  const platList = f ? (f.prov?.flat || []) : own ? (own.prov?.flat || []) : (c.plats || []).map(n => myPlats.find(p => p.name === n) || { name: n });
+  const rent = f && !platList.length ? (f.prov?.rent || []).slice(0, 4) : [];
   const plats = platList.map(p => tag(p)).join('') + (rent.length ? '<span class="m">Alquiler o compra:</span>' + rent.map(p => tag(p, true)).join('') : '');
-  const who = f?.people?.length ? `${c.type === 'movie' ? 'Dir. ' : 'Creada por '}${f.people.map(p => `<button class="plink" data-who="${esc(p)}">${esc(p)}</button>`).join(', ')}` : '';
-  const overview = c.overview || f?.overview || '';
+  const who = (f?.peopleFull || []).map(p => `<button class="plink" data-person="${esc(p.id)}" data-pn="${esc(p.name)}">${esc(p.name)}</button>`).join(', ');
+  const overview = f?.overview || c.overview || '';
+  const genres = (f?.genresAll || c.genres || []);
+  const info = f ? [
+    [c.type === 'movie' ? 'Estreno' : 'Primera emisión', fullDate(f.date)],
+    ['País', (f.countries || []).map(regionName).join(', ')],
+    ['Idioma original', f.lang ? langName(f.lang) : ''],
+    c.type === 'tv' && ['Episodios', f.episodes ? `${f.episodes} en ${f.seasons} temporada${f.seasons > 1 ? 's' : ''}` : ''],
+    c.type === 'tv' && ['Estado', STATUS[f.status] || f.status || ''],
+    c.type === 'tv' && ['Duración por episodio', hm(f.runtime)],
+    f.writers?.length && ['Guion', f.writers.join(', ')]
+  ].filter(x => x && x[1]) : [];
+  const stars = own?.seen ? `<div class="dstars">${[1, 2, 3, 4, 5].map(n => `<button data-d="star" data-n="${n}" class="${n <= (own.stars || 0) ? 'on' : ''}" aria-label="${n} estrellas">★</button>`).join('')}</div>` : '';
+  const act = own
+    ? `<button class="${own.seen ? 'w done' : 'w'}" data-d="seen">${own.seen ? ICON.check + ' Vista' : 'Marcar vista'}</button>`
+    : `<button class="w" data-d="add">${ICON.plus} Añadir a mi lista</button>`;
   $('#det').innerHTML = `<div class="dimg"><span class="grab"></span>${img}<button class="dx" data-d="close" aria-label="Cerrar">${ICON.x}</button></div>
     <div class="dbody">
-      <h2>${esc(c.title)}</h2><div class="m">${esc(meta)}</div>
-      ${who ? `<div class="m" style="margin-top:4px">${who}</div>` : ''}
-      ${f?.cast?.length ? `<div class="m">Con ${esc(f.cast.join(', '))}</div>` : ''}
+      <h2>${esc(c.title)}</h2>
+      ${f?.original && f.original !== c.title ? `<div class="m">${esc(f.original)}</div>` : ''}
+      <div class="m" style="margin-top:4px">${esc(meta)}${rating ? ` · <b class="rt">★ ${rating}</b>${esc(votes)}` : ''}</div>
+      ${genres.length ? `<div class="gen">${genres.map(g => `<span>${esc(g)}</span>`).join('')}</div>` : ''}
+      ${f?.tagline ? `<div class="tagl">${esc(f.tagline)}</div>` : ''}
       ${reason ? `<div class="why">${esc(reason)}</div>` : ''}
-      ${plats ? `<div class="tags">${plats}</div>` : f ? '<div class="m" style="margin-top:10px">No está en plataformas en España ahora mismo</div>' : ''}
-      ${overview ? `<p>${esc(overview)}</p>` : ''}
       <div class="dact">
-        <button class="w${has ? ' done' : ''}" data-d="add">${has ? ICON.check + ' En tu lista' : ICON.plus + ' Añadir a mi lista'}</button>
+        ${act}
         ${trailers[k] ? `<a href="${esc(trailers[k])}" target="_blank" rel="noopener">▶ Tráiler</a>` : ''}
         <a class="f" href="${esc(fa || faSearch(c))}" target="_blank" rel="noopener">FilmAffinity</a>
-        ${has || !lastPool.has(k) ? '' : '<button data-d="nope">No me interesa</button>'}
+        ${own ? `<button data-d="del">Quitar</button>` : lastPool.has(k) ? '<button data-d="nope">No me interesa</button>' : ''}
       </div>
+      ${stars}
+      ${plats ? `<h4>Dónde verla</h4><div class="tags">${plats}</div>` : f ? '<h4>Dónde verla</h4><div class="m">No está en plataformas en España ahora mismo</div>' : ''}
+      ${overview ? `<h4>Sinopsis</h4><p>${esc(overview)}</p>` : ''}
+      ${who ? `<h4>${c.type === 'movie' ? 'Dirección' : 'Creación'}</h4><div class="m who">${who}</div>` : ''}
+      ${f?.castFull?.length ? `<h4>Reparto</h4><div class="cast">${f.castFull.map(p => `<button data-person="${esc(p.id)}" data-pn="${esc(p.name)}">
+          <span class="av">${p.photo ? `<img src="${IMG}w185${esc(p.photo)}" alt="" loading="lazy">` : `<i style="background:${tint(p.name)}"></i>`}</span>
+          <b>${esc(p.name)}</b>${p.character ? `<small>${esc(p.character)}</small>` : ''}</button>`).join('')}</div>` : ''}
+      ${info.length ? `<h4>Datos</h4><dl class="info">${info.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>` : ''}
+      ${f?.recs?.length ? `<h4>Parecidas</h4><div class="rail mini">${f.recs.map(r => `<button class="pc sm" data-rec="${r.type}${r.id}"><div class="im">${poster(r.poster, r.title, 'w342')}</div><h3>${esc(r.title)}</h3><div class="meta">${esc([r.rating && '★ ' + r.rating, r.year].filter(Boolean).join(' · '))}</div></button>`).join('')}</div>` : ''}
+      ${!f ? '<div class="m" style="margin-top:18px">Cargando más datos…</div>' : ''}
     </div>`;
+}
+function openPerson(id, name){
+  $('#det').close();
+  $('#srch').hidden = false; $('#q').value = ''; sugg = null; prevRes = []; lastRes = [];
+  showPerson(D ? id : +id, name);
 }
 $('#det').addEventListener('click', async e => {
   if (e.target === $('#det')) { $('#det').close(); return; }
-  const w = e.target.closest('[data-who]'); if (w) { $('#det').close(); openSearch(w.dataset.who); return; }
+  const pe = e.target.closest('[data-person]'); if (pe) { openPerson(pe.dataset.person, pe.dataset.pn); return; }
+  const rc = e.target.closest('[data-rec]');
+  if (rc) { const f = fullCache[detKey]; const r = f?.recs?.find(x => x.type + x.id === rc.dataset.rec); if (r) openDetail(rc.dataset.rec, r); return; }
   const b = e.target.closest('[data-d]'); if (!b) return;
   const c = detObj; if (!c) return;
-  if (b.dataset.d === 'close') $('#det').close();
-  if (b.dataset.d === 'add' && !b.classList.contains('done')) { await add(c.type, c.id); drawDetail(); if (!$('#srch').hidden) drawResults(); }
-  if (b.dataset.d === 'nope') {
+  const own = items.find(i => i.type === c.type && i.id === c.id);
+  const d = b.dataset.d;
+  if (d === 'close') $('#det').close();
+  if (d === 'add') { await add(c.type, c.id); drawDetail(); if (!$('#srch').hidden) drawResults(); }
+  if (d === 'seen' && own) { own.seen = !own.seen; own.mod = Date.now(); save(); render(); drawDetail(); toast(own.seen ? 'Marcada como vista: ponle estrellas' : 'De vuelta a Pendientes'); }
+  if (d === 'star' && own) { own.stars = own.stars === +b.dataset.n ? 0 : +b.dataset.n; own.mod = Date.now(); save(); render(); drawDetail(); }
+  if (d === 'del' && own) {
+    lastDel = { it: own, at: items.indexOf(own) };
+    items.splice(lastDel.at, 1); gone.push({ k: own.type + own.id, t: Date.now() }); save(); render();
+    $('#det').close(); toast('Quitada · toca aquí para deshacer'); $('#toast').style.pointerEvents = 'auto';
+  }
+  if (d === 'nope') {
     nope.push({ type: c.type, id: c.id, genres: c.genres || [] }); store.set('quevemos.nope', nope.slice(-300)); push();
     $('#det').close(); renderHome(); toast('Vale, no te lo vuelvo a sugerir');
   }
@@ -811,7 +897,7 @@ $('#v-home').addEventListener('click', e => {
 });
 $('#homePend').addEventListener('click', e => {
   const r = e.target.closest('[data-open]'); if (!r) return;
-  go('list'); setTimeout(() => document.getElementById('it-' + r.dataset.open)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
+  const it = items.find(i => i.type + i.id === r.dataset.open); if (it) openDetail(r.dataset.open, { ...it, plats: (it.prov?.flat || []).map(p => p.name), recFrom: [], people: it.people || [] });
 });
 
 /* ---------- Lista ---------- */
@@ -845,9 +931,9 @@ function renderList(){
       : `<a class="ab fa s" href="${faSearch(i)}" target="_blank" rel="noopener">Buscar en FA</a><button class="ab" data-a="fa" data-i="${idx}">Pegar enlace</button>`;
     const stars = [1, 2, 3, 4, 5].map(n => `<button data-a="star" data-i="${idx}" data-n="${n}" class="${n <= (i.stars || 0) ? 'on' : ''}" aria-label="${n} estrellas">★</button>`).join('');
     return `<article class="li" id="it-${i.type}${i.id}">
-      <div class="po">${poster(i.poster, i.title, 'w185')}</div>
+      <div class="po" data-li="${idx}">${poster(i.poster, i.title, 'w185')}</div>
       <div>
-        <h3>${esc(i.title)}</h3>
+        <h3 data-li="${idx}">${esc(i.title)}</h3>
         <div class="m">${esc(meta)}</div>
         ${i.people?.length ? `<div class="m">${i.type === 'movie' ? 'Dir. ' : 'Creada por '}${i.people.map(p => `<button class="plink" data-who="${esc(p)}">${esc(p)}</button>`).join(', ')}</div>` : ''}
         ${i.cast?.length ? `<div class="m">Con ${esc(i.cast.join(', '))}</div>` : ''}
@@ -868,6 +954,8 @@ $('#typeChips').addEventListener('click', e => { const b = e.target.closest('[da
 let faTarget = null, lastDel = null;
 $('#list').addEventListener('click', async e => {
   const w = e.target.closest('[data-who]'); if (w) { openSearch(w.dataset.who); return; }
+  const li = e.target.closest('[data-li]');
+  if (li) { const it = items[+li.dataset.li]; if (it) openDetail(it.type + it.id, { ...it, plats: (it.prov?.flat || []).map(p => p.name), recFrom: [], people: it.people || [] }); return; }
   const b = e.target.closest('[data-a]'); if (!b) return;
   const it = items[+b.dataset.i]; if (!it) return;
   const a = b.dataset.a;
