@@ -338,7 +338,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261207003341';
+const VERSION = '20261207004422';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 let key = D ? 'demo' : store.get('quevemos.key', '');
@@ -1306,13 +1306,13 @@ const COLS = [
     ['Oldboy', 2003], ['Memories of Murder', 2003], ['Mulholland Drive', 2001], ['Memento', 2000], ['L.A. Confidential', 1997], ['Fargo', 1996],
     ['Heat', 1995], ['The Usual Suspects', 1995], ['Se7en', 1995], ['The Silence of the Lambs', 1991], ['Blood Simple', 1984], ['Chinatown', 1974],
     ['The Conversation', 1974], ['Le Samouraï', 1967], ['Psycho', 1960], ['Vertigo', 1958], ['Rear Window', 1954], ['The Third Man', 1949]] },
-  { id: 'terror', g: 'tema', title: 'Terror del bueno', sub: 'de Polanski a Ari Aster', blurb: 'El miedo hecho cine de autor: casas encantadas, folk horror, J-horror y el terror moderno que da que pensar además de dar miedo. De lo más reciente a los clásicos que lo inventaron todo.', items: [
-    ['The Substance', 2024], ['Talk to Me', 2022], ['Saint Maud', 2019], ['Midsommar', 2019], ['Hereditary', 2018], ['Get Out', 2017], ['The Wailing', 2016],
-    ['The Witch', 2015], ['It Follows', 2014], ['The Babadook', 2014], ['Let the Right One In', 2008], ['[REC]', 2007], ['El orfanato', 2007],
-    ['A Tale of Two Sisters', 2003], ['The Others', 2001], ['The Devil\'s Backbone', 2001], ['Pulse', 2001], ['Audition', 1999], ['Ringu', 1998], ['Cure', 1997],
-    ['The Thing', 1982], ['Possession', 1981], ['The Shining', 1980], ['Alien', 1979], ['Halloween', 1978], ['Suspiria', 1977], ['The Texas Chain Saw Massacre', 1974],
-    ['The Exorcist', 1973], ['Don\'t Look Now', 1973], ['The Wicker Man', 1973], ['Rosemary\'s Baby', 1968], ['Kwaidan', 1964], ['Onibaba', 1964],
-    ['The Innocents', 1961], ['Eyes Without a Face', 1960]] },
+  { id: 'terror', g: 'tema', title: 'Terror del bueno', sub: 'para quien ya lo ha visto todo', blurb: 'Más allá de los clásicos de siempre: terror de autor menos visto, de Escandinavia, México, Corea, Japón o Irán, cultos de culto y algún rescate español.', items: [
+    ['Saint Maud', 2019], ['Exhuma', 2024], ['I Saw the TV Glow', 2024], ['When Evil Lurks', 2023], ['Late Night with the Devil', 2023], ['Huesera: The Bone Woman', 2022],
+    ['Speak No Evil', 2022], ['Enys Men', 2022], ['The Innocents', 2021], ['Lamb', 2021], ['La abuela', 2021], ['Possessor', 2020], ['His House', 2020], ['Relic', 2020],
+    ['The Night House', 2020], ['The Lighthouse', 2019], ['Verónica', 2017], ['Thelma', 2017], ['Pyewacket', 2017], ['Under the Shadow', 2016], ['The Eyes of My Mother', 2016],
+    ['Evolution', 2015], ['A Girl Walks Home Alone at Night', 2014], ['Kill List', 2011], ['Thirst', 2009], ['Lake Mungo', 2008], ['Martyrs', 2008], ['Pontypool', 2008],
+    ['Inside', 2007], ['Noroi: The Curse', 2005], ['Calvaire', 2004], ['The Vanishing', 1988], ['Arrebato', 1979], ['Who Can Kill a Child?', 1976], ['Kuroneko', 1968],
+    ['The Haunting', 1963], ['Carnival of Souls', 1962], ['Vampyr', 1932], ['Häxan', 1922]] },
   { id: 'exist', g: 'tema', title: 'Existencialismo y cine', sub: 'Sentido, vacío, muerte', blurb: 'Películas que se preguntan para qué vivimos: el silencio de Dios en Bergman, la incomunicación en Antonioni, la búsqueda en Tarkovski o Kiarostami.', items: [
     ['Ikiru', 1952], ['The Seventh Seal', 1957], ['Wild Strawberries', 1957], ['L\'Avventura', 1960], ['La Dolce Vita', 1960], ['La Notte', 1961], ['L\'Eclisse', 1962],
     ['Winter Light', 1963], ['8½', 1963], ['The Fire Within', 1963], ['Persona', 1966], ['Solaris', 1972], ['The Passenger', 1975], ['Mirror', 1975], ['Stalker', 1979],
