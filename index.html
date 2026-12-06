@@ -169,7 +169,7 @@ dialog{background:#22292d;color:var(--ink);border:0;border-radius:30px;width:min
 dialog::backdrop{background:#0009;backdrop-filter:blur(4px)}
 dialog h2{font:800 26px Inter;letter-spacing:-.035em;margin:0 0 6px}
 dialog p{color:var(--pmute);font-size:14px;margin:14px 0 6px}
-dialog input[type=text]{width:100%;height:50px;border-radius:16px;border:0;background:var(--s2);padding:0 14px;font-size:16px;color:var(--ink);outline:none}
+dialog input[type=text],dialog input[type=email],dialog input[type=password]{width:100%;height:50px;border-radius:16px;border:0;background:var(--s2);padding:0 14px;font-size:16px;color:var(--ink);outline:none}
 dialog .chip{background:var(--s2);color:var(--mute)}dialog .chip.on{background:var(--ink);color:var(--sheet)}
 .wrapc{display:flex;flex-wrap:wrap;gap:8px}
 .dl{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
@@ -188,13 +188,14 @@ dialog .chip{background:var(--s2);color:var(--mute)}dialog .chip.on{background:v
 
 <dialog id="dlg">
   <h2>Ajustes</h2>
+  <div id="acct"></div>
   <div id="keyBox">
     <p>Clave de TMDB (gratis en themoviedb.org → Ajustes → API). Vale la "API Key" o el "Token de lectura".</p>
     <input id="key" type="text" placeholder="Pega aquí tu clave" autocomplete="off">
   </div>
   <p>Plataformas que tienes contratadas:</p>
   <div class="wrapc" id="myPlats"></div>
-  <p>Copia de seguridad de tu lista (se guarda en este dispositivo):</p>
+  <p>Copia de seguridad de tu lista:</p>
   <div class="wrapc">
     <button class="db" id="exp">Exportar</button>
     <label class="db">Importar<input type="file" id="imp" accept=".json,application/json" hidden></label>
@@ -212,6 +213,7 @@ dialog .chip{background:var(--s2);color:var(--mute)}dialog .chip.on{background:v
 
 <div class="toast" id="toast"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -246,7 +248,7 @@ const ICON = {
 };
 
 function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => { t.classList.remove('show'); t.style.pointerEvents = 'none'; }, 2800); }
-function save(){ store.set('quevemos.items', items); }
+function save(){ store.set('quevemos.items', items); store.set('quevemos.gone', gone); push(); }
 function tint(s){ let n = 0; for (const ch of String(s)) n = (n * 31 + ch.charCodeAt(0)) % 360; return `linear-gradient(160deg,hsl(${n} 38% 46%),hsl(${(n + 40) % 360} 42% 20%))`; }
 const ph = t => `<div class="ph" style="background:${tint(t)}"></div>`;
 const poster = (p, t, w = 'w342') => p ? `<img src="${IMG}${w}${esc(p)}" alt="" loading="lazy">` : ph(t);
@@ -317,7 +319,7 @@ async function add(type, id){
   toast('Añadiendo…');
   try {
     const it = await fetchFull(type, id);
-    Object.assign(it, { added: Date.now(), seen: false, stars: 0 });
+    Object.assign(it, { added: Date.now(), mod: Date.now(), seen: false, stars: 0 });
     it.fa = await findFA(type, id, it.imdb);
     items.unshift(it); save(); render();
     toast(it.fa ? `${it.title}: añadida con su ficha de FilmAffinity` : `${it.title}: añadida`);
@@ -326,7 +328,7 @@ async function add(type, id){
 }
 async function refresh(it){
   const fresh = await fetchFull(it.type, it.id);
-  Object.assign(it, { prov: fresh.prov, rating: fresh.rating, length: fresh.length, checked: Date.now() });
+  Object.assign(it, { prov: fresh.prov, rating: fresh.rating, length: fresh.length, checked: Date.now(), mod: Date.now() });
   if (!it.fa) it.fa = await findFA(it.type, it.id, it.imdb || fresh.imdb);
 }
 
@@ -386,7 +388,7 @@ async function renderPlatPicker(){
       const b = e.target.closest('.chip'); if (!b) return;
       const p = list.find(x => x.id === +b.dataset.id);
       myPlats = myPlats.some(m => m.id === p.id) ? myPlats.filter(m => m.id !== p.id) : [...myPlats, p];
-      store.set('quevemos.plats', myPlats); b.classList.toggle('on');
+      platsT = Date.now(); store.set('quevemos.plats', myPlats); store.set('quevemos.platsT', platsT); push(); b.classList.toggle('on');
       home.data = null; store.set('quevemos.home', null);
     };
   } catch (e) { box.innerHTML = `<span>${esc(e.message)}</span>`; }
@@ -562,7 +564,7 @@ $('#homeRail').addEventListener('click', e => {
   if (b.dataset.h === 'add' && !b.classList.contains('done')) add(t, id);
   if (b.dataset.h === 'nope') {
     const c = [...home.data.nuevo, ...home.data.tend, ...home.data.cine, ...home.data.recs].find(x => x.type === t && x.id === id);
-    nope.push({ type: t, id, genres: c?.genres || [] }); store.set('quevemos.nope', nope.slice(-300));
+    nope.push({ type: t, id, genres: c?.genres || [] }); store.set('quevemos.nope', nope.slice(-300)); push();
     renderHome(); toast('Vale, no te lo vuelvo a sugerir');
   }
 });
@@ -627,26 +629,109 @@ $('#list').addEventListener('click', async e => {
   const b = e.target.closest('[data-a]'); if (!b) return;
   const it = items[+b.dataset.i]; if (!it) return;
   const a = b.dataset.a;
-  if (a === 'seen') { it.seen = !it.seen; save(); render(); toast(it.seen ? 'Movida a Vistas: ponle estrellas' : 'De vuelta a Pendientes'); }
-  if (a === 'star') { it.stars = it.stars === +b.dataset.n ? 0 : +b.dataset.n; save(); render(); }
+  if (a === 'seen') { it.seen = !it.seen; it.mod = Date.now(); save(); render(); toast(it.seen ? 'Movida a Vistas: ponle estrellas' : 'De vuelta a Pendientes'); }
+  if (a === 'star') { it.stars = it.stars === +b.dataset.n ? 0 : +b.dataset.n; it.mod = Date.now(); save(); render(); }
   if (a === 'del') {
     lastDel = { it, at: items.indexOf(it) };
-    items.splice(lastDel.at, 1); save(); render();
+    items.splice(lastDel.at, 1); gone.push({ k: it.type + it.id, t: Date.now() }); save(); render();
     toast('Borrada · toca aquí para deshacer'); $('#toast').style.pointerEvents = 'auto';
   }
   if (a === 'ref') { b.disabled = true; try { await refresh(it); save(); render(); toast('Actualizada'); } catch (err) { toast(err.message); b.disabled = false; } }
   if (a === 'fa') { faTarget = it; $('#faIn').value = ''; $('#faDlg').showModal(); }
 });
 $('#toast').addEventListener('click', () => {
-  if (!lastDel) return; items.splice(lastDel.at, 0, lastDel.it); lastDel = null; save(); render(); toast('Recuperada');
+  if (!lastDel) return; const k = lastDel.it.type + lastDel.it.id; gone = gone.filter(g => g.k !== k); lastDel.it.mod = Date.now(); items.splice(lastDel.at, 0, lastDel.it); lastDel = null; save(); render(); toast('Recuperada');
 });
 $('#faSave').onclick = () => {
   const m = $('#faIn').value.trim().match(/filmaffinity\.com\/(?:[a-z]{2}\/)?film(\d+)\.html/i);
   if (!m) { toast('Ese enlace no parece una ficha de FilmAffinity'); return; }
-  faTarget.fa = `https://www.filmaffinity.com/es/film${m[1]}.html`;
+  faTarget.fa = `https://www.filmaffinity.com/es/film${m[1]}.html`; faTarget.mod = Date.now();
   save(); render(); $('#faDlg').close(); toast('Enlace guardado');
 };
 $('#faClose').onclick = () => $('#faDlg').close();
+
+
+/* ---------- Cuenta y sincronización (Supabase) ---------- */
+const SB_URL = 'https://ovhiwpequcgklrguscmf.supabase.co', SB_KEY = 'sb_publishable_n5h96dAbVe4driXUkliD0g_H4V8prvv';
+let sb = null;
+try { if (!D && window.supabase) sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } }); } catch {}
+let user = null, syncT = null;
+let gone = store.get('quevemos.gone', []);
+let platsT = store.get('quevemos.platsT', 0);
+const kOf = i => i.type + i.id, tOf = i => i.mod || i.added || 0;
+function push(){ if (!sb || !user) return; clearTimeout(syncT); syncT = setTimeout(doPush, 700); }
+async function doPush(){
+  if (!sb || !user) return;
+  const data = { items, gone, plats: myPlats, platsT, nope: nope.slice(-300), key };
+  const { error } = await sb.from('library').upsert({ user_id: user.id, data, updated_at: new Date().toISOString() });
+  if (error) toast('No se pudo sincronizar: ' + error.message);
+}
+function merge(r){
+  r = r || {};
+  const g = new Map();
+  for (const x of [...(r.gone || []), ...gone]) g.set(x.k, Math.max(g.get(x.k) || 0, x.t));
+  const m = new Map();
+  for (const it of [...(r.items || []), ...items]) { const k = kOf(it), e = m.get(k); if (!e || tOf(it) > tOf(e)) m.set(k, it); }
+  items = [...m.values()].filter(it => !((g.get(kOf(it)) || 0) > tOf(it))).sort((a, b) => (b.added || 0) - (a.added || 0));
+  gone = [...g].map(([k, t]) => ({ k, t })).slice(-500);
+  if ((r.platsT || 0) > platsT || (!myPlats.length && r.plats?.length)) { myPlats = r.plats || []; platsT = r.platsT || 0; home.data = null; }
+  const nk = new Set(nope.map(n => n.type + n.id));
+  for (const n of r.nope || []) if (!nk.has(n.type + n.id)) nope.push(n);
+  if (!key && r.key) { key = r.key; home.data = null; home.err = ''; }
+  store.set('quevemos.items', items); store.set('quevemos.gone', gone); store.set('quevemos.plats', myPlats);
+  store.set('quevemos.platsT', platsT); store.set('quevemos.nope', nope); if (key) store.set('quevemos.key', key);
+}
+let pulling = false;
+async function pull(){
+  if (!sb || !user || pulling) return;
+  pulling = true;
+  try {
+    const { data, error } = await sb.from('library').select('data').eq('user_id', user.id).maybeSingle();
+    if (error) { toast('No se pudo sincronizar: ' + error.message); return; }
+    merge(data?.data); render(); await doPush();
+  } finally { pulling = false; }
+}
+const errMsg = e => /invalid login/i.test(e.message) ? 'Email o contraseña incorrectos'
+  : /already registered/i.test(e.message) ? 'Ese email ya tiene cuenta: pulsa Entrar'
+  : /failed to fetch/i.test(e.message) ? 'Sin conexión con tu cuenta, prueba en un momento' : e.message;
+function renderAcct(){
+  const b = $('#acct');
+  if (D) { b.innerHTML = ''; return; }
+  if (!sb) { b.innerHTML = '<p>No se pudo cargar la cuenta. Revisa la conexión y recarga.</p>'; return; }
+  b.innerHTML = user
+    ? `<p>Tu cuenta: <b>${esc(user.email)}</b>. Tu lista, estrellas, plataformas y clave se guardan en la nube y las ves igual en todos tus dispositivos.</p>
+       <div class="wrapc"><button class="db" id="syncNow">Sincronizar ahora</button><button class="db" id="logout">Cerrar sesión</button></div>`
+    : `<p><b>Tu cuenta.</b> Entra para tener la misma lista en el móvil y el ordenador (y no volver a poner la clave).</p>
+       <input id="em" type="email" placeholder="Email" autocomplete="email" autocapitalize="off">
+       <input id="pw" type="password" placeholder="Contraseña (6 o más caracteres)" autocomplete="current-password" style="margin-top:8px">
+       <div class="wrapc" style="margin-top:10px"><button class="db main" id="login">Entrar</button><button class="db" id="signup">Crear cuenta</button></div>`;
+}
+$('#acct').addEventListener('click', async e => {
+  const id = e.target.id;
+  if (id === 'login' || id === 'signup') {
+    const email = $('#em').value.trim(), password = $('#pw').value;
+    if (!email || password.length < 6) { toast('Pon tu email y una contraseña de 6 o más'); return; }
+    e.target.disabled = true;
+    const { data, error } = id === 'login' ? await sb.auth.signInWithPassword({ email, password }) : await sb.auth.signUp({ email, password });
+    e.target.disabled = false;
+    if (error) { toast(errMsg(error)); return; }
+    if (id === 'signup' && !data.session) { toast('Cuenta creada: confirma el email que te ha llegado'); return; }
+    toast('Dentro. Sincronizando…');
+  }
+  if (id === 'logout') { await sb.auth.signOut(); toast('Sesión cerrada (tu lista sigue en este dispositivo)'); }
+  if (id === 'syncNow') { await pull(); toast('Sincronizado'); }
+});
+async function initAuth(){
+  if (!sb) return;
+  try { const { data } = await sb.auth.getSession(); user = data.session?.user || null; } catch {}
+  sb.auth.onAuthStateChange((ev, s) => {
+    const was = user?.id; user = s?.user || null;
+    if ($('#dlg').open) renderAcct();
+    if (user && user.id !== was) pull();
+  });
+  if (user) pull();
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pull(); });
 
 /* ---------- Navegación ---------- */
 function go(v){
@@ -671,11 +756,11 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#srch'
 function render(){ renderPlatRow(); renderHome(); renderList(); }
 
 /* ---------- Ajustes ---------- */
-function openSettings(){ $('#keyBox').hidden = !!D; $('#key').value = D ? '' : key; renderPlatPicker(); if (!$('#dlg').open) $('#dlg').showModal(); }
+function openSettings(){ renderAcct(); $('#keyBox').hidden = !!D; $('#key').value = D ? '' : key; renderPlatPicker(); if (!$('#dlg').open) $('#dlg').showModal(); }
 $('#closeDlg').onclick = () => $('#dlg').close();
 $('#dlg').addEventListener('close', () => { if (ui.plat && !myPlats.some(p => p.name === ui.plat)) ui.plat = ''; render(); });
 $('#saveKey').onclick = () => {
-  if (!D) { key = $('#key').value.trim(); store.set('quevemos.key', key); home.data = null; home.err = ''; }
+  if (!D) { const nk = $('#key').value.trim(); if (nk !== key) { key = nk; store.set('quevemos.key', key); home.data = null; home.err = ''; push(); } }
   $('#dlg').close(); toast('Guardado');
 };
 $('#exp').onclick = () => {
@@ -688,7 +773,7 @@ $('#imp').onchange = async e => {
   try {
     const data = JSON.parse(await f.text()); if (!Array.isArray(data)) throw 0;
     let n = 0;
-    for (const it of data) if (it && it.id && it.type && !items.some(x => x.type === it.type && x.id === it.id)) { items.push(it); n++; }
+    for (const it of data) if (it && it.id && it.type && !items.some(x => x.type === it.type && x.id === it.id)) { it.mod = Date.now(); items.push(it); n++; }
     save(); render(); toast(`${n} añadidas`);
   } catch { toast('Ese archivo no es una copia válida'); }
   e.target.value = '';
@@ -700,7 +785,7 @@ $('#refAll').onclick = async () => {
 };
 
 render();
-if (!key) openSettings();
+initAuth().then(() => { if (!key && !user) openSettings(); });
 // Completa logos de plataformas elegidas con versiones anteriores
 if (!D && key && myPlats.some(p => !p.logo)) loadProviderList().then(list => {
   myPlats = myPlats.map(p => ({ ...p, logo: p.logo || list.find(x => x.id === p.id)?.logo || '' }));
