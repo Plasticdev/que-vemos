@@ -19,9 +19,9 @@
    PICTURE: tall rounded poster cards. COLOUR: warm grey paper, slate sheet, one hot coral accent.
    TYPE: Inter, heavy tight titles. LAYOUT: header with platform circles, sheet, floating dock. */
 :root,:root[data-theme=dark]{color-scheme:dark;--paper:#171b1e;--pink:#f3f2ef;--pmute:#8d979d;--sheet:#2a3135;--s2:#343d42;--s3:#404a50;--ink:#f3f2ef;--mute:#9ba5ab;--acc:#ff6a3d;--fa:#3d7bff;--ok:#5fd39a;
-  --circ:#262d31;--bar:#171b1ee6;--dock:#3a4449d9;--dockb:#ffffff0d;--dockon:#ffffff26;--docki:#c9d0d4;--dockia:#fff;--dlg:#22292d;--det:#1f2629;--why:#ffb39f;--txt2:#d9dee1;--line:#56636a;--star0:#58646b;--sh:#0005;--sh2:#0004}
+  --circ:#262d31;--bar:#171b1ee6;--dock:#3a4449d9;--dockb:#ffffff0d;--dockon:#ffffff26;--docki:#c9d0d4;--dockia:#fff;--dlg:#22292d;--det:#1f2629;--why:#9ba5ab;--txt2:#d9dee1;--line:#56636a;--star0:#58646b;--sh:#0005;--sh2:#0004}
 :root[data-theme=light]{color-scheme:light;--paper:#ffffff;--pink:#15181a;--pmute:#6b7378;--sheet:#f2f2ef;--s2:#ffffff;--s3:#ebebe8;--ink:#15181a;--mute:#6b7378;
-  --circ:#f2f2ef;--bar:#ffffffe6;--dock:#ffffffd9;--dockb:#15181a0a;--dockon:#15181a1a;--docki:#5d666b;--dockia:#15181a;--dlg:#ffffff;--det:#ffffff;--why:#d4502b;--txt2:#3a4145;--line:#c5c9cb;--star0:#c9cdcf;--sh:#0000001f;--sh2:#00000017}
+  --circ:#f2f2ef;--bar:#ffffffe6;--dock:#ffffffd9;--dockb:#15181a0a;--dockon:#15181a1a;--docki:#5d666b;--dockia:#15181a;--dlg:#ffffff;--det:#ffffff;--why:#6b7378;--txt2:#3a4145;--line:#c5c9cb;--star0:#c9cdcf;--sh:#0000001f;--sh2:#00000017}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--sheet)}
 body{margin:0;background:linear-gradient(var(--paper) 0 50%,var(--sheet) 50%);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;min-height:100vh;overflow-x:clip}
@@ -72,7 +72,7 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .chip.on{background:var(--ink);color:var(--sheet);font-weight:600}
 .rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px 18px 8px;scroll-padding-inline:18px;scrollbar-width:none;max-width:640px;margin:0 auto}
 .rail::-webkit-scrollbar{display:none}
-.pc{flex:0 0 min(46vw,210px);scroll-snap-align:start;text-align:left;display:flex;flex-direction:column;justify-content:flex-start;align-self:flex-start}
+.pc{flex:0 0 min(68vw,290px);scroll-snap-align:start;text-align:left;display:flex;flex-direction:column;justify-content:flex-start;align-self:flex-start}
 .rail{align-items:flex-start}
 .pc .im{flex:none;width:100%}
 .pc .im{position:relative;aspect-ratio:2/3;border-radius:26px;overflow:hidden;background:var(--s2);box-shadow:0 16px 34px var(--sh);transition:transform .15s}
@@ -274,7 +274,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261206204446';
+const VERSION = '20261206204545';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 let key = D ? 'demo' : store.get('quevemos.key', '');
@@ -792,7 +792,7 @@ function renderHome(){
     heroBox.innerHTML = top + `<article class="hero" data-c="${hk}">${img}<div class="hb">
       <span class="lab">${ui.plat ? 'Destacado en ' + esc(ui.plat) : 'Destacado'}</span>
       <h2>${esc(hero.title)}</h2><div class="hm">${esc(meta)}</div>
-      ${hero.sc.why ? `<div class="hm" style="color:#ffc4b2;margin-top:4px">${esc(hero.sc.why)}</div>` : ''}
+      ${hero.sc.why ? `<div class="hm" style="margin-top:4px">${esc(hero.sc.why)}</div>` : ''}
       <p>${esc(hero.overview)}</p>
       <div class="hbtn"><button class="w" data-h="add" data-t="${hero.type}" data-id="${hero.id}">${ICON.plus} Mi lista</button>
       ${trailers[hk] ? `<a class="g" href="${esc(trailers[hk])}" target="_blank" rel="noopener">▶ Tráiler</a>` : ''}</div>
