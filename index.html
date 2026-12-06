@@ -181,6 +181,7 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .sbar input{flex:1;background:none;border:0;outline:none;font-size:17px;color:var(--ink)}
 .sres{flex:1;overflow-y:auto;padding:4px 18px 40px;max-width:640px;width:100%;margin:0 auto}
 .sres .row{cursor:pointer}
+.sug{margin:0 0 14px;color:var(--mute);font-size:14px}.sug span{display:block;margin-bottom:8px}.sug .chip{background:var(--s2);color:var(--ink);font-weight:600}
 .sres .row .ab{margin-left:auto;flex:none}
 #det{margin:auto auto 0;width:100%;max-width:640px;max-height:90vh;border-radius:30px 30px 0 0;padding:0;overflow:auto;background:var(--det);color:var(--ink)}
 #det .dimg{position:relative;aspect-ratio:16/10;background:var(--s2)}
@@ -265,7 +266,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261206203622';
+const VERSION = '20261206204022';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 let key = D ? 'demo' : store.get('quevemos.key', '');
@@ -387,7 +388,7 @@ $('#themePick').addEventListener('click', e => { const b = e.target.closest('[da
 applyTheme();
 
 /* ---------- Buscador a pantalla completa ---------- */
-let sTimer, lastRes = [], prevRes = null, personName = '';
+let sTimer, lastRes = [], prevRes = null, personName = '', sugg = null;
 function openSearch(q = ''){
   $('#srch').hidden = false; $('#q').value = q; prevRes = null; personName = '';
   if (q) search(q); else $('#sres').innerHTML = '<div class="empty">Busca una película, una serie o a alguien: un director, una actriz…</div>';
@@ -396,30 +397,64 @@ function openSearch(q = ''){
 function closeSearch(){ $('#srch').hidden = true; }
 $('#sClose').onclick = closeSearch;
 $('#q').addEventListener('input', e => {
-  clearTimeout(sTimer); prevRes = null; personName = '';
+  clearTimeout(sTimer); prevRes = null; personName = ''; sugg = null;
   const v = e.target.value.trim();
   if (v.length < 2) { $('#sres').innerHTML = ''; return; }
   sTimer = setTimeout(() => search(v), 280);
 });
 const nrm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const DEPT = { Directing: 'Dirección', Acting: 'Interpretación', Writing: 'Guion', Production: 'Producción', Creator: 'Creación' };
+const bigr = s => { s = ' ' + nrm(s).replace(/[^a-z0-9ñ ]/g, '') + ' '; const o = new Set(); for (let i = 0; i < s.length - 1; i++) o.add(s.slice(i, i + 2)); return o; };
+const dice = (a, b) => { const A = bigr(a), B = bigr(b); let n = 0; for (const x of A) if (B.has(x)) n++; return 2 * n / (A.size + B.size || 1); };
+async function rawSearch(v){
+  if (D) {
+    const t = D.catalog.filter(c => nrm(c.title).includes(nrm(v))).map(c => ({ media_type: c.type, id: c.id, title: c.title, release_date: c.year, poster_path: '', popularity: 1 }));
+    const names = [...new Set(D.catalog.flatMap(c => [...c.people, ...c.cast]))].filter(n => nrm(n).includes(nrm(v)));
+    const ppl = names.map(n => ({ media_type: 'person', id: n, name: n, known_for_department: D.catalog.some(c => c.people.includes(n)) ? 'Directing' : 'Acting',
+      known_for: D.catalog.filter(c => c.people.includes(n) || c.cast.includes(n)).map(c => ({ title: c.title })), popularity: 1 }));
+    return [...ppl, ...t];
+  }
+  const r = await tmdb('/search/multi', { query: v, include_adult: 'false' });
+  const res = (r.results || []).filter(x => x.media_type === 'movie' || x.media_type === 'tv' || (x.media_type === 'person' && (x.known_for || []).length));
+  res.sort((a, b) => (b.media_type === 'person' && nrm(b.name).includes(nrm(v)) ? 1 : 0) - (a.media_type === 'person' && nrm(a.name).includes(nrm(v)) ? 1 : 0));
+  return res;
+}
+async function altQueries(v){
+  const n = nrm(v), out = [];
+  if (D) {
+    const pool = [...new Set(D.catalog.flatMap(c => [c.title, ...c.people, ...c.cast]))];
+    return pool.map(s => [s, dice(s, v)]).filter(x => x[1] >= 0.25).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]);
+  }
+  const wiki = async lang => {
+    try {
+      const r = await fetch(`https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(v)}&srinfo=suggestion&srlimit=3&format=json&origin=*`);
+      const j = await r.json();
+      if (j.query?.searchinfo?.suggestion) out.push(j.query.searchinfo.suggestion);
+      for (const x of j.query?.search || []) { const t = x.title.replace(/\s*\(.*?\)\s*$/, ''); if (dice(t, v) >= 0.3) out.push(t); }
+    } catch {}
+  };
+  await Promise.all([wiki('es'), wiki('en')]);
+  out.push(n.replace(/k/g, 'c'), n.replace(/k/g, 'qu'), n.replace(/v/g, 'b'), n.replace(/b/g, 'v'), n.replace(/y/g, 'll'), n.replace(/ll/g, 'y'), n.replace(/(.)\1+/g, '$1'), n.replace(/^h/, ''), n.replace(/z/g, 's'));
+  return [...new Set(out.map(s => s.trim()).filter(s => s.length > 1 && nrm(s) !== n))].slice(0, 8);
+}
 async function search(v){
   try {
-    let res;
-    if (D) {
-      const t = D.catalog.filter(c => nrm(c.title).includes(nrm(v))).map(c => ({ media_type: c.type, id: c.id, title: c.title, release_date: c.year, poster_path: '' }));
-      const names = [...new Set(D.catalog.flatMap(c => [...c.people, ...c.cast]))].filter(n => nrm(n).includes(nrm(v)));
-      const ppl = names.map(n => ({ media_type: 'person', id: n, name: n, known_for_department: D.catalog.some(c => c.people.includes(n)) ? 'Directing' : 'Acting',
-        known_for: D.catalog.filter(c => c.people.includes(n) || c.cast.includes(n)).map(c => ({ title: c.title })) }));
-      res = [...ppl, ...t];
-    } else {
-      const r = await tmdb('/search/multi', { query: v, include_adult: 'false' });
-      res = (r.results || []).filter(x => x.media_type === 'movie' || x.media_type === 'tv' || (x.media_type === 'person' && (x.known_for || []).length));
-      // si el nombre de una persona coincide de lleno, súbela arriba
-      res.sort((a, b) => (b.media_type === 'person' && nrm(b.name).includes(nrm(v)) ? 1 : 0) - (a.media_type === 'person' && nrm(a.name).includes(nrm(v)) ? 1 : 0));
-    }
-    lastRes = res.slice(0, 14);
-    drawResults();
+    sugg = null;
+    const res = await rawSearch(v);
+    if ($('#q').value.trim() !== v) return;
+    lastRes = res.slice(0, 14); drawResults();
+    if (res.length >= 3 || res.some(x => dice(x.title || x.name, v) > 0.75)) return;
+    if (!res.length) $('#sres').innerHTML = '<div class="empty">Buscando algo parecido…</div>';
+    const alts = await altQueries(v);
+    const tries = await Promise.all(alts.map(a => rawSearch(a).then(r => [a, r]).catch(() => [a, []])));
+    if ($('#q').value.trim() !== v) return;
+    const good = tries.filter(([, r]) => r.length).map(([a, r]) => [a, r, Math.max(...r.map(x => x.popularity || 0)) * (0.5 + dice(a, v))])
+      .sort((x, y) => y[2] - x[2]);
+    const seen = new Set(res.map(x => x.media_type + x.id));
+    const extra = [];
+    for (const [, r] of good.slice(0, 1)) for (const x of r) { const k = x.media_type + x.id; if (!seen.has(k)) { seen.add(k); extra.push(x); } }
+    sugg = { q: v, alts: good.slice(0, 3).map(g => g[0]), none: !res.length };
+    lastRes = [...res, ...extra].slice(0, 16); drawResults();
   } catch (e) { $('#sres').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
 }
 async function showPerson(id, name){
@@ -444,7 +479,9 @@ async function showPerson(id, name){
   } catch (e) { $('#sres').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
 }
 function drawResults(){
-  const head = personName ? `<div class="row" style="background:none;padding:4px 0 10px"><button class="link" data-back>← Volver</button><b style="margin-left:6px">${esc(personName)}</b></div>` : '';
+  let head = personName ? `<div class="row" style="background:none;padding:4px 0 10px"><button class="link" data-back>← Volver</button><b style="margin-left:6px">${esc(personName)}</b></div>` : '';
+  if (!personName && sugg && sugg.alts.length) head = `<div class="sug"><span>${sugg.none ? `No encontré «${esc(sugg.q)}». ¿Buscabas…?` : '¿Quisiste decir…?'}</span>
+    <div class="wrapc">${sugg.alts.map(a => `<button class="chip" data-alt="${esc(a)}">${esc(a)}</button>`).join('')}</div></div>`;
   if (!lastRes.length) { $('#sres').innerHTML = head + '<div class="empty">Sin resultados.</div>'; return; }
   $('#sres').innerHTML = head + lastRes.map(x => {
     if (x.media_type === 'person') {
@@ -463,6 +500,7 @@ function drawResults(){
   }).join('');
 }
 $('#sres').addEventListener('click', async e => {
+  const al = e.target.closest('[data-alt]'); if (al) { $('#q').value = al.dataset.alt; sugg = null; search(al.dataset.alt); return; }
   if (e.target.closest('[data-back]')) { lastRes = prevRes || []; prevRes = null; personName = ''; drawResults(); return; }
   const p = e.target.closest('.row[data-person]');
   if (p) { const id = D ? p.dataset.person : +p.dataset.person; showPerson(id, p.dataset.pn); $('#sres').scrollTop = 0; return; }
