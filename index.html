@@ -195,6 +195,7 @@ dialog .chip{background:var(--s2);color:var(--mute)}dialog .chip.on{background:v
 .dl{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
 .db{height:46px;padding:0 18px;border-radius:999px;background:var(--s2);font-weight:600;font-size:15px;display:inline-flex;align-items:center}
 .db.main{background:var(--ink);color:var(--sheet)}
+.upd{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:45;height:44px;padding:0 18px;border-radius:999px;background:var(--acc);color:#fff;font-weight:600;font-size:14px;box-shadow:0 10px 24px #0006}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--sheet);padding:12px 18px;border-radius:999px;font-size:14px;font-weight:500;opacity:0;transition:opacity .2s;pointer-events:none;z-index:40;white-space:nowrap;max-width:calc(100% - 28px);overflow:hidden;text-overflow:ellipsis}
 .toast.show{opacity:1}
 </style>
@@ -231,6 +232,7 @@ dialog .chip{background:var(--s2);color:var(--mute)}dialog .chip.on{background:v
   <div class="dl"><button class="db main" id="faSave">Guardar</button><button class="db" id="faClose">Cancelar</button></div>
 </dialog>
 
+<button class="upd" id="upd" hidden>Hay una versión nueva · Actualizar</button>
 <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
@@ -246,6 +248,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
+const VERSION = '20261206135152';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 let key = D ? 'demo' : store.get('quevemos.key', '');
@@ -802,7 +805,18 @@ async function initAuth(){
   });
   if (user) pull();
 }
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pull(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { pull(); checkUpdate(); } });
+/* ---------- Avisar de versiones nuevas ---------- */
+async function checkUpdate(){
+  if (D || location.protocol === 'file:') return;
+  try {
+    const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+    const v = (await r.json()).v;
+    if (v && v !== VERSION) $('#upd').hidden = false;
+  } catch {}
+}
+$('#upd').onclick = () => { location.replace(location.pathname + '?v=' + Date.now()); };
+setTimeout(checkUpdate, 1500);
 
 /* ---------- Navegación ---------- */
 function go(v){
