@@ -67,22 +67,17 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .chip.on{background:var(--ink);color:var(--sheet);font-weight:600}
 .rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px 18px 8px;scroll-padding-inline:18px;scrollbar-width:none;max-width:640px;margin:0 auto}
 .rail::-webkit-scrollbar{display:none}
-.pc{position:relative;flex:0 0 min(64vw,280px);aspect-ratio:3/4.3;border-radius:30px;overflow:hidden;scroll-snap-align:start;background:var(--s2);box-shadow:0 18px 40px #0005}
-.pc img,.pc .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.pc::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,#000000c8);pointer-events:none}
-.pc .body{position:absolute;left:18px;right:70px;bottom:18px;z-index:1}
-.pc h3{font:700 21px/1.1 Inter;letter-spacing:-.025em;margin:0;color:#fff}
-.pc .why{font-size:13px;line-height:1.3;color:#ffc4b2;margin-top:6px}
-.pc .meta{font-size:13px;color:#ffffffb0;margin-top:4px}
-.gl{position:absolute;z-index:2;display:grid;place-items:center;border-radius:999px;background:#ffffff2e;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff}
-.pc .x{top:14px;left:14px;width:36px;height:36px}
-.pc .x svg{width:16px;height:16px}
-.pc .rt{top:14px;right:14px;height:30px;padding:0 10px;font-size:13px;font-weight:600}
-.pc .badge{top:56px;left:14px;height:26px;padding:0 10px;font-size:12px;font-weight:700;background:var(--acc)}
-.pc .add{right:14px;bottom:14px;width:50px;height:50px;background:#fff;color:#111;box-shadow:0 8px 20px #0006}
-.pc .add.done{background:var(--ok)}
-.pc.hot{box-shadow:0 0 0 2px var(--acc),0 18px 40px #0005}
-.hero{position:relative;margin:0 18px;max-width:604px;border-radius:32px;overflow:hidden;background:var(--s2);box-shadow:0 24px 50px #0006}
+.pc{flex:0 0 min(46vw,210px);scroll-snap-align:start;text-align:left;display:block}
+.pc .im{position:relative;aspect-ratio:2/3;border-radius:26px;overflow:hidden;background:var(--s2);box-shadow:0 16px 34px #0005;transition:transform .15s}
+.pc:active .im{transform:scale(.97)}
+.pc .im img,.pc .im .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pc h3{font:600 16px/1.25 Inter;letter-spacing:-.015em;margin:10px 2px 0;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pc .why{font-size:13px;line-height:1.3;color:#ffb39f;margin:3px 2px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pc .meta{font-size:12px;color:var(--mute);margin:3px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc .ok{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:50%;background:var(--ok);color:#0b2a1a;display:grid;place-items:center;box-shadow:0 4px 10px #0005}
+.pc .ok svg{width:16px;height:16px;stroke-width:2.6}
+.pc .badge{position:absolute;top:10px;left:10px;height:22px;padding:0 9px;border-radius:999px;background:var(--acc);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center}
+.hero{cursor:pointer;position:relative;margin:0 18px;max-width:604px;border-radius:32px;overflow:hidden;background:var(--s2);box-shadow:0 24px 50px #0006}
 @media(min-width:641px){.hero{margin-inline:auto}}
 .hero>img,.hero>.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 15%,#000000d9 78%);pointer-events:none}
@@ -98,13 +93,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .shh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;max-width:640px;margin:34px auto 0;padding:0 18px}
 .shh h2{font:700 22px/1.1 Inter;letter-spacing:-.03em;margin:0}.shh small{color:var(--mute);font-size:13px;text-align:right}
 .shelf .rail{padding-top:14px}
-.pc.sm{flex-basis:150px;border-radius:22px;box-shadow:0 10px 24px #0004}
-.pc.sm h3{font-size:15px}.pc.sm .meta{font-size:12px}.pc.sm .why{font-size:12px}
-.pc.sm .body{left:12px;right:54px;bottom:12px}
-.pc.sm .add{width:40px;height:40px;right:10px;bottom:10px}
-.pc.sm .x{top:10px;left:10px;width:30px;height:30px}
-.pc.sm .rt{top:10px;right:10px;height:26px;font-size:12px;padding:0 8px}
-.pc.sm .badge{top:46px;left:10px;height:22px;font-size:11px}
+.pc.sm{flex-basis:128px}.pc.sm .im{border-radius:18px;box-shadow:0 10px 22px #0004}.pc.sm h3{font-size:14px;margin-top:8px}
 .hint{margin:18px 18px 0;max-width:604px;background:var(--s2);border-radius:24px;padding:20px;color:var(--mute);font-size:15px}
 @media(min-width:641px){.hint{margin-inline:auto}}
 .hint b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
@@ -185,6 +174,22 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .sres{flex:1;overflow-y:auto;padding:4px 18px 40px;max-width:640px;width:100%;margin:0 auto}
 .sres .row{cursor:pointer}
 .sres .row .ab{margin-left:auto;flex:none}
+#det{margin:auto auto 0;width:100%;max-width:640px;max-height:90vh;border-radius:30px 30px 0 0;padding:0;overflow:auto;background:#1f2629;color:var(--ink)}
+#det .dimg{position:relative;aspect-ratio:16/10;background:var(--s2)}
+#det .dimg img,#det .dimg .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#det .dimg::after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(transparent,#1f2629)}
+#det .dx{position:absolute;top:14px;right:14px;z-index:2;width:40px;height:40px;border-radius:50%;background:#0008;color:#fff;display:grid;place-items:center}
+#det .dx svg{width:18px;height:18px}
+#det .dbody{padding:0 22px calc(26px + env(safe-area-inset-bottom));margin-top:-34px;position:relative;z-index:1}
+#det h2{font:800 30px/1.05 Inter;letter-spacing:-.04em;margin:0 0 6px;color:var(--ink)}
+#det .m{color:var(--mute);font-size:14px}
+#det .why{color:#ffb39f;font-size:14px;margin-top:6px}
+#det p{color:#d9dee1;font-size:15px;line-height:1.5;margin:14px 0 0}
+#det .tags{margin:12px 0 0}
+#det .dact{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+#det .dact a,#det .dact button{height:46px;padding:0 18px;border-radius:999px;font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:6px;background:var(--s2);color:var(--ink)}
+#det .dact .w{background:#fff;color:#111}#det .dact .w.done{background:var(--ok);color:#0b2a1a}
+#det .dact .f{background:var(--fa);color:#fff}
 dialog{background:#22292d;color:var(--ink);border:0;border-radius:30px;width:min(92vw,480px);padding:24px;box-shadow:0 30px 60px #0007}
 dialog::backdrop{background:#0009;backdrop-filter:blur(4px)}
 dialog h2{font:800 26px Inter;letter-spacing:-.035em;margin:0 0 6px}
@@ -225,6 +230,8 @@ dialog .chip{background:var(--s2);color:var(--mute)}dialog .chip.on{background:v
   <div class="dl"><button class="db main" id="saveKey">Guardar</button><button class="db" id="closeDlg">Cerrar</button></div>
 </dialog>
 
+<dialog id="det"></dialog>
+
 <dialog id="faDlg">
   <h2>Enlace de FilmAffinity</h2>
   <p>No encontré la ficha automáticamente. Ábrela con "Buscar en FA" y pega aquí el enlace.</p>
@@ -248,7 +255,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261206135152';
+const VERSION = '20261206155917';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 let key = D ? 'demo' : store.get('quevemos.key', '');
@@ -502,7 +509,7 @@ async function loadTrailer(c){
       if (v && /^[\w-]+$/.test(v.key)) { trailers[k] = 'https://www.youtube.com/watch?v=' + v.key; break; }
     }
   } catch {}
-  if (trailers[k]) renderHome();
+  if (trailers[k]) { renderHome(); if (detKey === k) drawDetail(); }
 }
 async function loadHome(){
   if (home.loading) return;
@@ -546,16 +553,56 @@ function card(c, forYou, small, upcoming){
   const has = items.some(i => i.type === c.type && i.id === c.id);
   const hot = c.sc.s >= 2.5 && c.sc.why;
   const reason = c.sc.why || c.sc.gwhy;
-  const d = `data-t="${c.type}" data-id="${c.id}"`;
-  const meta = upcoming ? 'Estreno ' + fdate(c.date) : [small ? '' : (c.type === 'movie' ? 'Película' : 'Serie'), c.year, c.sc.mine && 'En ' + c.sc.mine].filter(Boolean).join(' · ');
-  return `<article class="pc${small ? ' sm' : ''}${hot && !forYou ? ' hot' : ''}">${poster(c.poster, c.title, small ? 'w342' : 'w500')}
-    <button class="gl x" data-h="nope" ${d} aria-label="No me interesa">${ICON.x}</button>
-    ${c.rating ? `<span class="gl rt">★ ${c.rating}</span>` : ''}
-    ${hot && !forYou ? '<span class="gl badge">Para ti</span>' : ''}
-    <div class="body"><h3>${esc(c.title)}</h3>${(forYou || (hot && !small)) && reason ? `<div class="why">${esc(reason)}</div>` : ''}<div class="meta">${esc(meta)}</div></div>
-    <button class="gl add${has ? ' done' : ''}" data-h="add" ${d} aria-label="${has ? 'En tu lista' : 'Añadir a mi lista'}">${has ? ICON.check : ICON.plus}</button>
-  </article>`;
+  const meta = upcoming ? 'Estreno ' + fdate(c.date) : [c.year, c.sc.mine].filter(Boolean).join(' · ');
+  return `<button class="pc${small ? ' sm' : ''}" data-c="${c.type}${c.id}">
+    <div class="im">${poster(c.poster, c.title, small ? 'w342' : 'w500')}${has ? `<span class="ok">${ICON.check}</span>` : hot && !forYou ? '<span class="badge">Para ti</span>' : ''}</div>
+    <h3>${esc(c.title)}</h3>
+    ${forYou && reason ? `<div class="why">${esc(reason)}</div>` : `<div class="meta">${esc(meta)}</div>`}
+  </button>`;
 }
+/* ---------- Ficha de detalle ---------- */
+let lastPool = new Map(), detKey = '', faCache = {};
+function openDetail(k){
+  const c = lastPool.get(k); if (!c) return;
+  detKey = k; drawDetail();
+  if (!$('#det').open) $('#det').showModal();
+  loadTrailer(c);
+  if (!(k in faCache)) { faCache[k] = ''; findFA(c.type, c.id).then(u => { faCache[k] = u; if (detKey === k) drawDetail(); }); }
+}
+function drawDetail(){
+  const c = lastPool.get(detKey); if (!c) return;
+  const has = items.some(i => i.type === c.type && i.id === c.id);
+  const reason = c.sc?.why || c.sc?.gwhy;
+  const meta = [c.type === 'movie' ? 'Película' : 'Serie', c.year, c.rating && '★ ' + c.rating, c.date && c.date > daysAgo(0) && 'Estreno ' + fdate(c.date)].filter(Boolean).join(' · ');
+  const img = c.backdrop ? `<img src="${IMG}w780${esc(c.backdrop)}" alt="">` : c.poster ? `<img src="${IMG}w500${esc(c.poster)}" alt="" style="object-position:center 20%">` : ph(c.title);
+  const plats = (c.plats || []).map(n => myPlats.find(p => p.name === n) || { name: n }).map(p => tag(p)).join('');
+  const k = detKey, fa = faCache[k];
+  $('#det').innerHTML = `<div class="dimg">${img}<button class="dx" data-d="close" aria-label="Cerrar">${ICON.x}</button></div>
+    <div class="dbody">
+      <h2>${esc(c.title)}</h2><div class="m">${esc(meta)}</div>
+      ${reason ? `<div class="why">${esc(reason)}</div>` : ''}
+      ${plats ? `<div class="tags">${plats}</div>` : ''}
+      ${c.overview ? `<p>${esc(c.overview)}</p>` : ''}
+      <div class="dact">
+        <button class="w${has ? ' done' : ''}" data-d="add">${has ? ICON.check + ' En tu lista' : ICON.plus + ' Añadir a mi lista'}</button>
+        ${trailers[k] ? `<a href="${esc(trailers[k])}" target="_blank" rel="noopener">▶ Tráiler</a>` : ''}
+        <a class="f" href="${esc(fa || faSearch(c))}" target="_blank" rel="noopener">FilmAffinity</a>
+        ${has ? '' : '<button data-d="nope">No me interesa</button>'}
+      </div>
+    </div>`;
+}
+$('#det').addEventListener('click', async e => {
+  if (e.target === $('#det')) { $('#det').close(); return; }
+  const b = e.target.closest('[data-d]'); if (!b) return;
+  const c = lastPool.get(detKey); if (!c) return;
+  if (b.dataset.d === 'close') $('#det').close();
+  if (b.dataset.d === 'add' && !b.classList.contains('done')) { await add(c.type, c.id); drawDetail(); }
+  if (b.dataset.d === 'nope') {
+    nope.push({ type: c.type, id: c.id, genres: c.genres || [] }); store.set('quevemos.nope', nope.slice(-300)); push();
+    $('#det').close(); renderHome(); toast('Vale, no te lo vuelvo a sugerir');
+  }
+});
+$('#det').addEventListener('close', () => { detKey = ''; });
 function renderHome(){
   if (ui.view !== 'home') return;
   const pend = items.filter(i => !i.seen && (!ui.plat || (i.prov?.flat || []).some(p => p.name === ui.plat))).slice(0, 4);
@@ -584,6 +631,7 @@ function renderHome(){
   for (const k of ['nuevo', 'joyas', 'espanol', 'corta', 'tend', 'cine', 'prox']) R[k] = (data[k] || []).map(put);
   (data.recs || []).forEach(put);
   for (const c of pool.values()) c.sc = score(c, P);
+  lastPool = pool;
   const inList = c => items.some(i => i.type === c.type && i.id === c.id);
   const ok = c => !no.has(c.type + c.id);
   const byPlat = a => ui.plat ? a.filter(c => c.plats.includes(ui.plat)) : a;
@@ -596,7 +644,7 @@ function renderHome(){
     const hk = hero.type + hero.id; loadTrailer(hero);
     const meta = [hero.type === 'movie' ? 'Película' : 'Serie', hero.year, hero.rating && '★ ' + hero.rating, hero.sc.mine && 'En ' + hero.sc.mine].filter(Boolean).join(' · ');
     const img = hero.backdrop ? `<img src="${IMG}w1280${esc(hero.backdrop)}" alt="">` : ph(hero.title);
-    heroBox.innerHTML = `<article class="hero">${img}<div class="hb">
+    heroBox.innerHTML = `<article class="hero" data-c="${hk}">${img}<div class="hb">
       <span class="lab">${ui.plat ? 'Destacado en ' + esc(ui.plat) : 'Destacado'}</span>
       <h2>${esc(hero.title)}</h2><div class="hm">${esc(meta)}</div>
       ${hero.sc.why ? `<div class="hm" style="color:#ffc4b2;margin-top:4px">${esc(hero.sc.why)}</div>` : ''}
@@ -633,14 +681,10 @@ function renderHome(){
   body.innerHTML = out;
 }
 $('#v-home').addEventListener('click', e => {
-  const b = e.target.closest('[data-h]'); if (!b) return;
-  const t = b.dataset.t, id = +b.dataset.id;
-  if (b.dataset.h === 'add' && !b.classList.contains('done')) add(t, id);
-  if (b.dataset.h === 'nope') {
-    const c = Object.values(home.data).filter(Array.isArray).flat().find(x => x.type === t && x.id === id);
-    nope.push({ type: t, id, genres: c?.genres || [] }); store.set('quevemos.nope', nope.slice(-300)); push();
-    renderHome(); toast('Vale, no te lo vuelvo a sugerir');
-  }
+  const b = e.target.closest('[data-h="add"]');
+  if (b) { if (!b.classList.contains('done')) add(b.dataset.t, +b.dataset.id); return; }
+  if (e.target.closest('a')) return;
+  const c = e.target.closest('[data-c]'); if (c) openDetail(c.dataset.c);
 });
 $('#homePend').addEventListener('click', e => {
   const r = e.target.closest('[data-open]'); if (!r) return;
