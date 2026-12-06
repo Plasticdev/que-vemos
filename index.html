@@ -317,7 +317,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261206211850';
+const VERSION = '20261206212414';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 let key = D ? 'demo' : store.get('quevemos.key', '');
@@ -869,11 +869,24 @@ const toCard = (x, type) => { const dt = x.release_date || x.first_air_date || '
 // Parecidas de verdad: mismo director + temas (palabras clave) + géneros en común, con nota y votos mínimos
 async function similarFor(d, type, people){
   const isMovie = type === 'movie', gids = new Set((d.genres || []).map(g => g.id));
-  const share = x => !gids.size || (x.genre_ids || []).some(g => gids.has(g));
+  // Géneros que definen "otro tipo" de película: si el original no los tiene, el candidato queda fuera
+  const KIND = [16, 10751, 99, 27, 878, 14, 10402, 10762, 10765];
+  const lang = d.original_language, year = +((d.release_date || d.first_air_date || '').slice(0, 4)) || 0;
+  const share = x => {
+    const g = x.genre_ids || [];
+    if (g.some(k => KIND.includes(k) && !gids.has(k))) return false;
+    return !gids.size || g.some(k => gids.has(k));
+  };
+  const fit = x => {
+    const g = x.genre_ids || [], inter = g.filter(k => gids.has(k)).length, uni = new Set([...g, ...gids]).size || 1;
+    const y = +((x.release_date || x.first_air_date || '').slice(0, 4)) || 0;
+    return inter / uni * 3 + (x.original_language === lang ? 1.2 : 0) + (year && y && Math.abs(y - year) <= 15 ? 0.5 : 0)
+      + (x.vote_average || 0) / 10 + Math.log10((x.vote_count || 0) + 10) / 8;
+  };
   const kws = (isMovie ? d.keywords?.keywords : d.keywords?.results) || [];
   const safe = p => p.catch(() => null);
   const [kd, dc] = await Promise.all([
-    kws.length ? safe(tmdb(`/discover/${type}`, { with_keywords: kws.slice(0, 8).map(k => k.id).join('|'), 'vote_count.gte': isMovie ? 100 : 40, 'vote_average.gte': 6.3, sort_by: 'vote_count.desc', without_genres: '10770' })) : null,
+    kws.length ? safe(tmdb(`/discover/${type}`, { with_keywords: kws.slice(0, 8).map(k => k.id).join('|'), 'vote_count.gte': isMovie ? 80 : 30, 'vote_average.gte': 6.5, sort_by: 'vote_average.desc', without_genres: '10770' })) : null,
     people[0] ? safe(tmdb(`/person/${people[0].id}/combined_credits`)) : null
   ]);
   const seen = new Set([type + d.id]);
@@ -882,7 +895,7 @@ async function similarFor(d, type, people){
     .sort((a, b) => (b.vote_average || 0) - (a.vote_average || 0)), type).slice(0, 12).map(x => toCard(x, x.media_type)) : [];
   const fromKw = kd ? take((kd.results || []).filter(share), type) : [];
   const fromRec = take((d.recommendations?.results || []).filter(x => share(x) && (x.vote_count || 0) >= 150 && (x.vote_average || 0) >= 6.3), type);
-  const recs = [...fromKw, ...fromRec].sort((a, b) => ((b.vote_average || 0) * Math.log10((b.vote_count || 0) + 10)) - ((a.vote_average || 0) * Math.log10((a.vote_count || 0) + 10))).slice(0, 12).map(x => toCard(x, type));
+  const recs = [...fromKw, ...fromRec].sort((a, b) => fit(b) - fit(a)).slice(0, 12).map(x => toCard(x, type));
   return { recs, byDir, dirName: people[0]?.name || '' };
 }
 function openDetail(k, obj){
