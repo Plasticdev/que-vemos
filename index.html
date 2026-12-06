@@ -82,6 +82,29 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .pc .add{right:14px;bottom:14px;width:50px;height:50px;background:#fff;color:#111;box-shadow:0 8px 20px #0006}
 .pc .add.done{background:var(--ok)}
 .pc.hot{box-shadow:0 0 0 2px var(--acc),0 18px 40px #0005}
+.hero{position:relative;margin:0 18px;max-width:604px;border-radius:32px;overflow:hidden;background:var(--s2);box-shadow:0 24px 50px #0006}
+@media(min-width:641px){.hero{margin-inline:auto}}
+.hero>img,.hero>.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 15%,#000000d9 78%);pointer-events:none}
+.hb{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:flex-end;min-height:470px;padding:22px}
+.lab{align-self:flex-start;background:var(--acc);color:#fff;font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px}
+.hero h2{font:800 34px/1.02 Inter;letter-spacing:-.045em;margin:12px 0 6px;color:#fff;text-wrap:balance}
+.hm{color:#ffffffb8;font-size:13px}
+.hero p{color:#ffffffe6;font-size:15px;line-height:1.45;margin:10px 0 16px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.hbtn{display:flex;gap:8px;flex-wrap:wrap}
+.hbtn a,.hbtn button{height:46px;padding:0 18px;border-radius:999px;font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:6px}
+.hbtn .w{background:#fff;color:#111}.hbtn .w.done{background:var(--ok)}
+.hbtn .g{background:#ffffff2e;color:#fff;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.shh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;max-width:640px;margin:34px auto 0;padding:0 18px}
+.shh h2{font:700 22px/1.1 Inter;letter-spacing:-.03em;margin:0}.shh small{color:var(--mute);font-size:13px;text-align:right}
+.shelf .rail{padding-top:14px}
+.pc.sm{flex-basis:150px;border-radius:22px;box-shadow:0 10px 24px #0004}
+.pc.sm h3{font-size:15px}.pc.sm .meta{font-size:12px}.pc.sm .why{font-size:12px}
+.pc.sm .body{left:12px;right:54px;bottom:12px}
+.pc.sm .add{width:40px;height:40px;right:10px;bottom:10px}
+.pc.sm .x{top:10px;left:10px;width:30px;height:30px}
+.pc.sm .rt{top:10px;right:10px;height:26px;font-size:12px;padding:0 8px}
+.pc.sm .badge{top:46px;left:10px;height:22px;font-size:11px}
 .hint{margin:18px 18px 0;max-width:604px;background:var(--s2);border-radius:24px;padding:20px;color:var(--mute);font-size:15px}
 @media(min-width:641px){.hint{margin-inline:auto}}
 .hint b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
@@ -100,11 +123,8 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 </style>
 <main class="sheet">
   <section id="v-home">
-    <div class="in"><h1 class="big" id="homeTitle">Para ti</h1><p class="sub" id="homeSub"></p></div>
-    <div class="chips" id="homeChips">
-      <button class="chip on" data-tab="foryou">Para ti</button><button class="chip" data-tab="nuevo">Nuevo</button><button class="chip" data-tab="tend">Tendencias</button><button class="chip" data-tab="cine">En cines</button>
-    </div>
-    <div id="homeRail"></div>
+    <div id="homeHero"></div>
+    <div id="homeBody"></div>
     <div class="in">
       <div class="secth"><h2>Pendientes</h2><button class="link" data-go="list">Ver todo</button></div>
       <div id="homePend"></div>
@@ -406,7 +426,6 @@ function renderPlatRow(){
 $('#platRow').addEventListener('click', e => {
   const b = e.target.closest('[data-plat]'); if (!b) return;
   ui.plat = b.dataset.plat;
-  if (ui.plat && ui.view === 'home') ui.tab = 'nuevo';
   render();
 });
 
@@ -423,7 +442,8 @@ async function loadGenres(){
 }
 function norm(x, type){
   const date = x.release_date || x.first_air_date || '';
-  return { type: x.media_type || type, id: x.id, title: x.title || x.name, year: date.slice(0, 4), pop: x.popularity || 0,
+  return { type: x.media_type || type, id: x.id, title: x.title || x.name, year: date.slice(0, 4), date, pop: x.popularity || 0,
+    backdrop: x.backdrop_path || '', overview: x.overview || '',
     rating: x.vote_average ? Math.round(x.vote_average * 10) / 10 : null,
     genres: (x.genre_ids || []).map(g => genreMap[g]).filter(Boolean), poster: x.poster_path || '', recFrom: [], people: [], plats: [] };
 }
@@ -431,25 +451,55 @@ function demoHome(){
   const C = D.catalog.map(c => ({ ...structuredClone(c), plats: c.prov.flat.map(p => p.name),
     recFrom: (c.recFrom || []).map(id => ({ type: D.catalog.find(x => x.id === id).type, id })) }));
   const names = myPlats.map(p => p.name), row = r => C.filter(c => (c.rows || []).includes(r));
-  return { nuevo: row('nuevo').filter(c => c.plats.some(n => names.includes(n))), tend: row('tend'), cine: row('cine'), recs: C.filter(c => c.recFrom.length), t: Date.now() };
+  const mine = a => a.filter(c => c.plats.some(n => names.includes(n)));
+  return { nuevo: mine(row('nuevo')), joyas: mine(row('joyas')), espanol: row('espanol'), corta: mine(row('corta')),
+    tend: row('tend'), cine: row('cine'), prox: row('prox'), recs: C.filter(c => c.recFrom.length), t: Date.now() };
 }
 async function fetchHome(){
   if (D) return demoHome();
   await loadGenres();
   const safe = p => p.catch(() => []);
-  const base = { watch_region: REGION, with_watch_monetization_types: 'flatrate', 'vote_count.gte': 10, sort_by: 'popularity.desc' };
+  const fl = { watch_region: REGION, with_watch_monetization_types: 'flatrate' };
+  const ids = myPlats.map(p => p.id).join('|');
+  const tagAll = (lists) => { const m = new Map(); for (const c of lists.flat()) { const k = c.type + c.id, e = m.get(k); if (e) { for (const p of c.plats) if (!e.plats.includes(p)) e.plats.push(p); } else m.set(k, c); } return [...m.values()]; };
+  const perPlat = (fn) => Promise.all(myPlats.map(p => safe(fn(p).then(a => a.map(c => (c.plats = [p.name], c))))));
   const tend = safe(tmdb('/trending/all/week').then(r => r.results.filter(x => x.media_type === 'movie' || x.media_type === 'tv').map(x => norm(x))));
   const cine = safe(tmdb('/movie/now_playing', { region: REGION }).then(r => r.results.map(x => norm(x, 'movie'))));
-  const perPlat = await Promise.all(myPlats.map(p => safe(Promise.all([
-    tmdb('/discover/movie', { ...base, with_watch_providers: p.id, 'primary_release_date.gte': daysAgo(150), 'primary_release_date.lte': daysAgo(0) }),
-    tmdb('/discover/tv', { ...base, with_watch_providers: p.id, 'air_date.gte': daysAgo(45), 'air_date.lte': daysAgo(0) })
-  ]).then(([m, t]) => [...m.results.slice(0, 12).map(x => norm(x, 'movie')), ...t.results.slice(0, 12).map(x => norm(x, 'tv'))].map(c => (c.plats = [p.name], c))))));
-  const nuevo = new Map();
-  for (const c of perPlat.flat()) { const k = c.type + c.id, e = nuevo.get(k); if (e) e.plats.push(...c.plats); else nuevo.set(k, c); }
+  const today = daysAgo(0);
+  const prox = safe(tmdb('/movie/upcoming', { region: REGION }).then(r => r.results.map(x => norm(x, 'movie')).filter(c => c.date > today).sort((a, b) => a.date < b.date ? -1 : 1)));
+  const nuevoP = perPlat(p => Promise.all([
+    tmdb('/discover/movie', { ...fl, with_watch_providers: p.id, 'vote_count.gte': 10, sort_by: 'popularity.desc', 'primary_release_date.gte': daysAgo(150), 'primary_release_date.lte': today }),
+    tmdb('/discover/tv', { ...fl, with_watch_providers: p.id, 'vote_count.gte': 10, sort_by: 'popularity.desc', 'air_date.gte': daysAgo(45), 'air_date.lte': today })
+  ]).then(([m, t]) => [...m.results.slice(0, 10).map(x => norm(x, 'movie')), ...t.results.slice(0, 10).map(x => norm(x, 'tv'))]));
+  const joyasP = perPlat(p => Promise.all([
+    tmdb('/discover/movie', { ...fl, with_watch_providers: p.id, 'vote_count.gte': 1500, sort_by: 'vote_average.desc' }),
+    tmdb('/discover/tv', { ...fl, with_watch_providers: p.id, 'vote_count.gte': 600, sort_by: 'vote_average.desc' })
+  ]).then(([m, t]) => [...m.results.slice(0, 6).map(x => norm(x, 'movie')), ...t.results.slice(0, 6).map(x => norm(x, 'tv'))]));
+  const espanol = safe(tmdb('/discover/movie', { ...(ids ? { ...fl, with_watch_providers: ids } : { watch_region: REGION }), with_original_language: 'es',
+    'primary_release_date.gte': daysAgo(540), 'primary_release_date.lte': today, 'vote_count.gte': 20, sort_by: 'popularity.desc' }).then(r => r.results.map(x => norm(x, 'movie'))));
+  const cortaP = perPlat(p => tmdb('/discover/movie', { ...fl, with_watch_providers: p.id, 'with_runtime.gte': 60, 'with_runtime.lte': 110,
+    'vote_average.gte': 7, 'vote_count.gte': 400, sort_by: 'popularity.desc' }).then(r => r.results.slice(0, 8).map(x => norm(x, 'movie'))));
   const seeds = [...items.filter(i => i.seen && i.stars >= 4).sort((a, b) => b.stars - a.stars), ...items.filter(i => !i.seen)].slice(0, 6);
   const recLists = await Promise.all(seeds.map(s => safe(tmdb(`/${s.type}/${s.id}/recommendations`)
     .then(r => r.results.slice(0, 10).map(x => { const c = norm(x, s.type); c.recFrom.push({ type: s.type, id: s.id }); return c; })))));
-  return { nuevo: [...nuevo.values()].sort((a, b) => b.pop - a.pop), tend: await tend, cine: await cine, recs: recLists.flat(), t: Date.now() };
+  const byPop = a => a.sort((x, y) => y.pop - x.pop);
+  return { nuevo: byPop(tagAll(await nuevoP)), joyas: tagAll(await joyasP).sort((x, y) => (y.rating || 0) - (x.rating || 0)),
+    espanol: await espanol, corta: byPop(tagAll(await cortaP)), tend: await tend, cine: await cine, prox: await prox,
+    recs: recLists.flat(), t: Date.now() };
+}
+const trailers = {};
+async function loadTrailer(c){
+  const k = c.type + c.id; if (k in trailers) return;
+  trailers[k] = '';
+  if (D) return;
+  try {
+    for (const lang of ['es-ES', 'en-US']) {
+      const r = await tmdb(`/${c.type}/${c.id}/videos`, { language: lang });
+      const v = (r.results || []).find(v => v.site === 'YouTube' && v.type === 'Trailer') || (r.results || []).find(v => v.site === 'YouTube');
+      if (v && /^[\w-]+$/.test(v.key)) { trailers[k] = 'https://www.youtube.com/watch?v=' + v.key; break; }
+    }
+  } catch {}
+  if (trailers[k]) renderHome();
 }
 async function loadHome(){
   if (home.loading) return;
@@ -487,41 +537,33 @@ function score(c, P){
   if (mine) s += 0.5;
   return { s, why, gwhy, mine };
 }
-function card(c, forYou){
+const MES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const fdate = d => d ? `${+d.slice(8, 10)} ${MES[+d.slice(5, 7) - 1]}` : '';
+function card(c, forYou, small, upcoming){
   const has = items.some(i => i.type === c.type && i.id === c.id);
   const hot = c.sc.s >= 2.5 && c.sc.why;
   const reason = c.sc.why || c.sc.gwhy;
   const d = `data-t="${c.type}" data-id="${c.id}"`;
-  const meta = [c.type === 'movie' ? 'Película' : 'Serie', c.year, c.sc.mine && 'En ' + c.sc.mine].filter(Boolean).join(' · ');
-  return `<article class="pc${hot && !forYou ? ' hot' : ''}">${poster(c.poster, c.title, 'w500')}
+  const meta = upcoming ? 'Estreno ' + fdate(c.date) : [small ? '' : (c.type === 'movie' ? 'Película' : 'Serie'), c.year, c.sc.mine && 'En ' + c.sc.mine].filter(Boolean).join(' · ');
+  return `<article class="pc${small ? ' sm' : ''}${hot && !forYou ? ' hot' : ''}">${poster(c.poster, c.title, small ? 'w342' : 'w500')}
     <button class="gl x" data-h="nope" ${d} aria-label="No me interesa">${ICON.x}</button>
     ${c.rating ? `<span class="gl rt">★ ${c.rating}</span>` : ''}
     ${hot && !forYou ? '<span class="gl badge">Para ti</span>' : ''}
-    <div class="body"><h3>${esc(c.title)}</h3>${(forYou || hot) && reason ? `<div class="why">${esc(reason)}</div>` : ''}<div class="meta">${esc(meta)}</div></div>
+    <div class="body"><h3>${esc(c.title)}</h3>${(forYou || (hot && !small)) && reason ? `<div class="why">${esc(reason)}</div>` : ''}<div class="meta">${esc(meta)}</div></div>
     <button class="gl add${has ? ' done' : ''}" data-h="add" ${d} aria-label="${has ? 'En tu lista' : 'Añadir a mi lista'}">${has ? ICON.check : ICON.plus}</button>
   </article>`;
 }
-const TABS = {
-  foryou: ['Para ti', 'Según tu lista y tus estrellas'],
-  nuevo: ['Nuevo', 'Estrenos recientes en tus plataformas'],
-  tend: ['Tendencias', 'Lo más popular esta semana'],
-  cine: ['En cines', 'En cartelera en España']
-};
 function renderHome(){
   if (ui.view !== 'home') return;
-  $$('#homeChips .chip').forEach(b => b.classList.toggle('on', b.dataset.tab === ui.tab));
-  const [t, s] = TABS[ui.tab];
-  $('#homeTitle').textContent = ui.tab === 'nuevo' && ui.plat ? 'Nuevo en ' + ui.plat : t;
-  $('#homeSub').textContent = s;
-  // pendientes
   const pend = items.filter(i => !i.seen && (!ui.plat || (i.prov?.flat || []).some(p => p.name === ui.plat))).slice(0, 4);
   $('#homePend').innerHTML = pend.length ? pend.map(i => `<div class="row" data-open="${i.type}${i.id}"><div class="th">${poster(i.poster, i.title, 'w154')}</div>
     <div><b>${esc(i.title)}</b><small>${esc([(i.prov?.flat || [])[0]?.name || 'Sin plataforma', i.length].filter(Boolean).join(' · '))}</small></div></div>`).join('')
     : `<div class="row" style="padding:16px;color:var(--mute)">${ui.plat ? 'Nada pendiente en ' + esc(ui.plat) + '.' : 'Nada pendiente. Toca + para añadir.'}</div>`;
-  const rail = $('#homeRail');
-  if (!key) { rail.innerHTML = `<div class="hint"><b>Falta la clave de TMDB</b>Ponla en Ajustes para ver novedades.<br><button class="pill light" data-go="settings">Abrir ajustes</button></div>`; return; }
+  const heroBox = $('#homeHero'), body = $('#homeBody');
+  if (!key) { heroBox.innerHTML = ''; body.innerHTML = `<div class="hint"><b>Falta la clave de TMDB</b>Ponla en Ajustes, o entra con tu cuenta.<br><button class="pill light" data-go="settings">Abrir ajustes</button></div>`; return; }
   if (!home.data) {
-    rail.innerHTML = home.err ? `<div class="hint"><b>No se pudieron cargar</b>${esc(home.err)}<br><button class="pill light" data-go="reload">Reintentar</button></div>` : '<div class="hint">Buscando novedades…</div>';
+    heroBox.innerHTML = '';
+    body.innerHTML = home.err ? `<div class="hint"><b>No se pudieron cargar las novedades</b>${esc(home.err)}<br><button class="pill light" data-go="reload">Reintentar</button></div>` : '<div class="hint">Preparando tu portada…</div>';
     if (!home.err) loadHome(); return;
   }
   const data = structuredClone(home.data), P = prefs(), pool = new Map();
@@ -532,38 +574,67 @@ function renderHome(){
     for (const r of c.recFrom) if (!e.recFrom.some(x => x.type === r.type && x.id === r.id)) e.recFrom.push(r);
     for (const p of c.plats) if (!e.plats.includes(p)) e.plats.push(p);
     if (!e.people.length) e.people = c.people;
+    if (!e.overview) e.overview = c.overview; if (!e.backdrop) e.backdrop = c.backdrop;
     return e;
   };
-  const rows = { nuevo: data.nuevo.map(put), tend: data.tend.map(put), cine: data.cine.map(put) };
-  data.recs.forEach(put);
+  const R = {};
+  for (const k of ['nuevo', 'joyas', 'espanol', 'corta', 'tend', 'cine', 'prox']) R[k] = (data[k] || []).map(put);
+  (data.recs || []).forEach(put);
   for (const c of pool.values()) c.sc = score(c, P);
   const inList = c => items.some(i => i.type === c.type && i.id === c.id);
-  let list;
-  if (ui.tab === 'foryou') list = [...pool.values()].filter(c => !inList(c) && c.sc.s >= 1.5).sort((a, b) => b.sc.s - a.sc.s);
-  else list = [...new Set(rows[ui.tab])];
-  list = list.filter(c => !no.has(c.type + c.id));
-  if (ui.plat && ui.tab === 'nuevo') list = list.filter(c => c.plats.includes(ui.plat));
-  list = list.slice(0, 14);
-  if (!list.length) {
-    rail.innerHTML = ui.tab === 'nuevo' && !myPlats.length
-      ? `<div class="hint"><b>¿Qué plataformas tienes?</b>Márcalas y aquí verás lo nuevo de cada una.<br><button class="pill light" data-go="settings">Elegir plataformas</button></div>`
-      : ui.tab === 'foryou' ? `<div class="hint"><b>Aún te conozco poco</b>Añade cosas y puntúa lo que veas: con eso te recomiendo.</div>`
-      : `<div class="hint">Nada por aquí ahora mismo.</div>`;
-    return;
+  const ok = c => !no.has(c.type + c.id);
+  const byPlat = a => ui.plat ? a.filter(c => c.plats.includes(ui.plat)) : a;
+  const uniq = a => [...new Set(a)].filter(ok);
+
+  // Destacado
+  const cands = uniq([...byPlat(R.nuevo).slice(0, 8), ...(ui.plat ? [] : R.tend.slice(0, 8))]).filter(c => c.overview && !inList(c));
+  const hero = cands.sort((a, b) => b.sc.s - a.sc.s)[0];
+  if (hero) {
+    const hk = hero.type + hero.id; loadTrailer(hero);
+    const meta = [hero.type === 'movie' ? 'Película' : 'Serie', hero.year, hero.rating && '★ ' + hero.rating, hero.sc.mine && 'En ' + hero.sc.mine].filter(Boolean).join(' · ');
+    const img = hero.backdrop ? `<img src="${IMG}w1280${esc(hero.backdrop)}" alt="">` : ph(hero.title);
+    heroBox.innerHTML = `<article class="hero">${img}<div class="hb">
+      <span class="lab">${ui.plat ? 'Destacado en ' + esc(ui.plat) : 'Destacado'}</span>
+      <h2>${esc(hero.title)}</h2><div class="hm">${esc(meta)}</div>
+      ${hero.sc.why ? `<div class="hm" style="color:#ffc4b2;margin-top:4px">${esc(hero.sc.why)}</div>` : ''}
+      <p>${esc(hero.overview)}</p>
+      <div class="hbtn"><button class="w" data-h="add" data-t="${hero.type}" data-id="${hero.id}">${ICON.plus} Mi lista</button>
+      ${trailers[hk] ? `<a class="g" href="${esc(trailers[hk])}" target="_blank" rel="noopener">▶ Tráiler</a>` : ''}</div>
+    </div></article>`;
+  } else heroBox.innerHTML = '';
+  const skip = new Set(hero ? [hero.type + hero.id] : []);
+  const clean = a => uniq(a).filter(c => !skip.has(c.type + c.id));
+
+  const forYou = clean(byPlat([...pool.values()])).filter(c => !inList(c) && c.sc.s >= 1.5).sort((a, b) => b.sc.s - a.sc.s).slice(0, 12);
+  const P_ = ui.plat ? ' en ' + ui.plat : ' en tus plataformas';
+  const shelves = [
+    ['foryou', 'Para ti', 'según lo que ves', forYou, true],
+    ['nuevo', 'Nuevo' + P_, 'estrenos y temporadas', clean(byPlat(R.nuevo))],
+    ['joyas', 'Joyas' + P_, 'lo mejor valorado', clean(byPlat(R.joyas))],
+    ['espanol', 'Cine español reciente', '', ui.plat ? [] : clean(R.espanol)],
+    ['corta', 'Para una noche corta', 'menos de 1 h 50', clean(byPlat(R.corta))],
+    ['tend', 'Tendencias', 'esta semana', ui.plat ? [] : clean(R.tend)],
+    ['cine', 'En cines', 'en cartelera', ui.plat ? [] : clean(R.cine)],
+    ['prox', 'Próximamente', 'en cines', ui.plat ? [] : clean(R.prox)]
+  ];
+  let out = '';
+  for (const [id, title, sub, list, big] of shelves) {
+    const head = `<div class="shh"><h2>${esc(title)}</h2>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
+    if (!list.length) {
+      if (id === 'foryou' && !ui.plat) out += head + `<div class="hint"><b>Aún te conozco poco</b>Añade cosas y puntúa lo que veas: con eso te recomiendo.</div>`;
+      if (id === 'nuevo' && !myPlats.length) out += head + `<div class="hint"><b>¿Qué plataformas tienes?</b>Márcalas y verás lo nuevo y lo mejor de cada una.<br><button class="pill light" data-go="settings">Elegir plataformas</button></div>`;
+      continue;
+    }
+    out += `<section class="shelf">${head}<div class="rail">${list.slice(0, 14).map(c => card(c, id === 'foryou', !big, id === 'prox')).join('')}</div></section>`;
   }
-  rail.innerHTML = `<div class="rail">${list.map(c => card(c, ui.tab === 'foryou')).join('')}</div>`;
+  body.innerHTML = out;
 }
-$('#homeChips').addEventListener('click', e => {
-  const b = e.target.closest('[data-tab]'); if (!b) return;
-  ui.tab = b.dataset.tab; if (ui.tab !== 'nuevo') ui.plat = '';
-  render();
-});
-$('#homeRail').addEventListener('click', e => {
+$('#v-home').addEventListener('click', e => {
   const b = e.target.closest('[data-h]'); if (!b) return;
   const t = b.dataset.t, id = +b.dataset.id;
   if (b.dataset.h === 'add' && !b.classList.contains('done')) add(t, id);
   if (b.dataset.h === 'nope') {
-    const c = [...home.data.nuevo, ...home.data.tend, ...home.data.cine, ...home.data.recs].find(x => x.type === t && x.id === id);
+    const c = Object.values(home.data).filter(Array.isArray).flat().find(x => x.type === t && x.id === id);
     nope.push({ type: t, id, genres: c?.genres || [] }); store.set('quevemos.nope', nope.slice(-300)); push();
     renderHome(); toast('Vale, no te lo vuelvo a sugerir');
   }
