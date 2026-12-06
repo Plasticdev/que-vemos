@@ -191,6 +191,13 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 #dlg .dh{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;background:var(--dlg);padding:20px 0 6px;margin-bottom:4px}
 #dlg .dh h2{margin:0}
 .dx2{width:44px;height:44px;border-radius:50%;background:var(--s3);color:var(--ink);display:grid;place-items:center}.dx2 svg{width:20px;height:20px}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes fadeIn{from{opacity:0}}
+#det[open],#dlg[open]{animation:sheetUp .32s cubic-bezier(.2,.85,.25,1)}
+#det[open]::backdrop,#dlg[open]::backdrop{animation:fadeIn .25s}
+.grab{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:42px;height:5px;border-radius:3px;background:#ffffffb3;z-index:3;pointer-events:none}
+#dlg .grab{background:var(--line);top:8px}
+.srch{transition:none}
 #det{margin:auto auto 0;width:100%;max-width:640px;max-height:90vh;border-radius:30px 30px 0 0;padding:0;overflow:auto;background:var(--det);color:var(--ink)}
 #det .dimg{position:relative;aspect-ratio:16/10;background:var(--s2)}
 #det .dimg img,#det .dimg .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -230,7 +237,7 @@ dialog .chip{background:var(--s3);color:var(--mute)}dialog .chip.on{background:v
 </div>
 
 <dialog id="dlg">
-  <div class="dh"><h2>Ajustes</h2><button class="dx2" id="dlgX" aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="dh"><span class="grab"></span><h2>Ajustes</h2><button class="dx2" id="dlgX" aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div id="acct"></div>
   <div id="keyBox">
     <p>Clave de TMDB (gratis en themoviedb.org → Ajustes → API). Vale la "API Key" o el "Token de lectura".</p>
@@ -274,7 +281,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261206204545';
+const VERSION = '20261206205037';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 let key = D ? 'demo' : store.get('quevemos.key', '');
@@ -715,7 +722,7 @@ function drawDetail(){
   const plats = platList.map(p => tag(p)).join('') + (rent.length ? '<span class="m">Alquiler o compra:</span>' + rent.map(p => tag(p, true)).join('') : '');
   const who = f?.people?.length ? `${c.type === 'movie' ? 'Dir. ' : 'Creada por '}${f.people.map(p => `<button class="plink" data-who="${esc(p)}">${esc(p)}</button>`).join(', ')}` : '';
   const overview = c.overview || f?.overview || '';
-  $('#det').innerHTML = `<div class="dimg">${img}<button class="dx" data-d="close" aria-label="Cerrar">${ICON.x}</button></div>
+  $('#det').innerHTML = `<div class="dimg"><span class="grab"></span>${img}<button class="dx" data-d="close" aria-label="Cerrar">${ICON.x}</button></div>
     <div class="dbody">
       <h2>${esc(c.title)}</h2><div class="m">${esc(meta)}</div>
       ${who ? `<div class="m" style="margin-top:4px">${who}</div>` : ''}
@@ -1012,6 +1019,60 @@ async function checkUpdate(){
 }
 $('#upd').onclick = () => { location.replace(location.pathname + '?v=' + Date.now()); };
 setTimeout(checkUpdate, 1500);
+
+
+/* ---------- Gestos: bajar para cerrar hojas, deslizar a la derecha para volver ---------- */
+function sheetSwipe(dlg){
+  let y0 = null, x0 = 0, dy = 0, t0 = 0;
+  dlg.addEventListener('touchstart', e => {
+    if (dlg.scrollTop > 2) { y0 = null; return; }
+    y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; t0 = Date.now(); dlg.style.transition = 'none';
+  }, { passive: true });
+  dlg.addEventListener('touchmove', e => {
+    if (y0 === null) return;
+    dy = e.touches[0].clientY - y0;
+    const dx = Math.abs(e.touches[0].clientX - x0);
+    if (dy > 0 && dy > dx && dlg.scrollTop <= 0) { dlg.style.transform = `translateY(${dy}px)`; if (e.cancelable) e.preventDefault(); }
+    else if (dy < -4) { y0 = null; dlg.style.transform = ''; }
+  }, { passive: false });
+  dlg.addEventListener('touchend', () => {
+    if (y0 === null) return;
+    const v = dy / Math.max(1, Date.now() - t0);
+    dlg.style.transition = 'transform .22s ease';
+    if (dy > 110 || (dy > 30 && v > 0.55)) {
+      dlg.style.transform = 'translateY(100%)';
+      setTimeout(() => { dlg.close(); dlg.style.transition = 'none'; dlg.style.transform = ''; }, 210);
+    } else dlg.style.transform = '';
+    y0 = null;
+  });
+}
+sheetSwipe($('#det')); sheetSwipe($('#dlg'));
+function backSwipe(el, onBack){
+  let x0 = null, y0 = 0, dx = 0, t0 = 0, horiz = null;
+  el.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; t0 = Date.now(); horiz = null; el.style.transition = 'none'; }, { passive: true });
+  el.addEventListener('touchmove', e => {
+    if (x0 === null) return;
+    dx = e.touches[0].clientX - x0; const dyy = e.touches[0].clientY - y0;
+    if (horiz === null && (Math.abs(dx) > 8 || Math.abs(dyy) > 8)) horiz = Math.abs(dx) > Math.abs(dyy) * 1.2 && dx > 0;
+    if (horiz) { el.style.transform = `translateX(${Math.max(0, dx)}px)`; if (e.cancelable) e.preventDefault(); }
+  }, { passive: false });
+  el.addEventListener('touchend', () => {
+    if (x0 === null || !horiz) { x0 = null; return; }
+    const v = dx / Math.max(1, Date.now() - t0);
+    el.style.transition = 'transform .22s ease';
+    if (dx > 90 || (dx > 30 && v > 0.5)) onBack(el); else el.style.transform = '';
+    x0 = null;
+  });
+}
+backSwipe($('#srch'), el => {
+  if (personName) {          // volver de la filmografía a los resultados
+    el.style.transform = '';
+    lastRes = prevRes || []; prevRes = null; personName = ''; drawResults();
+  } else {                   // cerrar el buscador
+    el.style.transform = 'translateX(100%)';
+    setTimeout(() => { closeSearch(); el.style.transition = 'none'; el.style.transform = ''; }, 210);
+  }
+});
 
 /* ---------- Navegación ---------- */
 function go(v){
