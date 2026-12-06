@@ -67,7 +67,10 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .chip.on{background:var(--ink);color:var(--sheet);font-weight:600}
 .rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px 18px 8px;scroll-padding-inline:18px;scrollbar-width:none;max-width:640px;margin:0 auto}
 .rail::-webkit-scrollbar{display:none}
-.pc{flex:0 0 min(46vw,210px);scroll-snap-align:start;text-align:left;display:block}
+.pc{flex:0 0 min(46vw,210px);scroll-snap-align:start;text-align:left;display:flex;flex-direction:column;justify-content:flex-start;align-self:flex-start}
+.rail{align-items:flex-start}
+.pc .im{flex:none;width:100%}
+.pc h3{min-height:2.5em}
 .pc .im{position:relative;aspect-ratio:2/3;border-radius:26px;overflow:hidden;background:var(--s2);box-shadow:0 16px 34px #0005;transition:transform .15s}
 .pc:active .im{transform:scale(.97)}
 .pc .im img,.pc .im .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -255,7 +258,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261206155917';
+const VERSION = '20261206170413';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 let key = D ? 'demo' : store.get('quevemos.key', '');
