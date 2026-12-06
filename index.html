@@ -334,7 +334,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261206213905';
+const VERSION = '20261206214430';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 let key = D ? 'demo' : store.get('quevemos.key', '');
@@ -1259,10 +1259,12 @@ const COLS = [
     ['Une femme est une femme', 1961], ['Paris nous appartient', 1961], ['Jules et Jim', 1962], ['Cléo de 5 à 7', 1962], ['Vivre sa vie', 1962], ['Le Mépris', 1963],
     ['Bande à part', 1964], ['Les Parapluies de Cherbourg', 1964], ['Alphaville', 1965], ['Pierrot le fou', 1965], ['Le Bonheur', 1965], ['La Collectionneuse', 1967],
     ['Baisers volés', 1968], ['Ma nuit chez Maud', 1969]] },
-  { id: 'thriller', g: 'tema', title: 'Clásicos del thriller', sub: 'De Lang a Fincher', blurb: 'Suspense de manual: Hitchcock, el noir de los cuarenta, la paranoia de los setenta y los asesinos en serie de los noventa.', items: [
-    ['M', 1931], ['Double Indemnity', 1944], ['The Third Man', 1949], ['The Wages of Fear', 1953], ['Rear Window', 1954], ['Les Diaboliques', 1955], ['Vertigo', 1958],
-    ['North by Northwest', 1959], ['Psycho', 1960], ['Blow-Up', 1966], ['Le Samouraï', 1967], ['Le Cercle Rouge', 1970], ['Klute', 1971], ['The French Connection', 1971],
-    ['The Conversation', 1974], ['Chinatown', 1974], ['Taxi Driver', 1976], ['Blood Simple', 1984], ['The Silence of the Lambs', 1991], ['Se7en', 1995], ['Memories of Murder', 2003], ['Zodiac', 2007]] },
+  { id: 'thriller', g: 'tema', title: 'Clásicos del thriller', sub: 'De Hitchcock a Villeneuve', blurb: 'Los thrillers que ya son referencia, de los modernos a los de siempre: Fincher, Villeneuve, Park Chan-wook, los Coen, Haneke… y los maestros que les abrieron camino.', items: [
+    ['Decision to Leave', 2022], ['Burning', 2018], ['Sicario', 2015], ['Nightcrawler', 2014], ['Gone Girl', 2014], ['La isla mínima', 2014], ['Prisoners', 2013],
+    ['El secreto de sus ojos', 2009], ['No Country for Old Men', 2007], ['Zodiac', 2007], ['The Departed', 2006], ['Caché', 2005], ['Collateral', 2004],
+    ['Oldboy', 2003], ['Memories of Murder', 2003], ['Mulholland Drive', 2001], ['Memento', 2000], ['L.A. Confidential', 1997], ['Fargo', 1996],
+    ['Heat', 1995], ['The Usual Suspects', 1995], ['Se7en', 1995], ['The Silence of the Lambs', 1991], ['Blood Simple', 1984], ['Chinatown', 1974],
+    ['The Conversation', 1974], ['Le Samouraï', 1967], ['Psycho', 1960], ['Vertigo', 1958], ['Rear Window', 1954], ['The Third Man', 1949]] },
   { id: 'exist', g: 'tema', title: 'Existencialismo y cine', sub: 'Sentido, vacío, muerte', blurb: 'Películas que se preguntan para qué vivimos: el silencio de Dios en Bergman, la incomunicación en Antonioni, la búsqueda en Tarkovski o Kiarostami.', items: [
     ['Ikiru', 1952], ['The Seventh Seal', 1957], ['Wild Strawberries', 1957], ['L\'Avventura', 1960], ['La Dolce Vita', 1960], ['La Notte', 1961], ['L\'Eclisse', 1962],
     ['Winter Light', 1963], ['8½', 1963], ['The Fire Within', 1963], ['Persona', 1966], ['Solaris', 1972], ['The Passenger', 1975], ['Mirror', 1975], ['Stalker', 1979],
