@@ -211,6 +211,9 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .pchips{margin-bottom:14px}.pchips .chip{height:36px;font-size:13px}
 .bds{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.bd{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--s3);color:var(--txt2)}
 .bd.ok{background:var(--ok);color:#0b2a1a}.bd img{width:14px;height:14px;border-radius:4px}
+.askc{height:40px;padding:0 16px;border-radius:999px;background:#d97757;color:#fff;font-weight:600;font-size:14px;margin-top:10px}
+.shelf.claude .rail{padding-top:12px}
+small.note{display:block;color:var(--txt2);font-size:13px;line-height:1.35;margin-top:3px}
 .sk{background:linear-gradient(90deg,var(--s2),var(--s3),var(--s2));background-size:200% 100%;animation:skel 1.2s infinite}.sk2{height:12px;width:70%;border-radius:4px;background:var(--s2);margin-top:10px}
 @keyframes skel{to{background-position:-200% 0}}
 .shh .link{min-height:auto;font-size:13px}
@@ -335,7 +338,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261206234838';
+const VERSION = '20261206235242';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 let key = D ? 'demo' : store.get('quevemos.key', '');
@@ -1058,6 +1061,7 @@ function renderHome(){
   body.innerHTML = out ? `<div class="shh" style="margin-top:30px"><h2 style="font-size:20px">Novedades en tus plataformas</h2></div>` + out : '';
 }
 $('#v-home').addEventListener('click', e => {
+  if (e.target.closest('[data-askclaude]')) { askClaude(); return; }
   const col = e.target.closest('[data-col]'); if (col) { openCol(col.dataset.col); return; }
   const cw = e.target.closest('[data-cw]'); if (cw) { openColWork(cw.dataset.cc, +cw.dataset.cw); return; }
   const b = e.target.closest('[data-h="add"]');
@@ -1243,7 +1247,23 @@ setTimeout(checkUpdate, 1500);
 
 
 /* ---------- Colecciones ---------- */
+const CLAUDE_CHAT = 'https://claude.ai/code/session_01SQtJfKBLzvr8BGhiZSFvPn';
 const COLS = [
+  { id: 'claude', g: 'claude', claude: true, title: 'Recomendadas por Claude', sub: 'según lo que hemos hablado', blurb: 'Tiradas de los hilos que han salido en nuestra conversación: Malick, Fellini, Druk, el existencialismo, la Nouvelle Vague y los thrillers modernos. Cuando veas o quites algunas, pídeme una tanda nueva.', items: [
+    ['First Reformed', 2017, 'Crisis de fe en clave Bergman, pero de hoy. Para el hilo de Vida oculta.'],
+    ['Days of Heaven', 1978, 'El Malick más puro: casi solo imagen y luz.'],
+    ['Ordet', 1955, 'Dreyer, el origen de todo el cine de lo trascendente.'],
+    ['Happy as Lazzaro', 2018, 'La heredera más clara de Fellini: fábula italiana entre el neorrealismo y lo mágico.'],
+    ['The Great Beauty', 2013, 'La dolce vita cincuenta años después.'],
+    ['Amarcord', 1973, 'El Fellini más tierno, por si te falta.'],
+    ['Toni Erdmann', 2016, 'Si te gustó Druk: incomodidad y ternura a partes iguales.'],
+    ['Fallen Leaves', 2023, 'Kaurismäki: 80 minutos de melancolía con chiste.'],
+    ['Jagten', 2012, 'Vinterberg, el de Druk, en su versión más dura.'],
+    ['Paterson', 2016, 'Un conductor de autobús que escribe poemas. No pasa nada y lo dice todo.'],
+    ['Columbus', 2017, 'Arquitectura, conversaciones y silencios, muy Ozu.'],
+    ['Frances Ha', 2012, 'Homenaje directo a la Nouvelle Vague, en blanco y negro.'],
+    ['Incendies', 2010, 'El Villeneuve de antes de Hollywood, quizá su mejor película.'],
+    ['Zama', 2017, 'Lucrecia Martel: un thriller existencial en la colonia, raro y magnético.']] },
   { id: 'palma', g: 'prem', title: 'Palmas de Oro', sub: 'Cannes, 2000–2025', blurb: 'Las ganadoras del gran premio de Cannes en lo que va de siglo: del cine social de los Dardenne y Loach al Parásitos de Bong Joon-ho.', items: [
     ['It Was Just an Accident', 2025], ['Anora', 2024], ['Anatomy of a Fall', 2023], ['Triangle of Sadness', 2022], ['Titane', 2021], ['Parasite', 2019], ['Shoplifters', 2018],
     ['The Square', 2017], ['I, Daniel Blake', 2016], ['Dheepan', 2015], ['Winter Sleep', 2014], ['Blue Is the Warmest Color', 2013], ['Amour', 2012], ['The Tree of Life', 2011],
@@ -1308,7 +1328,7 @@ async function resolveTitle(t, y){
 async function loadCol(c){
   if (colData[c.id]) return colData[c.id];
   let works;
-  if (c.items) works = (await Promise.all(c.items.map(([t, y]) => resolveTitle(t, y)))).filter(Boolean);
+  if (c.items) works = (await Promise.all(c.items.map(([t, y, n]) => resolveTitle(t, y).then(w => w && (n ? { ...w, note: n } : w))))).filter(Boolean);
   else if (D) works = [];
   else {
     const [a, b] = await Promise.all([1, 2].map(p => tmdb('/discover/movie', { ...c.disc, page: p }).catch(() => ({}))));
@@ -1330,7 +1350,7 @@ function colRowInner(c){
   return list.length ? list.map(w => colCard(c, w)).join('') : '<div class="m" style="padding:20px 0">Nada con nota 7 o más.</div>';
 }
 function colTiles(){
-  return COLS.map(c => `<section class="shelf" data-colrow="${c.id}"><div class="shh"><h2>${esc(c.title)}</h2><button class="link" data-col="${c.id}">Ver todo</button></div><div class="rail" id="cr-${c.id}">${colRowInner(c)}</div></section>`).join('');
+  return COLS.map(c => `<section class="shelf${c.claude ? ' claude' : ''}" data-colrow="${c.id}"><div class="shh"><h2>${esc(c.title)}</h2><button class="link" data-col="${c.id}">Ver todo</button></div>${c.claude ? '<div class="in"><button class="askc" data-askclaude>Pedir nuevas a Claude</button></div>' : ''}<div class="rail" id="cr-${c.id}">${colRowInner(c)}</div></section>`).join('');
 }
 let colObs = null;
 function watchColRows(){
@@ -1368,7 +1388,7 @@ function drawCol(){
   if (S.sort === 'year') list.sort((a, b) => (a.release_date || '').localeCompare(b.release_date || ''));
   const nSeen = all.filter(w => own(w)?.seen).length, nPlat = all.filter(w => mineOf(w).length).length;
   const chip = (on, attr, label) => `<button class="chip${on ? ' on' : ''}" ${attr}>${label}</button>`;
-  $('#pres').innerHTML = `<h2 class="ctitle">${esc(c.title)}</h2><p class="cblurb">${esc(c.blurb)}</p>
+  $('#pres').innerHTML = `<h2 class="ctitle">${esc(c.title)}</h2><p class="cblurb">${esc(c.blurb)}</p>${c.claude ? '<button class="askc" data-askclaude style="margin:0 0 12px">Pedir nuevas a Claude</button>' : ''}
     <div class="pstats">${S.loading ? 'Cargando…' : [`${all.length} películas`, nSeen && `has visto ${nSeen}`, nPlat && `${nPlat} en tus plataformas`].filter(Boolean).join(' · ')}</div>
     <div class="wrapc pchips">${chip(S.filter === 'all', 'data-cf="all"', 'Todas')}${chip(S.filter === 'plats', 'data-cf="plats"', 'En mis plataformas')}${chip(S.filter === 'miss', 'data-cf="miss"', 'No vistas')}<span class="csep"></span>${c.items ? chip(S.sort === 'list', 'data-cs="list"', 'Orden original') : ''}${chip(S.sort === 'year', 'data-cs="year"', 'Por año')}${chip(S.sort === 'rating', 'data-cs="rating"', 'Mejor nota')}</div>
     ${S.loading ? '' : !list.length ? `<div class="empty">${D && !c.items ? 'En la demo no hay colecciones automáticas.' : 'Nada con este filtro.'}</div>` : list.map(w => {
@@ -1378,12 +1398,35 @@ function drawCol(){
       const badges = [o?.seen ? '<span class="bd ok">✓ Vista</span>' : o ? '<span class="bd">En tu lista</span>' : '',
         ...m.slice(0, 2).map(p => `<span class="bd pl">${p.logo ? `<img src="${IMG}w92${esc(p.logo)}" alt="">` : ''}${esc(p.name)}</span>`)].join('');
       return `<div class="row"${w.id ? ` data-cw="${w.id}"` : ''}><div class="th">${poster(w.poster_path, w.title, 'w92')}</div>
-        <div><b>${esc(w.title)}</b><small>${esc(sub)}</small>${badges ? `<div class="bds">${badges}</div>` : ''}</div>
+        <div><b>${esc(w.title)}</b><small>${esc(sub)}</small>${w.note ? `<small class="note">${esc(w.note)}</small>` : ''}${badges ? `<div class="bds">${badges}</div>` : ''}</div>
         ${o || !w.id ? '' : '<span class="ab">+ Añadir</span>'}</div>`;
     }).join('')}`;
 }
+async function askClaude(){
+  const c = COLS.find(x => x.claude);
+  const ws = colData[c.id] || await loadCol(c);
+  const own = w => items.find(i => i.type === 'movie' && i.id === w.id);
+  const no = new Set(nope.map(n => n.type + n.id));
+  const st = w => own(w)?.stars ? ` (${own(w).stars}★)` : '';
+  const seen = ws.filter(w => own(w)?.seen).map(w => w.title + st(w));
+  const added = ws.filter(w => own(w) && !own(w).seen).map(w => w.title);
+  const gone_ = ws.filter(w => !own(w) && (no.has('movie' + w.id) || gone.some(g => g.k === 'movie' + w.id))).map(w => w.title);
+  const rest = ws.filter(w => !own(w) && !no.has('movie' + w.id) && !gone.some(g => g.k === 'movie' + w.id)).map(w => w.title);
+  const recSet = new Set(ws.map(w => 'movie' + w.id));
+  const otherSeen = items.filter(i => i.seen && !recSet.has(i.type + i.id)).slice(0, 30).map(i => i.title + (i.stars ? ` (${i.stars}★)` : ''));
+  const pend = items.filter(i => !i.seen && !recSet.has(i.type + i.id)).slice(0, 30).map(i => i.title);
+  const L = (t, a) => a.length ? `\n${t}: ${a.join(', ')}` : '';
+  const text = `Actualiza mi lista «Recomendadas por Claude» de ¿Qué vemos?.` +
+    L('Vistas de tus recomendaciones', seen) + L('Añadidas a mi lista, sin ver', added) + L('Quitadas o descartadas', gone_) + L('Sin tocar', rest) +
+    L('Otras que he visto', otherSeen) + L('Pendientes en mi lista', pend) + (myPlats.length ? `\nMis plataformas: ${myPlats.map(p => p.name).join(', ')}` : '');
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch {}
+  window.open(CLAUDE_CHAT, '_blank');
+  toast(ok ? 'Resumen copiado: pégalo en el chat' : 'Abre el chat y cuéntame qué has visto');
+}
 function closePage(){ $('#page').hidden = true; colOpen = null; }
 $('#page').addEventListener('click', async e => {
+  if (e.target.closest('[data-askclaude]')) { askClaude(); return; }
   if (e.target.closest('[data-pback]')) { closePage(); return; }
   const f = e.target.closest('[data-cf]'), s = e.target.closest('[data-cs]');
   if (f) { colOpen.filter = f.dataset.cf; drawCol(); return; }
