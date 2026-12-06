@@ -338,7 +338,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261206235242';
+const VERSION = '20261206235634';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 let key = D ? 'demo' : store.get('quevemos.key', '');
@@ -805,7 +805,7 @@ async function loadTrailer(c){
       if (v && /^[\w-]+$/.test(v.key)) { trailers[k] = 'https://www.youtube.com/watch?v=' + v.key; break; }
     }
   } catch {}
-  if (trailers[k]) { renderHome(); if (detKey === k) drawDetail(); }
+  if (trailers[k] && detKey === k) drawDetail();
 }
 async function loadHome(){
   if (home.loading) return;
@@ -1029,8 +1029,18 @@ $('#det').addEventListener('click', async e => {
   }
 });
 $('#det').addEventListener('close', () => { detKey = ''; detObj = null; });
+// Al repintar, cada carrusel vuelve a donde estaba
+function railPos(root){
+  const pos = {};
+  root.querySelectorAll('.rail').forEach(r => { const s = r.closest('[data-colrow],[data-key]'); if (s) pos[s.dataset.colrow || s.dataset.key] = r.scrollLeft; });
+  return () => root.querySelectorAll('.rail').forEach(r => { const s = r.closest('[data-colrow],[data-key]'); const v = s && pos[s.dataset.colrow || s.dataset.key]; if (v) r.scrollLeft = v; });
+}
 function renderHome(){
   if (ui.view !== 'home') return;
+  const restore = railPos($('#v-home'));
+  try { renderHomeInner(); } finally { restore(); }
+}
+function renderHomeInner(){
   const pend = items.filter(i => !i.seen).slice(0, 4);
   $('#homePend').innerHTML = pend.length ? pend.map(i => `<div class="row" data-open="${i.type}${i.id}"><div class="th">${poster(i.poster, i.title, 'w154')}</div>
     <div><b>${esc(i.title)}</b><small>${esc([(i.prov?.flat || [])[0]?.name || 'Sin plataforma', i.length].filter(Boolean).join(' · '))}</small></div></div>`).join('')
@@ -1056,7 +1066,7 @@ function renderHome(){
     const l = [...new Set(list)].filter(ok);
     const logo = p?.logo ? `<img src="${IMG}w92${esc(p.logo)}" alt="">` : '';
     if (!l.length) { if (p) out += `<div class="shh"><h2>${logo}${esc(title)}</h2></div><div class="hint" style="margin-top:10px">${ui.q7 ? 'Nada con nota 7 o más ahora mismo.' : 'Nada nuevo por aquí ahora mismo.'}</div>`; continue; }
-    out += `<section class="shelf"><div class="shh"><h2>${logo}${esc(title)}</h2></div><div class="rail">${l.slice(0, 20).map(c => card(c, false, true, upcoming)).join('')}</div></section>`;
+    out += `<section class="shelf" data-key="p-${esc(title)}"><div class="shh"><h2>${logo}${esc(title)}</h2></div><div class="rail">${l.slice(0, 20).map(c => card(c, false, true, upcoming)).join('')}</div></section>`;
   }
   body.innerHTML = out ? `<div class="shh" style="margin-top:30px"><h2 style="font-size:20px">Novedades en tus plataformas</h2></div>` + out : '';
 }
