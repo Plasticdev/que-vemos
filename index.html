@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#dcd8d2">
+<meta name="theme-color" content="#171b1e">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Qué vemos">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -14,10 +14,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: calm, tactile, product-grade. IDEA: a sofa-side remote — warm paper top, dark slate sheet.
+/* VOICE: calm, tactile, product-grade. IDEA: a sofa-side remote — near-black top, dark slate sheet.
    PICTURE: tall rounded poster cards. COLOUR: warm grey paper, slate sheet, one hot coral accent.
    TYPE: Inter, heavy tight titles. LAYOUT: header with platform circles, sheet, floating dock. */
-:root{--paper:#dcd8d2;--pink:#1c1e1f;--pmute:#6f6a64;--sheet:#2a3135;--s2:#343d42;--s3:#404a50;--ink:#f3f2ef;--mute:#9ba5ab;--acc:#ff6a3d;--fa:#3d7bff;--ok:#5fd39a}
+:root{--paper:#171b1e;--pink:#f3f2ef;--pmute:#8d979d;--sheet:#2a3135;--s2:#343d42;--s3:#404a50;--ink:#f3f2ef;--mute:#9ba5ab;--acc:#ff6a3d;--fa:#3d7bff;--ok:#5fd39a}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--sheet)}
 body{margin:0;background:linear-gradient(var(--paper) 0 50%,var(--sheet) 50%);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;min-height:100vh;overflow-x:clip}
@@ -34,13 +34,13 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .top{background:var(--paper);color:var(--pink);padding:calc(env(safe-area-inset-top) + 14px) 0 0}
 .bar{display:flex;align-items:center;gap:10px;padding:0 18px;max-width:640px;margin:0 auto}
 .brand{flex:1;font:800 26px/1 Inter;letter-spacing:-.035em}
-.circ{width:48px;height:48px;border-radius:50%;background:#ebe8e3;display:grid;place-items:center;box-shadow:0 1px 0 #fff8 inset,0 6px 14px #0000000f}
+.circ{width:48px;height:48px;border-radius:50%;background:#262d31;display:grid;place-items:center;box-shadow:inset 0 1px 0 #ffffff12}
 .demo{margin:12px 18px 0;max-width:604px;background:#ece8e2;border-radius:14px;padding:8px 12px;font-size:13px;color:var(--pmute)}
 @media(min-width:641px){.demo{margin-inline:auto}}
 .plats{display:flex;gap:14px;overflow-x:auto;padding:18px 18px 22px;scrollbar-width:none;max-width:640px;margin:0 auto}
 .plats::-webkit-scrollbar{display:none}
 .pc0{flex:none;width:66px;text-align:center;font-size:12px;color:var(--pmute)}
-.pc0 .dot{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:#ebe8e3;color:#fff;font:700 18px Inter;letter-spacing:-.02em;box-shadow:0 8px 18px #0000001a;border:3px solid var(--paper);outline:2px solid transparent;transition:outline-color .15s}
+.pc0 .dot{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:#262d31;color:#fff;font:700 18px Inter;letter-spacing:-.02em;box-shadow:0 8px 18px #0000004d;border:3px solid var(--paper);outline:2px solid transparent;transition:outline-color .15s}
 .pc0 .dot img{width:100%;height:100%;object-fit:cover}
 .pc0 .dot.all{color:var(--pink)}
 .pc0.on .dot{outline-color:var(--acc)}
@@ -53,7 +53,6 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
     <button class="circ" data-go="search" aria-label="Buscar"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button>
     <button class="circ" data-go="settings" aria-label="Ajustes"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button>
   </div>
-  <div class="demo" id="demoBar" hidden>Demo con datos de ejemplo: plataformas y novedades pueden no ser las actuales. Sin pósters: el visor de Claude no carga imágenes externas.</div>
   <div class="plats" id="platRow"></div>
 </header>
 
@@ -166,16 +165,16 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .sres{flex:1;overflow-y:auto;padding:4px 18px 40px;max-width:640px;width:100%;margin:0 auto}
 .sres .row{cursor:pointer}
 .sres .row .ab{margin-left:auto;flex:none}
-dialog{background:#efece8;color:var(--pink);border:0;border-radius:30px;width:min(92vw,480px);padding:24px;box-shadow:0 30px 60px #0007}
+dialog{background:#22292d;color:var(--ink);border:0;border-radius:30px;width:min(92vw,480px);padding:24px;box-shadow:0 30px 60px #0007}
 dialog::backdrop{background:#0009;backdrop-filter:blur(4px)}
 dialog h2{font:800 26px Inter;letter-spacing:-.035em;margin:0 0 6px}
 dialog p{color:var(--pmute);font-size:14px;margin:14px 0 6px}
-dialog input[type=text]{width:100%;height:50px;border-radius:16px;border:0;background:#fff;padding:0 14px;font-size:16px;color:var(--pink)}
-dialog .chip{background:#fff;color:var(--pink)}dialog .chip.on{background:var(--pink);color:#fff}
+dialog input[type=text]{width:100%;height:50px;border-radius:16px;border:0;background:var(--s2);padding:0 14px;font-size:16px;color:var(--ink);outline:none}
+dialog .chip{background:var(--s2);color:var(--mute)}dialog .chip.on{background:var(--ink);color:var(--sheet)}
 .wrapc{display:flex;flex-wrap:wrap;gap:8px}
 .dl{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
-.db{height:46px;padding:0 18px;border-radius:999px;background:#fff;font-weight:600;font-size:15px;display:inline-flex;align-items:center}
-.db.main{background:var(--pink);color:#fff}
+.db{height:46px;padding:0 18px;border-radius:999px;background:var(--s2);font-weight:600;font-size:15px;display:inline-flex;align-items:center}
+.db.main{background:var(--ink);color:var(--sheet)}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--sheet);padding:12px 18px;border-radius:999px;font-size:14px;font-weight:500;opacity:0;transition:opacity .2s;pointer-events:none;z-index:40;white-space:nowrap;max-width:calc(100% - 28px);overflow:hidden;text-overflow:ellipsis}
 .toast.show{opacity:1}
 </style>
@@ -694,7 +693,6 @@ $('#refAll').onclick = async () => {
   save(); render(); toast(`${n} actualizadas`);
 };
 
-if (D) $('#demoBar').hidden = false;
 render();
 if (!key) openSettings();
 }
