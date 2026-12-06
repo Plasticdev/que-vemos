@@ -287,7 +287,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261206210541';
+const VERSION = '20261206210656';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 let key = D ? 'demo' : store.get('quevemos.key', '');
@@ -413,7 +413,8 @@ let sTimer, lastRes = [], prevRes = null, personName = '', sugg = null;
 function openSearch(q = ''){
   $('#srch').hidden = false; $('#q').value = q; prevRes = null; personName = '';
   if (q) search(q); else $('#sres').innerHTML = '<div class="empty">Busca una película, una serie o a alguien: un director, una actriz…</div>';
-  setTimeout(() => $('#q').focus(), 50);
+  // En iPhone el teclado solo sube si el foco se da en el mismo toque, sin esperas
+  try { $('#q').focus({ preventScroll: true }); } catch { $('#q').focus(); }
 }
 function closeSearch(){ $('#srch').hidden = true; }
 $('#sClose').onclick = closeSearch;
