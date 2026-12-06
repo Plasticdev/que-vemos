@@ -97,6 +97,10 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .hbtn a,.hbtn button{height:46px;padding:0 18px;border-radius:999px;font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:6px}
 .hbtn .w{background:#fff;color:#111}.hbtn .w.done{background:var(--ok)}
 .hbtn .g{background:#ffffff2e;color:#fff;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.htop{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:640px;margin:0 auto 16px;padding:0 18px}
+.ptitle{display:flex;align-items:center;gap:12px}.ptitle img{width:40px;height:40px;border-radius:12px}
+.q7{margin-left:auto;flex:none;height:38px;padding:0 14px;border-radius:999px;background:var(--s2);color:var(--mute);font-size:13px;font-weight:600}
+.q7.on{background:#ffc53d;color:#2a2000}
 .shh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;max-width:640px;margin:34px auto 0;padding:0 18px}
 .shh h2{font:700 22px/1.1 Inter;letter-spacing:-.03em;margin:0}.shh small{color:var(--mute);font-size:13px;text-align:right}
 .shelf .rail{padding-top:14px}
@@ -183,6 +187,10 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .sres .row{cursor:pointer}
 .sug{margin:0 0 14px;color:var(--mute);font-size:14px}.sug span{display:block;margin-bottom:8px}.sug .chip{background:var(--s2);color:var(--ink);font-weight:600}
 .sres .row .ab{margin-left:auto;flex:none}
+#dlg{margin:auto auto 0;width:100%;max-width:640px;max-height:88vh;border-radius:30px 30px 0 0;padding:0 22px calc(22px + env(safe-area-inset-bottom));overflow:auto}
+#dlg .dh{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;background:var(--dlg);padding:20px 0 6px;margin-bottom:4px}
+#dlg .dh h2{margin:0}
+.dx2{width:44px;height:44px;border-radius:50%;background:var(--s3);color:var(--ink);display:grid;place-items:center}.dx2 svg{width:20px;height:20px}
 #det{margin:auto auto 0;width:100%;max-width:640px;max-height:90vh;border-radius:30px 30px 0 0;padding:0;overflow:auto;background:var(--det);color:var(--ink)}
 #det .dimg{position:relative;aspect-ratio:16/10;background:var(--s2)}
 #det .dimg img,#det .dimg .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -222,7 +230,7 @@ dialog .chip{background:var(--s3);color:var(--mute)}dialog .chip.on{background:v
 </div>
 
 <dialog id="dlg">
-  <h2>Ajustes</h2>
+  <div class="dh"><h2>Ajustes</h2><button class="dx2" id="dlgX" aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div id="acct"></div>
   <div id="keyBox">
     <p>Clave de TMDB (gratis en themoviedb.org → Ajustes → API). Vale la "API Key" o el "Token de lectura".</p>
@@ -238,7 +246,7 @@ dialog .chip{background:var(--s3);color:var(--mute)}dialog .chip.on{background:v
     <label class="db">Importar<input type="file" id="imp" accept=".json,application/json" hidden></label>
     <button class="db" id="refAll">Actualizar plataformas</button>
   </div>
-  <div class="dl"><button class="db main" id="saveKey">Guardar</button><button class="db" id="closeDlg">Cerrar</button></div>
+  <div class="dl"><button class="db main" id="saveKey">Listo</button></div>
 </dialog>
 
 <dialog id="det"></dialog>
@@ -266,7 +274,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261206204022';
+const VERSION = '20261206204446';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 let key = D ? 'demo' : store.get('quevemos.key', '');
@@ -278,7 +286,7 @@ if (!D && location.hash.startsWith('#clave=')) {
 }
 let myPlats = store.get('quevemos.plats', D ? D.myPlats : []);
 let nope = store.get('quevemos.nope', []);
-const ui = { view: 'home', tab: 'foryou', plat: '', type: 'all' };
+const ui = { view: 'home', tab: 'foryou', plat: '', type: 'all', q7: store.get('quevemos.q7', false) };
 
 const ICON = {
   x: '<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
@@ -536,7 +544,7 @@ async function renderPlatPicker(){
       const p = list.find(x => x.id === +b.dataset.id);
       myPlats = myPlats.some(m => m.id === p.id) ? myPlats.filter(m => m.id !== p.id) : [...myPlats, p];
       platsT = Date.now(); store.set('quevemos.plats', myPlats); store.set('quevemos.platsT', platsT); push(); b.classList.toggle('on');
-      home.data = null; store.set('quevemos.home', null);
+      home.data = null; store.set('quevemos.home2', null);
     };
   } catch (e) { box.innerHTML = `<span>${esc(e.message)}</span>`; }
 }
@@ -558,7 +566,7 @@ $('#platRow').addEventListener('click', e => {
 
 /* ---------- Novedades y recomendaciones ---------- */
 const home = { data: null, loading: false, err: '' };
-{ const c = store.get('quevemos.home', null); if (!D && c && Date.now() - c.t < 6 * 36e5) home.data = c; }
+{ const c = store.get('quevemos.home2', null); if (!D && c && Date.now() - c.t < 6 * 36e5) home.data = c; }
 const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const daysAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return ymd(d); };
 let genreMap = null;
@@ -579,7 +587,7 @@ function demoHome(){
     recFrom: (c.recFrom || []).map(id => ({ type: D.catalog.find(x => x.id === id).type, id })) }));
   const names = myPlats.map(p => p.name), row = r => C.filter(c => (c.rows || []).includes(r));
   const mine = a => a.filter(c => c.plats.some(n => names.includes(n)));
-  return { nuevo: mine(row('nuevo')), joyas: mine(row('joyas')), espanol: row('espanol'), corta: mine(row('corta')),
+  return { nuevo: mine(row('nuevo')), joyas: mine(row('joyas')), gemas: mine(row('gemas')), espanol: row('espanol'), corta: mine(row('corta')),
     tend: row('tend'), cine: row('cine'), prox: row('prox'), recs: C.filter(c => c.recFrom.length), t: Date.now() };
 }
 async function fetchHome(){
@@ -595,13 +603,17 @@ async function fetchHome(){
   const today = daysAgo(0);
   const prox = safe(tmdb('/movie/upcoming', { region: REGION }).then(r => r.results.map(x => norm(x, 'movie')).filter(c => c.date > today).sort((a, b) => a.date < b.date ? -1 : 1)));
   const nuevoP = perPlat(p => Promise.all([
-    tmdb('/discover/movie', { ...fl, with_watch_providers: p.id, 'vote_count.gte': 10, sort_by: 'popularity.desc', 'primary_release_date.gte': daysAgo(150), 'primary_release_date.lte': today }),
-    tmdb('/discover/tv', { ...fl, with_watch_providers: p.id, 'vote_count.gte': 10, sort_by: 'popularity.desc', 'air_date.gte': daysAgo(45), 'air_date.lte': today })
+    tmdb('/discover/movie', { ...fl, with_watch_providers: p.id, 'vote_count.gte': 10, sort_by: 'popularity.desc', without_genres: '10770', 'primary_release_date.gte': daysAgo(180), 'primary_release_date.lte': today }),
+    tmdb('/discover/tv', { ...fl, with_watch_providers: p.id, 'vote_count.gte': 5, sort_by: 'popularity.desc', without_genres: '10767,10763,10764,10766', 'first_air_date.gte': daysAgo(240), 'first_air_date.lte': today })
+  ]).then(([m, t]) => [...m.results.slice(0, 20).map(x => norm(x, 'movie')), ...t.results.slice(0, 20).map(x => norm(x, 'tv'))]));
+  const gemasP = perPlat(p => Promise.all([
+    tmdb('/discover/movie', { ...fl, with_watch_providers: p.id, 'vote_average.gte': 7.3, 'vote_count.gte': 150, 'vote_count.lte': 1500, sort_by: 'vote_average.desc', without_genres: '10770,99' }),
+    tmdb('/discover/tv', { ...fl, with_watch_providers: p.id, 'vote_average.gte': 7.8, 'vote_count.gte': 60, 'vote_count.lte': 600, sort_by: 'vote_average.desc', without_genres: '10767,10763,10764,10766,16' })
   ]).then(([m, t]) => [...m.results.slice(0, 10).map(x => norm(x, 'movie')), ...t.results.slice(0, 10).map(x => norm(x, 'tv'))]));
   const joyasP = perPlat(p => Promise.all([
     tmdb('/discover/movie', { ...fl, with_watch_providers: p.id, 'vote_count.gte': 1500, sort_by: 'vote_average.desc' }),
     tmdb('/discover/tv', { ...fl, with_watch_providers: p.id, 'vote_count.gte': 600, sort_by: 'vote_average.desc' })
-  ]).then(([m, t]) => [...m.results.slice(0, 6).map(x => norm(x, 'movie')), ...t.results.slice(0, 6).map(x => norm(x, 'tv'))]));
+  ]).then(([m, t]) => [...m.results.slice(0, 12).map(x => norm(x, 'movie')), ...t.results.slice(0, 12).map(x => norm(x, 'tv'))]));
   const espanol = safe(tmdb('/discover/movie', { ...(ids ? { ...fl, with_watch_providers: ids } : { watch_region: REGION }), with_original_language: 'es',
     'primary_release_date.gte': daysAgo(540), 'primary_release_date.lte': today, 'vote_count.gte': 20, sort_by: 'popularity.desc' }).then(r => r.results.map(x => norm(x, 'movie'))));
   const cortaP = perPlat(p => tmdb('/discover/movie', { ...fl, with_watch_providers: p.id, 'with_runtime.gte': 60, 'with_runtime.lte': 110,
@@ -611,6 +623,7 @@ async function fetchHome(){
     .then(r => r.results.slice(0, 10).map(x => { const c = norm(x, s.type); c.recFrom.push({ type: s.type, id: s.id }); return c; })))));
   const byPop = a => a.sort((x, y) => y.pop - x.pop);
   return { nuevo: byPop(tagAll(await nuevoP)), joyas: tagAll(await joyasP).sort((x, y) => (y.rating || 0) - (x.rating || 0)),
+    gemas: tagAll(await gemasP).sort((x, y) => (y.rating || 0) - (x.rating || 0)),
     espanol: await espanol, corta: byPop(tagAll(await cortaP)), tend: await tend, cine: await cine, prox: await prox,
     recs: recLists.flat(), t: Date.now() };
 }
@@ -631,7 +644,7 @@ async function loadTrailer(c){
 async function loadHome(){
   if (home.loading) return;
   home.loading = true; home.err = '';
-  try { home.data = await fetchHome(); if (!D) store.set('quevemos.home', home.data); } catch (e) { home.err = e.message; }
+  try { home.data = await fetchHome(); if (!D) store.set('quevemos.home2', home.data); } catch (e) { home.err = e.message; }
   home.loading = false; renderHome();
 }
 function prefs(){
@@ -670,7 +683,7 @@ function card(c, forYou, small, upcoming){
   const has = items.some(i => i.type === c.type && i.id === c.id);
   const hot = c.sc.s >= 2.5 && c.sc.why;
   const reason = c.sc.why || c.sc.gwhy;
-  const meta = upcoming ? 'Estreno ' + fdate(c.date) : [c.year, c.sc.mine].filter(Boolean).join(' · ');
+  const meta = upcoming ? 'Estreno ' + fdate(c.date) : [c.rating && '★ ' + c.rating, c.year, !ui.plat && c.sc.mine].filter(Boolean).join(' · ');
   return `<button class="pc${small ? ' sm' : ''}" data-c="${c.type}${c.id}">
     <div class="im">${poster(c.poster, c.title, small ? 'w342' : 'w500')}${has ? `<span class="ok">${ICON.check}</span>` : hot && !forYou ? '<span class="badge">Para ti</span>' : ''}</div>
     <h3>${esc(c.title)}</h3>
@@ -756,23 +769,27 @@ function renderHome(){
     return e;
   };
   const R = {};
-  for (const k of ['nuevo', 'joyas', 'espanol', 'corta', 'tend', 'cine', 'prox']) R[k] = (data[k] || []).map(put);
+  for (const k of ['nuevo', 'joyas', 'gemas', 'espanol', 'corta', 'tend', 'cine', 'prox']) R[k] = (data[k] || []).map(put);
   (data.recs || []).forEach(put);
   for (const c of pool.values()) c.sc = score(c, P);
   lastPool = pool;
   const inList = c => items.some(i => i.type === c.type && i.id === c.id);
   const ok = c => !no.has(c.type + c.id);
   const byPlat = a => ui.plat ? a.filter(c => c.plats.includes(ui.plat)) : a;
-  const uniq = a => [...new Set(a)].filter(ok);
+  const q7 = c => !ui.q7 || (c.rating || 0) >= 7;
+  const uniq = a => [...new Set(a)].filter(ok).filter(q7);
 
+  const pl = myPlats.find(p => p.name === ui.plat);
+  const top = `<div class="htop">${ui.plat ? `<div class="ptitle">${pl?.logo ? `<img src="${IMG}w92${esc(pl.logo)}" alt="">` : ''}<h1 class="big">${esc(ui.plat)}</h1></div>` : ''}
+    <button class="q7${ui.q7 ? ' on' : ''}" data-q7>★ Solo 7 o más</button></div>`;
   // Destacado
-  const cands = uniq([...byPlat(R.nuevo).slice(0, 8), ...(ui.plat ? [] : R.tend.slice(0, 8))]).filter(c => c.overview && !inList(c));
+  const cands = uniq([...byPlat(R.nuevo).slice(0, 10), ...byPlat(R.joyas).slice(0, 4), ...(ui.plat ? [] : R.tend.slice(0, 8))]).filter(c => c.overview && !inList(c));
   const hero = cands.sort((a, b) => b.sc.s - a.sc.s)[0];
   if (hero) {
     const hk = hero.type + hero.id; loadTrailer(hero);
     const meta = [hero.type === 'movie' ? 'Película' : 'Serie', hero.year, hero.rating && '★ ' + hero.rating, hero.sc.mine && 'En ' + hero.sc.mine].filter(Boolean).join(' · ');
     const img = hero.backdrop ? `<img src="${IMG}w1280${esc(hero.backdrop)}" alt="">` : ph(hero.title);
-    heroBox.innerHTML = `<article class="hero" data-c="${hk}">${img}<div class="hb">
+    heroBox.innerHTML = top + `<article class="hero" data-c="${hk}">${img}<div class="hb">
       <span class="lab">${ui.plat ? 'Destacado en ' + esc(ui.plat) : 'Destacado'}</span>
       <h2>${esc(hero.title)}</h2><div class="hm">${esc(meta)}</div>
       ${hero.sc.why ? `<div class="hm" style="color:#ffc4b2;margin-top:4px">${esc(hero.sc.why)}</div>` : ''}
@@ -780,18 +797,22 @@ function renderHome(){
       <div class="hbtn"><button class="w" data-h="add" data-t="${hero.type}" data-id="${hero.id}">${ICON.plus} Mi lista</button>
       ${trailers[hk] ? `<a class="g" href="${esc(trailers[hk])}" target="_blank" rel="noopener">▶ Tráiler</a>` : ''}</div>
     </div></article>`;
-  } else heroBox.innerHTML = '';
+  } else heroBox.innerHTML = top;
   const skip = new Set(hero ? [hero.type + hero.id] : []);
   const clean = a => uniq(a).filter(c => !skip.has(c.type + c.id));
 
   const forYou = clean(byPlat([...pool.values()])).filter(c => !inList(c) && c.sc.s >= 1.5).sort((a, b) => b.sc.s - a.sc.s).slice(0, 12);
   const P_ = ui.plat ? ' en ' + ui.plat : ' en tus plataformas';
+  const M = a => a.filter(c => c.type === 'movie'), S = a => a.filter(c => c.type === 'tv');
   const shelves = [
-    ['foryou', 'Para ti', 'según lo que ves', forYou, true],
-    ['nuevo', 'Nuevo' + P_, 'estrenos y temporadas', clean(byPlat(R.nuevo))],
-    ['joyas', 'Joyas' + P_, 'lo mejor valorado', clean(byPlat(R.joyas))],
-    ['espanol', 'Cine español reciente', '', ui.plat ? [] : clean(R.espanol)],
+    ['foryou', 'Para ti', ui.plat ? 'en ' + ui.plat : 'según lo que ves', forYou, true],
+    ['nuevo', 'Películas nuevas' + (ui.plat ? '' : P_), 'últimos meses', clean(byPlat(M(R.nuevo)))],
+    ['nuevoS', 'Series nuevas' + (ui.plat ? '' : P_), 'estrenadas este año', clean(byPlat(S(R.nuevo)))],
+    ['joyasM', 'Lo mejor valorado: películas', ui.plat ? '' : 'en tus plataformas', clean(byPlat(M(R.joyas)))],
+    ['joyasS', 'Lo mejor valorado: series', ui.plat ? '' : 'en tus plataformas', clean(byPlat(S(R.joyas)))],
+    ['gemas', 'Joyas escondidas', 'muy bien valoradas y poco conocidas', clean(byPlat(R.gemas))],
     ['corta', 'Para una noche corta', 'menos de 1 h 50', clean(byPlat(R.corta))],
+    ['espanol', 'Cine español reciente', '', ui.plat ? [] : clean(R.espanol)],
     ['tend', 'Tendencias', 'esta semana', ui.plat ? [] : clean(R.tend)],
     ['cine', 'En cines', 'en cartelera', ui.plat ? [] : clean(R.cine)],
     ['prox', 'Próximamente', 'en cines', ui.plat ? [] : clean(R.prox)]
@@ -809,6 +830,7 @@ function renderHome(){
   body.innerHTML = out;
 }
 $('#v-home').addEventListener('click', e => {
+  if (e.target.closest('[data-q7]')) { ui.q7 = !ui.q7; store.set('quevemos.q7', ui.q7); renderHome(); return; }
   const b = e.target.closest('[data-h="add"]');
   if (b) { if (!b.classList.contains('done')) add(b.dataset.t, +b.dataset.id); return; }
   if (e.target.closest('a')) return;
@@ -1015,12 +1037,13 @@ function render(){ renderPlatRow(); renderHome(); renderList(); }
 
 /* ---------- Ajustes ---------- */
 function openSettings(){ renderAcct(); $('#keyBox').hidden = !!D; $('#key').value = D ? '' : key; renderPlatPicker(); if (!$('#dlg').open) $('#dlg').showModal(); }
-$('#closeDlg').onclick = () => $('#dlg').close();
-$('#dlg').addEventListener('close', () => { if (ui.plat && !myPlats.some(p => p.name === ui.plat)) ui.plat = ''; render(); });
-$('#saveKey').onclick = () => {
-  if (!D) { const nk = $('#key').value.trim(); if (nk !== key) { key = nk; store.set('quevemos.key', key); home.data = null; home.err = ''; push(); } }
-  $('#dlg').close(); toast('Guardado');
-};
+$('#dlgX').onclick = () => $('#dlg').close();
+$('#saveKey').onclick = () => $('#dlg').close();
+$('#dlg').addEventListener('click', e => { if (e.target === $('#dlg')) $('#dlg').close(); });
+$('#dlg').addEventListener('close', () => {
+  if (!D) { const nk = $('#key').value.trim(); if (nk && nk !== key) { key = nk; store.set('quevemos.key', key); home.data = null; home.err = ''; push(); toast('Clave guardada'); } }
+  if (ui.plat && !myPlats.some(p => p.name === ui.plat)) ui.plat = ''; render();
+});
 $('#exp').onclick = () => {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(items, null, 1)], { type: 'application/json' }));
