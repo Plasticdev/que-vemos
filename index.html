@@ -287,7 +287,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261206210215';
+const VERSION = '20261206210541';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 let key = D ? 'demo' : store.get('quevemos.key', '');
@@ -557,7 +557,7 @@ async function renderPlatPicker(){
       const p = list.find(x => x.id === +b.dataset.id);
       myPlats = myPlats.some(m => m.id === p.id) ? myPlats.filter(m => m.id !== p.id) : [...myPlats, p];
       platsT = Date.now(); store.set('quevemos.plats', myPlats); store.set('quevemos.platsT', platsT); push(); b.classList.toggle('on');
-      home.data = null; store.set('quevemos.home2', null);
+      home.data = null; store.set('quevemos.home3', null);
     };
   } catch (e) { box.innerHTML = `<span>${esc(e.message)}</span>`; }
 }
@@ -579,7 +579,7 @@ $('#platRow')?.addEventListener('click', e => {
 
 /* ---------- Novedades y recomendaciones ---------- */
 const home = { data: null, loading: false, err: '' };
-{ const c = store.get('quevemos.home2', null); if (!D && c && Date.now() - c.t < 6 * 36e5) home.data = c; }
+{ const c = store.get('quevemos.home3', null); if (!D && c && Date.now() - c.t < 6 * 36e5) home.data = c; }
 const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const daysAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return ymd(d); };
 let genreMap = null;
@@ -607,7 +607,7 @@ function demoHome(){
   const row = r => C.filter(c => (c.rows || []).includes(r));
   return { porPlat, gemas: row('gemas').filter(c => c.plats.some(n => myPlats.some(m => m.name === n))), cine: row('cine'), prox: row('prox'), t: Date.now() };
 }
-let cat = store.get('quevemos.cat', {});
+let cat = store.get('quevemos.cat2', {});
 async function fetchHome(){
   if (D) return demoHome();
   await loadGenres();
@@ -619,28 +619,31 @@ async function fetchHome(){
   const noTV = '10767,10763,10764,10766';
   const perPlat = await Promise.all(myPlats.map(async p => {
     const q = (path, extra) => safe(tmdb(path, { ...fl, with_watch_providers: p.id, ...extra }).then(r => r.results || []));
-    const [m1, m2, t1, t2, nm, nt, gm, gt] = await Promise.all([
-      q('/discover/movie', { sort_by: 'popularity.desc', page: 1 }), q('/discover/movie', { sort_by: 'popularity.desc', page: 2 }),
-      q('/discover/tv', { sort_by: 'popularity.desc', page: 1, without_genres: noTV }), q('/discover/tv', { sort_by: 'popularity.desc', page: 2, without_genres: noTV }),
-      q('/discover/movie', { sort_by: 'primary_release_date.desc', 'primary_release_date.lte': today, 'primary_release_date.gte': daysAgo(150), 'vote_count.gte': 5, without_genres: '10770' }),
-      q('/discover/tv', { sort_by: 'first_air_date.desc', 'first_air_date.lte': today, 'first_air_date.gte': daysAgo(200), 'vote_count.gte': 3, without_genres: noTV }),
+    const recM = { sort_by: 'primary_release_date.desc', 'primary_release_date.lte': today, 'primary_release_date.gte': daysAgo(730), without_genres: '10770' };
+    const [m1, t1, nm, nm2, nm3, nt, nt2, gm, gt] = await Promise.all([
+      q('/discover/movie', { sort_by: 'popularity.desc', page: 1 }),
+      q('/discover/tv', { sort_by: 'popularity.desc', page: 1, without_genres: noTV }),
+      q('/discover/movie', { ...recM, page: 1 }), q('/discover/movie', { ...recM, page: 2 }), q('/discover/movie', { ...recM, page: 3 }),
+      q('/discover/tv', { sort_by: 'first_air_date.desc', 'first_air_date.lte': today, 'first_air_date.gte': daysAgo(365), without_genres: noTV, page: 1 }),
+      q('/discover/tv', { sort_by: 'first_air_date.desc', 'first_air_date.lte': today, 'first_air_date.gte': daysAgo(365), without_genres: noTV, page: 2 }),
       q('/discover/movie', { 'vote_average.gte': 7.3, 'vote_count.gte': 150, 'vote_count.lte': 1500, sort_by: 'vote_average.desc', without_genres: '10770,99' }),
       q('/discover/tv', { 'vote_average.gte': 7.8, 'vote_count.gte': 60, 'vote_count.lte': 600, sort_by: 'vote_average.desc', without_genres: noTV + ',16' })
     ]);
     // Catálogo: detectar lo que aparece nuevo respecto a la última vez
-    const snap = [...m1.map(x => norm(x, 'movie')), ...m2.map(x => norm(x, 'movie')), ...t1.map(x => norm(x, 'tv')), ...t2.map(x => norm(x, 'tv'))];
+    const recentM = [...nm, ...nm2, ...nm3].map(x => norm(x, 'movie')), recentT = [...nt, ...nt2].map(x => norm(x, 'tv'));
+    const snap = [...m1.map(x => norm(x, 'movie')), ...t1.map(x => norm(x, 'tv')), ...recentM, ...recentT];
     const c = cat[p.id] || (cat[p.id] = { seen: {} });
     const first = !Object.keys(c.seen).length;
     for (const x of snap) { const k = x.type + x.id; if (!(k in c.seen)) c.seen[k] = first ? 0 : now; }
     const arrived = snap.filter(x => c.seen[x.type + x.id] > 0 && now - c.seen[x.type + x.id] < 30 * 864e5)
       .map(x => (x.arrived = c.seen[x.type + x.id], x)).sort((a, b) => b.arrived - a.arrived);
-    const fresh = [...nm.map(x => norm(x, 'movie')), ...nt.map(x => norm(x, 'tv'))].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    const fresh = [...recentM.slice(0, 20), ...recentT.slice(0, 8)];
     const seenK = new Set(), list = [];
     for (const x of [...arrived, ...fresh]) { const k = x.type + x.id; if (!seenK.has(k)) { seenK.add(k); x.plats = [p.name]; list.push(x); } }
     const gemas = [...gm.slice(0, 8).map(x => norm(x, 'movie')), ...gt.slice(0, 8).map(x => norm(x, 'tv'))].map(x => (x.plats = [p.name], x));
-    return [p.name, list.slice(0, 24), gemas];
+    return [p.name, list.slice(0, 30), gemas];
   }));
-  store.set('quevemos.cat', cat); push();
+  store.set('quevemos.cat2', cat); push();
   const porPlat = {}, gem = new Map();
   for (const [n, list, gemas] of perPlat) { porPlat[n] = list; for (const g of gemas) { const k = g.type + g.id; if (gem.has(k)) gem.get(k).plats.push(n); else gem.set(k, g); } }
   return { porPlat, gemas: [...gem.values()].sort((a, b) => (b.rating || 0) - (a.rating || 0)), cine: await cine, prox: await prox, t: Date.now() };
@@ -662,7 +665,7 @@ async function loadTrailer(c){
 async function loadHome(){
   if (home.loading) return;
   home.loading = true; home.err = '';
-  try { home.data = await fetchHome(); if (!D) store.set('quevemos.home2', home.data); } catch (e) { home.err = e.message; }
+  try { home.data = await fetchHome(); if (!D) store.set('quevemos.home3', home.data); } catch (e) { home.err = e.message; }
   home.loading = false; renderHome();
 }
 function prefs(){
@@ -900,7 +903,7 @@ const kOf = i => i.type + i.id, tOf = i => i.mod || i.added || 0;
 function push(){ if (!sb || !user) return; clearTimeout(syncT); syncT = setTimeout(doPush, 700); }
 async function doPush(){
   if (!sb || !user) return;
-  const data = { items, gone, plats: myPlats, platsT, nope: nope.slice(-300), key, cat };
+  const data = { items, gone, plats: myPlats, platsT, nope: nope.slice(-300), key, cat2: cat };
   const { error } = await sb.from('library').upsert({ user_id: user.id, data, updated_at: new Date().toISOString() });
   if (error) toast('No se pudo sincronizar: ' + error.message);
 }
@@ -916,11 +919,11 @@ function merge(r){
   const nk = new Set(nope.map(n => n.type + n.id));
   for (const n of r.nope || []) if (!nk.has(n.type + n.id)) nope.push(n);
   if (!key && r.key) { key = r.key; home.data = null; home.err = ''; }
-  for (const [pid, rc] of Object.entries(r.cat || {})) {
+  for (const [pid, rc] of Object.entries(r.cat2 || {})) {
     const lc = cat[pid] || (cat[pid] = { seen: {} });
     for (const [k, t] of Object.entries(rc.seen || {})) lc.seen[k] = k in lc.seen ? Math.min(lc.seen[k], t) : t;
   }
-  store.set('quevemos.cat', cat);
+  store.set('quevemos.cat2', cat);
   store.set('quevemos.items', items); store.set('quevemos.gone', gone); store.set('quevemos.plats', myPlats);
   store.set('quevemos.platsT', platsT); store.set('quevemos.nope', nope); if (key) store.set('quevemos.key', key);
 }
