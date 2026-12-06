@@ -5,19 +5,23 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#171b1e">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Qué vemos">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>¿Qué vemos?</title>
+<script>try{var t=JSON.parse(localStorage.getItem('quevemos.theme')||'"light"');if(t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light'}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm, tactile, product-grade. IDEA: a sofa-side remote — near-black top, dark slate sheet.
    PICTURE: tall rounded poster cards. COLOUR: warm grey paper, slate sheet, one hot coral accent.
    TYPE: Inter, heavy tight titles. LAYOUT: header with platform circles, sheet, floating dock. */
-:root{--paper:#171b1e;--pink:#f3f2ef;--pmute:#8d979d;--sheet:#2a3135;--s2:#343d42;--s3:#404a50;--ink:#f3f2ef;--mute:#9ba5ab;--acc:#ff6a3d;--fa:#3d7bff;--ok:#5fd39a}
+:root,:root[data-theme=dark]{color-scheme:dark;--paper:#171b1e;--pink:#f3f2ef;--pmute:#8d979d;--sheet:#2a3135;--s2:#343d42;--s3:#404a50;--ink:#f3f2ef;--mute:#9ba5ab;--acc:#ff6a3d;--fa:#3d7bff;--ok:#5fd39a;
+  --circ:#262d31;--bar:#171b1ee6;--dock:#3a4449d9;--dockb:#ffffff0d;--dockon:#ffffff26;--docki:#c9d0d4;--dockia:#fff;--dlg:#22292d;--det:#1f2629;--why:#ffb39f;--txt2:#d9dee1;--line:#56636a;--star0:#58646b;--sh:#0005;--sh2:#0004}
+:root[data-theme=light]{color-scheme:light;--paper:#ffffff;--pink:#15181a;--pmute:#6b7378;--sheet:#f2f2ef;--s2:#ffffff;--s3:#ebebe8;--ink:#15181a;--mute:#6b7378;
+  --circ:#f2f2ef;--bar:#ffffffe6;--dock:#ffffffd9;--dockb:#15181a0a;--dockon:#15181a1a;--docki:#5d666b;--dockia:#15181a;--dlg:#ffffff;--det:#ffffff;--why:#d4502b;--txt2:#3a4145;--line:#c5c9cb;--star0:#c9cdcf;--sh:#0000001f;--sh2:#00000017}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--sheet)}
 body{margin:0;background:linear-gradient(var(--paper) 0 50%,var(--sheet) 50%);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;min-height:100vh;overflow-x:clip}
@@ -25,7 +29,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;ba
 a{color:inherit;text-decoration:none}
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 [hidden]{display:none!important}
-body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#171b1ee6;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);z-index:25}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bar);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);z-index:25}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -35,13 +39,13 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .top{background:var(--paper);color:var(--pink);padding:calc(env(safe-area-inset-top) + 14px) 0 0}
 .bar{display:flex;align-items:center;gap:10px;padding:0 18px;max-width:640px;margin:0 auto}
 .brand{flex:1;font:800 26px/1 Inter;letter-spacing:-.035em}
-.circ{width:48px;height:48px;border-radius:50%;background:#262d31;display:grid;place-items:center;box-shadow:inset 0 1px 0 #ffffff12}
+.circ{width:48px;height:48px;border-radius:50%;background:var(--circ);display:grid;place-items:center;box-shadow:inset 0 1px 0 #ffffff12}
 .demo{margin:12px 18px 0;max-width:604px;background:#ece8e2;border-radius:14px;padding:8px 12px;font-size:13px;color:var(--pmute)}
 @media(min-width:641px){.demo{margin-inline:auto}}
 .plats{display:flex;gap:14px;overflow-x:auto;padding:18px 18px 22px;scrollbar-width:none;max-width:640px;margin:0 auto}
 .plats::-webkit-scrollbar{display:none}
 .pc0{flex:none;width:66px;text-align:center;font-size:12px;color:var(--pmute)}
-.pc0 .dot{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:#262d31;color:#fff;font:700 18px Inter;letter-spacing:-.02em;box-shadow:0 8px 18px #0000004d;border:3px solid var(--paper);outline:2px solid transparent;transition:outline-color .15s}
+.pc0 .dot{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:var(--circ);color:#fff;font:700 18px Inter;letter-spacing:-.02em;box-shadow:0 8px 18px #0000004d;border:3px solid var(--paper);outline:2px solid transparent;transition:outline-color .15s}
 .pc0 .dot img{width:100%;height:100%;object-fit:cover}
 .pc0 .dot.all{color:var(--pink)}
 .pc0.on .dot{outline-color:var(--acc)}
@@ -71,11 +75,11 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .pc{flex:0 0 min(46vw,210px);scroll-snap-align:start;text-align:left;display:flex;flex-direction:column;justify-content:flex-start;align-self:flex-start}
 .rail{align-items:flex-start}
 .pc .im{flex:none;width:100%}
-.pc .im{position:relative;aspect-ratio:2/3;border-radius:26px;overflow:hidden;background:var(--s2);box-shadow:0 16px 34px #0005;transition:transform .15s}
+.pc .im{position:relative;aspect-ratio:2/3;border-radius:26px;overflow:hidden;background:var(--s2);box-shadow:0 16px 34px var(--sh);transition:transform .15s}
 .pc:active .im{transform:scale(.97)}
 .pc .im img,.pc .im .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .pc h3{font:600 16px/1.25 Inter;letter-spacing:-.015em;margin:10px 2px 0;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.pc .why{font-size:13px;line-height:1.3;color:#ffb39f;margin:3px 2px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pc .why{font-size:13px;line-height:1.3;color:var(--why);margin:3px 2px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pc .meta{font-size:12px;color:var(--mute);margin:3px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pc .ok{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:50%;background:var(--ok);color:#0b2a1a;display:grid;place-items:center;box-shadow:0 4px 10px #0005}
 .pc .ok svg{width:16px;height:16px;stroke-width:2.6}
@@ -96,7 +100,7 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .shh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;max-width:640px;margin:34px auto 0;padding:0 18px}
 .shh h2{font:700 22px/1.1 Inter;letter-spacing:-.03em;margin:0}.shh small{color:var(--mute);font-size:13px;text-align:right}
 .shelf .rail{padding-top:14px}
-.pc.sm{flex-basis:128px}.pc.sm .im{border-radius:18px;box-shadow:0 10px 22px #0004}.pc.sm h3{font-size:14px;margin-top:8px}
+.pc.sm{flex-basis:128px}.pc.sm .im{border-radius:18px;box-shadow:0 10px 22px var(--sh2)}.pc.sm h3{font-size:14px;margin-top:8px}
 .hint{margin:18px 18px 0;max-width:604px;background:var(--s2);border-radius:24px;padding:20px;color:var(--mute);font-size:15px}
 @media(min-width:641px){.hint{margin-inline:auto}}
 .hint b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
@@ -134,7 +138,7 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .tag{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px 0 4px;border-radius:999px;background:var(--s3);font-size:12px;font-weight:500}
 .tag img,.tag i{width:20px;height:20px;border-radius:50%;object-fit:cover;flex:none}
 .tag i{display:block}
-.tag.rent{background:none;border:1px dashed #56636a;padding-left:10px}
+.tag.rent{background:none;border:1px dashed var(--line);padding-left:10px}
 .acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .ab{height:36px;padding:0 12px;border-radius:999px;background:var(--s3);font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
 .ab.fa{background:var(--fa);color:#fff}
@@ -142,7 +146,8 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .ab.on{background:var(--ok);color:#0b2a1a}
 .ab.ic{width:36px;padding:0;justify-content:center}
 .ab.ic svg{width:17px;height:17px}
-.stars{display:flex}.stars button{font-size:20px;color:#58646b;width:28px;height:36px}.stars button.on{color:#ffc53d}
+.plink{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.stars{display:flex}.stars button{font-size:20px;color:var(--star0);width:28px;height:36px}.stars button.on{color:#ffc53d}
 .empty{text-align:center;color:var(--mute);padding:40px 10px}
 .empty b{display:block;color:var(--ink);font:700 22px Inter;letter-spacing:-.03em;margin-bottom:6px}
 .empty .pill{margin-top:14px}
@@ -155,10 +160,10 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 </main>
 
 <style>
-.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(calc(100% - 28px),460px);display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:8px;border-radius:30px;background:#3a4449d9;backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 20px 40px #0006,inset 0 1px 0 #ffffff14;z-index:20}
-.dock button{height:54px;border-radius:22px;display:grid;place-items:center;color:#c9d0d4;background:#ffffff0d}
-.dock button.on{background:#ffffff26;color:#fff}
-.dock .plus{background:#fff;color:#111;box-shadow:0 8px 18px #0005}
+.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(calc(100% - 28px),460px);display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:8px;border-radius:30px;background:var(--dock);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 20px 40px var(--sh),inset 0 1px 0 #ffffff14;z-index:20}
+.dock button{height:54px;border-radius:22px;display:grid;place-items:center;color:var(--docki);background:var(--dockb)}
+.dock button.on{background:var(--dockon);color:var(--dockia)}
+.dock .plus{background:var(--ink);color:var(--sheet);box-shadow:0 8px 18px #0005}
 .dock .plus svg{width:26px;height:26px;stroke-width:2.2}
 </style>
 <nav class="dock" id="dock">
@@ -177,31 +182,31 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .sres{flex:1;overflow-y:auto;padding:4px 18px 40px;max-width:640px;width:100%;margin:0 auto}
 .sres .row{cursor:pointer}
 .sres .row .ab{margin-left:auto;flex:none}
-#det{margin:auto auto 0;width:100%;max-width:640px;max-height:90vh;border-radius:30px 30px 0 0;padding:0;overflow:auto;background:#1f2629;color:var(--ink)}
+#det{margin:auto auto 0;width:100%;max-width:640px;max-height:90vh;border-radius:30px 30px 0 0;padding:0;overflow:auto;background:var(--det);color:var(--ink)}
 #det .dimg{position:relative;aspect-ratio:16/10;background:var(--s2)}
 #det .dimg img,#det .dimg .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#det .dimg::after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(transparent,#1f2629)}
+#det .dimg::after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(transparent,var(--det))}
 #det .dx{position:absolute;top:14px;right:14px;z-index:2;width:40px;height:40px;border-radius:50%;background:#0008;color:#fff;display:grid;place-items:center}
 #det .dx svg{width:18px;height:18px}
 #det .dbody{padding:0 22px calc(26px + env(safe-area-inset-bottom));margin-top:-34px;position:relative;z-index:1}
 #det h2{font:800 30px/1.05 Inter;letter-spacing:-.04em;margin:0 0 6px;color:var(--ink)}
 #det .m{color:var(--mute);font-size:14px}
-#det .why{color:#ffb39f;font-size:14px;margin-top:6px}
-#det p{color:#d9dee1;font-size:15px;line-height:1.5;margin:14px 0 0}
+#det .why{color:var(--why);font-size:14px;margin-top:6px}
+#det p{color:var(--txt2);font-size:15px;line-height:1.5;margin:14px 0 0}
 #det .tags{margin:12px 0 0}
 #det .dact{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
-#det .dact a,#det .dact button{height:46px;padding:0 18px;border-radius:999px;font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:6px;background:var(--s2);color:var(--ink)}
-#det .dact .w{background:#fff;color:#111}#det .dact .w.done{background:var(--ok);color:#0b2a1a}
+#det .dact a,#det .dact button{height:46px;padding:0 18px;border-radius:999px;font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:6px;background:var(--s3);color:var(--ink)}
+#det .dact .w{background:var(--ink);color:var(--sheet)}#det .dact .w.done{background:var(--ok);color:#0b2a1a}
 #det .dact .f{background:var(--fa);color:#fff}
-dialog{background:#22292d;color:var(--ink);border:0;border-radius:30px;width:min(92vw,480px);padding:24px;box-shadow:0 30px 60px #0007}
+dialog{background:var(--dlg);color:var(--ink);border:0;border-radius:30px;width:min(92vw,480px);padding:24px;box-shadow:0 30px 60px #0007}
 dialog::backdrop{background:#0009;backdrop-filter:blur(4px)}
 dialog h2{font:800 26px Inter;letter-spacing:-.035em;margin:0 0 6px}
 dialog p{color:var(--pmute);font-size:14px;margin:14px 0 6px}
-dialog input[type=text],dialog input[type=email],dialog input[type=password]{width:100%;height:50px;border-radius:16px;border:0;background:var(--s2);padding:0 14px;font-size:16px;color:var(--ink);outline:none}
-dialog .chip{background:var(--s2);color:var(--mute)}dialog .chip.on{background:var(--ink);color:var(--sheet)}
+dialog input[type=text],dialog input[type=email],dialog input[type=password]{width:100%;height:50px;border-radius:16px;border:0;background:var(--s3);padding:0 14px;font-size:16px;color:var(--ink);outline:none}
+dialog .chip{background:var(--s3);color:var(--mute)}dialog .chip.on{background:var(--ink);color:var(--sheet)}
 .wrapc{display:flex;flex-wrap:wrap;gap:8px}
 .dl{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
-.db{height:46px;padding:0 18px;border-radius:999px;background:var(--s2);font-weight:600;font-size:15px;display:inline-flex;align-items:center}
+.db{height:46px;padding:0 18px;border-radius:999px;background:var(--s3);font-weight:600;font-size:15px;display:inline-flex;align-items:center}
 .db.main{background:var(--ink);color:var(--sheet)}
 .upd{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:45;height:44px;padding:0 18px;border-radius:999px;background:var(--acc);color:#fff;font-weight:600;font-size:14px;box-shadow:0 10px 24px #0006}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--sheet);padding:12px 18px;border-radius:999px;font-size:14px;font-weight:500;opacity:0;transition:opacity .2s;pointer-events:none;z-index:40;white-space:nowrap;max-width:calc(100% - 28px);overflow:hidden;text-overflow:ellipsis}
@@ -209,7 +214,7 @@ dialog .chip{background:var(--s2);color:var(--mute)}dialog .chip.on{background:v
 </style>
 <div class="srch" id="srch" hidden>
   <div class="sbar">
-    <label><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input id="q" type="text" placeholder="Película o serie…" autocomplete="off" enterkeyhint="search"></label>
+    <label><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input id="q" type="text" placeholder="Película, serie, director…" autocomplete="off" enterkeyhint="search"></label>
     <button class="link" id="sClose">Cerrar</button>
   </div>
   <div class="sres" id="sres"></div>
@@ -222,6 +227,8 @@ dialog .chip{background:var(--s2);color:var(--mute)}dialog .chip.on{background:v
     <p>Clave de TMDB (gratis en themoviedb.org → Ajustes → API). Vale la "API Key" o el "Token de lectura".</p>
     <input id="key" type="text" placeholder="Pega aquí tu clave" autocomplete="off">
   </div>
+  <p>Apariencia:</p>
+  <div class="wrapc" id="themePick"><button class="chip" data-th="light">Claro</button><button class="chip" data-th="dark">Oscuro</button><button class="chip" data-th="auto">Automático</button></div>
   <p>Plataformas que tienes contratadas:</p>
   <div class="wrapc" id="myPlats"></div>
   <p>Copia de seguridad de tu lista:</p>
@@ -258,7 +265,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261206202809';
+const VERSION = '20261206203209';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 let key = D ? 'demo' : store.get('quevemos.key', '');
@@ -365,37 +372,100 @@ async function refresh(it){
   if (!it.fa) it.fa = await findFA(it.type, it.id, it.imdb || fresh.imdb);
 }
 
+
+/* ---------- Apariencia ---------- */
+let theme = store.get('quevemos.theme', 'light');
+const mq = matchMedia('(prefers-color-scheme: dark)');
+function applyTheme(){
+  const t = theme === 'auto' ? (mq.matches ? 'dark' : 'light') : theme;
+  document.documentElement.dataset.theme = t;
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', t === 'dark' ? '#171b1e' : '#ffffff');
+  $$('#themePick .chip').forEach(b => b.classList.toggle('on', b.dataset.th === theme));
+}
+mq.addEventListener?.('change', () => { if (theme === 'auto') applyTheme(); });
+$('#themePick').addEventListener('click', e => { const b = e.target.closest('[data-th]'); if (!b) return; theme = b.dataset.th; store.set('quevemos.theme', theme); applyTheme(); });
+applyTheme();
+
 /* ---------- Buscador a pantalla completa ---------- */
-let sTimer, lastRes = [];
-function openSearch(){ $('#srch').hidden = false; $('#q').value = ''; $('#sres').innerHTML = '<div class="empty">Escribe el título de una película o serie.</div>'; setTimeout(() => $('#q').focus(), 50); }
+let sTimer, lastRes = [], prevRes = null, personName = '';
+function openSearch(q = ''){
+  $('#srch').hidden = false; $('#q').value = q; prevRes = null; personName = '';
+  if (q) search(q); else $('#sres').innerHTML = '<div class="empty">Busca una película, una serie o a alguien: un director, una actriz…</div>';
+  setTimeout(() => $('#q').focus(), 50);
+}
 function closeSearch(){ $('#srch').hidden = true; }
 $('#sClose').onclick = closeSearch;
 $('#q').addEventListener('input', e => {
-  clearTimeout(sTimer);
+  clearTimeout(sTimer); prevRes = null; personName = '';
   const v = e.target.value.trim();
   if (v.length < 2) { $('#sres').innerHTML = ''; return; }
   sTimer = setTimeout(() => search(v), 280);
 });
+const nrm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const DEPT = { Directing: 'Dirección', Acting: 'Interpretación', Writing: 'Guion', Production: 'Producción', Creator: 'Creación' };
 async function search(v){
   try {
-    const n = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-    const r = D ? { results: D.catalog.filter(c => n(c.title).includes(n(v))).map(c => ({ media_type: c.type, id: c.id, title: c.title, release_date: c.year, poster_path: '' })) }
-                : await tmdb('/search/multi', { query: v, include_adult: 'false' });
-    lastRes = (r.results || []).filter(x => x.media_type === 'movie' || x.media_type === 'tv').slice(0, 12);
+    let res;
+    if (D) {
+      const t = D.catalog.filter(c => nrm(c.title).includes(nrm(v))).map(c => ({ media_type: c.type, id: c.id, title: c.title, release_date: c.year, poster_path: '' }));
+      const names = [...new Set(D.catalog.flatMap(c => [...c.people, ...c.cast]))].filter(n => nrm(n).includes(nrm(v)));
+      const ppl = names.map(n => ({ media_type: 'person', id: n, name: n, known_for_department: D.catalog.some(c => c.people.includes(n)) ? 'Directing' : 'Acting',
+        known_for: D.catalog.filter(c => c.people.includes(n) || c.cast.includes(n)).map(c => ({ title: c.title })) }));
+      res = [...ppl, ...t];
+    } else {
+      const r = await tmdb('/search/multi', { query: v, include_adult: 'false' });
+      res = (r.results || []).filter(x => x.media_type === 'movie' || x.media_type === 'tv' || (x.media_type === 'person' && (x.known_for || []).length));
+      // si el nombre de una persona coincide de lleno, súbela arriba
+      res.sort((a, b) => (b.media_type === 'person' && nrm(b.name).includes(nrm(v)) ? 1 : 0) - (a.media_type === 'person' && nrm(a.name).includes(nrm(v)) ? 1 : 0));
+    }
+    lastRes = res.slice(0, 14);
     drawResults();
   } catch (e) { $('#sres').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
 }
+async function showPerson(id, name){
+  prevRes = prevRes || lastRes; personName = name;
+  $('#sres').innerHTML = '<div class="empty">Cargando sus obras…</div>';
+  try {
+    let works;
+    if (D) {
+      works = D.catalog.filter(c => c.people.includes(id) || c.cast.includes(id)).map(c => ({ media_type: c.type, id: c.id, title: c.title, release_date: c.year, poster_path: '', role: c.people.includes(id) ? (c.type === 'movie' ? 'Dirección' : 'Creación') : 'Reparto' }));
+    } else {
+      const [p, cr] = await Promise.all([tmdb(`/person/${id}`), tmdb(`/person/${id}/combined_credits`)]);
+      const dir = (cr.crew || []).filter(c => c.job === 'Director' || c.job === 'Creator').map(c => ({ ...c, role: c.job === 'Director' ? 'Dirección' : 'Creación' }));
+      const act = (cr.cast || []).filter(c => !(c.genre_ids || []).includes(10767) && !(c.genre_ids || []).includes(10763)).map(c => ({ ...c, role: c.character ? 'Como ' + c.character : 'Reparto' }));
+      works = p.known_for_department === 'Acting' ? [...act, ...dir] : [...dir, ...act];
+      const seen = new Set();
+      works = works.filter(w => (w.media_type === 'movie' || w.media_type === 'tv') && !seen.has(w.media_type + w.id) && seen.add(w.media_type + w.id));
+      const d = w => w.release_date || w.first_air_date || '0';
+      const main = works.filter(w => w.role === works[0]?.role || w.role === 'Dirección' || w.role === 'Creación');
+      works = [...main.sort((a, b) => d(b) < d(a) ? -1 : 1), ...works.filter(w => !main.includes(w)).sort((a, b) => (b.popularity || 0) - (a.popularity || 0))].slice(0, 40);
+    }
+    lastRes = works; drawResults();
+  } catch (e) { $('#sres').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+}
 function drawResults(){
-  if (!lastRes.length) { $('#sres').innerHTML = '<div class="empty">Sin resultados.</div>'; return; }
-  $('#sres').innerHTML = lastRes.map(x => {
+  const head = personName ? `<div class="row" style="background:none;padding:4px 0 10px"><button class="link" data-back>← Volver</button><b style="margin-left:6px">${esc(personName)}</b></div>` : '';
+  if (!lastRes.length) { $('#sres').innerHTML = head + '<div class="empty">Sin resultados.</div>'; return; }
+  $('#sres').innerHTML = head + lastRes.map(x => {
+    if (x.media_type === 'person') {
+      const kf = (x.known_for || []).map(k => k.title || k.name).filter(Boolean).slice(0, 2).join(', ');
+      const img = x.profile_path ? `<img src="${IMG}w185${esc(x.profile_path)}" alt="">` : `<div class="ph" style="background:${tint(x.name)}"></div>`;
+      return `<div class="row" data-person="${esc(x.id)}" data-pn="${esc(x.name)}"><div class="th" style="border-radius:50%;width:56px;height:56px">${img}</div>
+        <div><b>${esc(x.name)}</b><small>${esc([DEPT[x.known_for_department] || 'Cine', kf].filter(Boolean).join(' · '))}</small></div>
+        <span class="ab">Ver obras</span></div>`;
+    }
     const t = x.title || x.name, y = (x.release_date || x.first_air_date || '').slice(0, 4);
     const has = items.some(i => i.type === x.media_type && i.id === x.id);
+    const sub = [x.media_type === 'movie' ? 'Película' : 'Serie', y, x.role].filter(Boolean).join(' · ');
     return `<div class="row" data-t="${x.media_type}" data-id="${x.id}"><div class="th">${poster(x.poster_path, t, 'w92')}</div>
-      <div><b>${esc(t)}</b><small>${x.media_type === 'movie' ? 'Película' : 'Serie'}${y ? ' · ' + y : ''}</small></div>
+      <div><b>${esc(t)}</b><small>${esc(sub)}</small></div>
       <span class="ab${has ? ' on' : ''}">${has ? 'En tu lista' : '+ Añadir'}</span></div>`;
   }).join('');
 }
 $('#sres').addEventListener('click', async e => {
+  if (e.target.closest('[data-back]')) { lastRes = prevRes || []; prevRes = null; personName = ''; drawResults(); return; }
+  const p = e.target.closest('.row[data-person]');
+  if (p) { const id = D ? p.dataset.person : +p.dataset.person; showPerson(id, p.dataset.pn); $('#sres').scrollTop = 0; return; }
   const r = e.target.closest('.row[data-id]'); if (!r) return;
   await add(r.dataset.t, +r.dataset.id); drawResults();
 });
@@ -729,7 +799,7 @@ function renderList(){
       <div>
         <h3>${esc(i.title)}</h3>
         <div class="m">${esc(meta)}</div>
-        ${who ? `<div class="m">${esc(who)}</div>` : ''}
+        ${i.people?.length ? `<div class="m">${i.type === 'movie' ? 'Dir. ' : 'Creada por '}${i.people.map(p => `<button class="plink" data-who="${esc(p)}">${esc(p)}</button>`).join(', ')}</div>` : ''}
         ${i.cast?.length ? `<div class="m">Con ${esc(i.cast.join(', '))}</div>` : ''}
         <div class="tags">${tags}</div>
         <div class="acts">
@@ -747,6 +817,7 @@ function renderList(){
 $('#typeChips').addEventListener('click', e => { const b = e.target.closest('[data-ty]'); if (!b) return; ui.type = b.dataset.ty; render(); });
 let faTarget = null, lastDel = null;
 $('#list').addEventListener('click', async e => {
+  const w = e.target.closest('[data-who]'); if (w) { openSearch(w.dataset.who); return; }
   const b = e.target.closest('[data-a]'); if (!b) return;
   const it = items[+b.dataset.i]; if (!it) return;
   const a = b.dataset.a;
