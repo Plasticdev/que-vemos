@@ -36,9 +36,9 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 <body>
 
 <style>
-.top{background:var(--paper);color:var(--pink);padding:calc(env(safe-area-inset-top) + 14px) 0 0}
+.top{background:var(--paper);color:var(--pink);padding:calc(env(safe-area-inset-top) + 12px) 0 16px}
 .bar{display:flex;align-items:center;gap:10px;padding:0 18px;max-width:640px;margin:0 auto}
-.brand{flex:1;font:800 26px/1 Inter;letter-spacing:-.035em}
+.brand{flex:1;font:800 22px/1 Inter;letter-spacing:-.03em}
 .circ{width:48px;height:48px;border-radius:50%;background:var(--circ);display:grid;place-items:center;box-shadow:inset 0 1px 0 #ffffff12}
 .demo{margin:12px 18px 0;max-width:604px;background:#ece8e2;border-radius:14px;padding:8px 12px;font-size:13px;color:var(--pmute)}
 @media(min-width:641px){.demo{margin-inline:auto}}
@@ -58,7 +58,6 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
     <button class="circ" data-go="search" aria-label="Buscar"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button>
     <button class="circ" data-go="settings" aria-label="Ajustes"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button>
   </div>
-  <div class="plats" id="platRow"></div>
 </header>
 
 <style>
@@ -83,6 +82,7 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .pc .meta{font-size:12px;color:var(--mute);margin:3px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pc .ok{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:50%;background:var(--ok);color:#0b2a1a;display:grid;place-items:center;box-shadow:0 4px 10px #0005}
 .pc .ok svg{width:16px;height:16px;stroke-width:2.6}
+.pc.new .meta{color:var(--acc);font-weight:600}
 .pc .badge{position:absolute;top:10px;left:10px;height:22px;padding:0 9px;border-radius:999px;background:var(--acc);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center}
 .hero{cursor:pointer;position:relative;margin:0 18px;max-width:604px;border-radius:32px;overflow:hidden;background:var(--s2);box-shadow:0 24px 50px #0006}
 @media(min-width:641px){.hero{margin-inline:auto}}
@@ -97,20 +97,22 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .hbtn a,.hbtn button{height:46px;padding:0 18px;border-radius:999px;font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:6px}
 .hbtn .w{background:#fff;color:#111}.hbtn .w.done{background:var(--ok)}
 .hbtn .g{background:#ffffff2e;color:#fff;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.htop{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:640px;margin:0 auto 16px;padding:0 18px}
+.htop{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:640px;margin:0 auto 4px;padding:0 18px}
+.h1{font:700 26px/1.1 Inter;letter-spacing:-.03em;margin:0}
 .ptitle{display:flex;align-items:center;gap:12px}.ptitle img{width:40px;height:40px;border-radius:12px}
 .q7{margin-left:auto;flex:none;height:38px;padding:0 14px;border-radius:999px;background:var(--s2);color:var(--mute);font-size:13px;font-weight:600}
 .q7.on{background:#ffc53d;color:#2a2000}
 .shh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;max-width:640px;margin:34px auto 0;padding:0 18px}
-.shh h2{font:700 22px/1.1 Inter;letter-spacing:-.03em;margin:0}.shh small{color:var(--mute);font-size:13px;text-align:right}
-.shelf .rail{padding-top:14px}
+.shh h2{font:600 17px/1.2 Inter;letter-spacing:-.015em;margin:0;display:flex;align-items:center;gap:8px}.shh h2 img{width:22px;height:22px;border-radius:6px}.shh small{color:var(--mute);font-size:13px;text-align:right}
+.shelf .rail{padding-top:12px}
+.shelf .shh{margin-top:26px}
 .pc.sm{flex-basis:128px}.pc.sm .im{border-radius:18px;box-shadow:0 10px 22px var(--sh2)}.pc.sm h3{font-size:14px;margin-top:8px}
 .hint{margin:18px 18px 0;max-width:604px;background:var(--s2);border-radius:24px;padding:20px;color:var(--mute);font-size:15px}
 @media(min-width:641px){.hint{margin-inline:auto}}
 .hint b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
 .hint .pill{margin-top:12px}
 .secth{display:flex;align-items:baseline;justify-content:space-between;margin:30px 0 12px}
-.secth h2{font:700 22px Inter;letter-spacing:-.03em;margin:0}
+.secth h2{font:600 17px Inter;letter-spacing:-.015em;margin:0}
 .link{color:var(--mute);font-size:14px;font-weight:500;min-height:40px}
 .row{display:flex;gap:12px;align-items:center;padding:10px;border-radius:22px;background:var(--s2);margin-bottom:10px}
 .row .th{width:52px;height:74px;border-radius:14px;overflow:hidden;flex:none;background:var(--s3)}
@@ -281,7 +283,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261206205037';
+const VERSION = '20261206205822';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 let key = D ? 'demo' : store.get('quevemos.key', '');
@@ -555,7 +557,7 @@ async function renderPlatPicker(){
     };
   } catch (e) { box.innerHTML = `<span>${esc(e.message)}</span>`; }
 }
-function renderPlatRow(){
+function renderPlatRow(){ if (!$('#platRow')) return;
   const c = (on, label, dot, val) => `<button class="pc0${on ? ' on' : ''}" data-plat="${esc(val)}">${dot}<span>${esc(label)}</span></button>`;
   let h = c(!ui.plat, 'Todas', `<div class="dot all"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></div>`, '');
   for (const p of myPlats) {
@@ -565,7 +567,7 @@ function renderPlatRow(){
   if (!myPlats.length) h += `<button class="pc0" data-go="settings"><div class="dot all">${ICON.plus}</div><span>Tus plataformas</span></button>`;
   $('#platRow').innerHTML = h;
 }
-$('#platRow').addEventListener('click', e => {
+$('#platRow')?.addEventListener('click', e => {
   const b = e.target.closest('[data-plat]'); if (!b) return;
   ui.plat = b.dataset.plat;
   render();
@@ -590,49 +592,54 @@ function norm(x, type){
     genres: (x.genre_ids || []).map(g => genreMap[g]).filter(Boolean), poster: x.poster_path || '', recFrom: [], people: [], plats: [] };
 }
 function demoHome(){
-  const C = D.catalog.map(c => ({ ...structuredClone(c), plats: c.prov.flat.map(p => p.name),
-    recFrom: (c.recFrom || []).map(id => ({ type: D.catalog.find(x => x.id === id).type, id })) }));
-  const names = myPlats.map(p => p.name), row = r => C.filter(c => (c.rows || []).includes(r));
-  const mine = a => a.filter(c => c.plats.some(n => names.includes(n)));
-  return { nuevo: mine(row('nuevo')), joyas: mine(row('joyas')), gemas: mine(row('gemas')), espanol: row('espanol'), corta: mine(row('corta')),
-    tend: row('tend'), cine: row('cine'), prox: row('prox'), recs: C.filter(c => c.recFrom.length), t: Date.now() };
+  const C = D.catalog.map(c => ({ ...structuredClone(c), plats: c.prov.flat.map(p => p.name), recFrom: [] }));
+  const porPlat = {};
+  for (const p of myPlats) {
+    const mine = C.filter(c => c.plats.includes(p.name));
+    const arr = mine.filter(c => c.arr).map(c => ({ ...c, arrived: Date.now() - c.arr * 864e5 })).sort((a, b) => b.arrived - a.arrived);
+    const nu = mine.filter(c => (c.rows || []).includes('nuevo') && !c.arr).sort((a, b) => (b.year || '').localeCompare(a.year || ''));
+    porPlat[p.name] = [...arr, ...nu];
+  }
+  const row = r => C.filter(c => (c.rows || []).includes(r));
+  return { porPlat, gemas: row('gemas').filter(c => c.plats.some(n => myPlats.some(m => m.name === n))), cine: row('cine'), prox: row('prox'), t: Date.now() };
 }
+let cat = store.get('quevemos.cat', {});
 async function fetchHome(){
   if (D) return demoHome();
   await loadGenres();
   const safe = p => p.catch(() => []);
   const fl = { watch_region: REGION, with_watch_monetization_types: 'flatrate' };
-  const ids = myPlats.map(p => p.id).join('|');
-  const tagAll = (lists) => { const m = new Map(); for (const c of lists.flat()) { const k = c.type + c.id, e = m.get(k); if (e) { for (const p of c.plats) if (!e.plats.includes(p)) e.plats.push(p); } else m.set(k, c); } return [...m.values()]; };
-  const perPlat = (fn) => Promise.all(myPlats.map(p => safe(fn(p).then(a => a.map(c => (c.plats = [p.name], c))))));
-  const tend = safe(tmdb('/trending/all/week').then(r => r.results.filter(x => x.media_type === 'movie' || x.media_type === 'tv').map(x => norm(x))));
+  const today = daysAgo(0), now = Date.now();
   const cine = safe(tmdb('/movie/now_playing', { region: REGION }).then(r => r.results.map(x => norm(x, 'movie'))));
-  const today = daysAgo(0);
   const prox = safe(tmdb('/movie/upcoming', { region: REGION }).then(r => r.results.map(x => norm(x, 'movie')).filter(c => c.date > today).sort((a, b) => a.date < b.date ? -1 : 1)));
-  const nuevoP = perPlat(p => Promise.all([
-    tmdb('/discover/movie', { ...fl, with_watch_providers: p.id, 'vote_count.gte': 10, sort_by: 'popularity.desc', without_genres: '10770', 'primary_release_date.gte': daysAgo(180), 'primary_release_date.lte': today }),
-    tmdb('/discover/tv', { ...fl, with_watch_providers: p.id, 'vote_count.gte': 5, sort_by: 'popularity.desc', without_genres: '10767,10763,10764,10766', 'first_air_date.gte': daysAgo(240), 'first_air_date.lte': today })
-  ]).then(([m, t]) => [...m.results.slice(0, 20).map(x => norm(x, 'movie')), ...t.results.slice(0, 20).map(x => norm(x, 'tv'))]));
-  const gemasP = perPlat(p => Promise.all([
-    tmdb('/discover/movie', { ...fl, with_watch_providers: p.id, 'vote_average.gte': 7.3, 'vote_count.gte': 150, 'vote_count.lte': 1500, sort_by: 'vote_average.desc', without_genres: '10770,99' }),
-    tmdb('/discover/tv', { ...fl, with_watch_providers: p.id, 'vote_average.gte': 7.8, 'vote_count.gte': 60, 'vote_count.lte': 600, sort_by: 'vote_average.desc', without_genres: '10767,10763,10764,10766,16' })
-  ]).then(([m, t]) => [...m.results.slice(0, 10).map(x => norm(x, 'movie')), ...t.results.slice(0, 10).map(x => norm(x, 'tv'))]));
-  const joyasP = perPlat(p => Promise.all([
-    tmdb('/discover/movie', { ...fl, with_watch_providers: p.id, 'vote_count.gte': 1500, sort_by: 'vote_average.desc' }),
-    tmdb('/discover/tv', { ...fl, with_watch_providers: p.id, 'vote_count.gte': 600, sort_by: 'vote_average.desc' })
-  ]).then(([m, t]) => [...m.results.slice(0, 12).map(x => norm(x, 'movie')), ...t.results.slice(0, 12).map(x => norm(x, 'tv'))]));
-  const espanol = safe(tmdb('/discover/movie', { ...(ids ? { ...fl, with_watch_providers: ids } : { watch_region: REGION }), with_original_language: 'es',
-    'primary_release_date.gte': daysAgo(540), 'primary_release_date.lte': today, 'vote_count.gte': 20, sort_by: 'popularity.desc' }).then(r => r.results.map(x => norm(x, 'movie'))));
-  const cortaP = perPlat(p => tmdb('/discover/movie', { ...fl, with_watch_providers: p.id, 'with_runtime.gte': 60, 'with_runtime.lte': 110,
-    'vote_average.gte': 7, 'vote_count.gte': 400, sort_by: 'popularity.desc' }).then(r => r.results.slice(0, 8).map(x => norm(x, 'movie'))));
-  const seeds = [...items.filter(i => i.seen && i.stars >= 4).sort((a, b) => b.stars - a.stars), ...items.filter(i => !i.seen)].slice(0, 6);
-  const recLists = await Promise.all(seeds.map(s => safe(tmdb(`/${s.type}/${s.id}/recommendations`)
-    .then(r => r.results.slice(0, 10).map(x => { const c = norm(x, s.type); c.recFrom.push({ type: s.type, id: s.id }); return c; })))));
-  const byPop = a => a.sort((x, y) => y.pop - x.pop);
-  return { nuevo: byPop(tagAll(await nuevoP)), joyas: tagAll(await joyasP).sort((x, y) => (y.rating || 0) - (x.rating || 0)),
-    gemas: tagAll(await gemasP).sort((x, y) => (y.rating || 0) - (x.rating || 0)),
-    espanol: await espanol, corta: byPop(tagAll(await cortaP)), tend: await tend, cine: await cine, prox: await prox,
-    recs: recLists.flat(), t: Date.now() };
+  const noTV = '10767,10763,10764,10766';
+  const perPlat = await Promise.all(myPlats.map(async p => {
+    const q = (path, extra) => safe(tmdb(path, { ...fl, with_watch_providers: p.id, ...extra }).then(r => r.results || []));
+    const [m1, m2, t1, t2, nm, nt, gm, gt] = await Promise.all([
+      q('/discover/movie', { sort_by: 'popularity.desc', page: 1 }), q('/discover/movie', { sort_by: 'popularity.desc', page: 2 }),
+      q('/discover/tv', { sort_by: 'popularity.desc', page: 1, without_genres: noTV }), q('/discover/tv', { sort_by: 'popularity.desc', page: 2, without_genres: noTV }),
+      q('/discover/movie', { sort_by: 'primary_release_date.desc', 'primary_release_date.lte': today, 'primary_release_date.gte': daysAgo(150), 'vote_count.gte': 5, without_genres: '10770' }),
+      q('/discover/tv', { sort_by: 'first_air_date.desc', 'first_air_date.lte': today, 'first_air_date.gte': daysAgo(200), 'vote_count.gte': 3, without_genres: noTV }),
+      q('/discover/movie', { 'vote_average.gte': 7.3, 'vote_count.gte': 150, 'vote_count.lte': 1500, sort_by: 'vote_average.desc', without_genres: '10770,99' }),
+      q('/discover/tv', { 'vote_average.gte': 7.8, 'vote_count.gte': 60, 'vote_count.lte': 600, sort_by: 'vote_average.desc', without_genres: noTV + ',16' })
+    ]);
+    // Catálogo: detectar lo que aparece nuevo respecto a la última vez
+    const snap = [...m1.map(x => norm(x, 'movie')), ...m2.map(x => norm(x, 'movie')), ...t1.map(x => norm(x, 'tv')), ...t2.map(x => norm(x, 'tv'))];
+    const c = cat[p.id] || (cat[p.id] = { seen: {} });
+    const first = !Object.keys(c.seen).length;
+    for (const x of snap) { const k = x.type + x.id; if (!(k in c.seen)) c.seen[k] = first ? 0 : now; }
+    const arrived = snap.filter(x => c.seen[x.type + x.id] > 0 && now - c.seen[x.type + x.id] < 30 * 864e5)
+      .map(x => (x.arrived = c.seen[x.type + x.id], x)).sort((a, b) => b.arrived - a.arrived);
+    const fresh = [...nm.map(x => norm(x, 'movie')), ...nt.map(x => norm(x, 'tv'))].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    const seenK = new Set(), list = [];
+    for (const x of [...arrived, ...fresh]) { const k = x.type + x.id; if (!seenK.has(k)) { seenK.add(k); x.plats = [p.name]; list.push(x); } }
+    const gemas = [...gm.slice(0, 8).map(x => norm(x, 'movie')), ...gt.slice(0, 8).map(x => norm(x, 'tv'))].map(x => (x.plats = [p.name], x));
+    return [p.name, list.slice(0, 24), gemas];
+  }));
+  store.set('quevemos.cat', cat); push();
+  const porPlat = {}, gem = new Map();
+  for (const [n, list, gemas] of perPlat) { porPlat[n] = list; for (const g of gemas) { const k = g.type + g.id; if (gem.has(k)) gem.get(k).plats.push(n); else gem.set(k, g); } }
+  return { porPlat, gemas: [...gem.values()].sort((a, b) => (b.rating || 0) - (a.rating || 0)), cine: await cine, prox: await prox, t: Date.now() };
 }
 const trailers = {};
 async function loadTrailer(c){
@@ -690,9 +697,12 @@ function card(c, forYou, small, upcoming){
   const has = items.some(i => i.type === c.type && i.id === c.id);
   const hot = c.sc.s >= 2.5 && c.sc.why;
   const reason = c.sc.why || c.sc.gwhy;
-  const meta = upcoming ? 'Estreno ' + fdate(c.date) : [c.rating && '★ ' + c.rating, c.year, !ui.plat && c.sc.mine].filter(Boolean).join(' · ');
-  return `<button class="pc${small ? ' sm' : ''}" data-c="${c.type}${c.id}">
-    <div class="im">${poster(c.poster, c.title, small ? 'w342' : 'w500')}${has ? `<span class="ok">${ICON.check}</span>` : hot && !forYou ? '<span class="badge">Para ti</span>' : ''}</div>
+  const ago = t => { const d = Math.floor((Date.now() - t) / 864e5); return d <= 0 ? 'Llegó hoy' : d === 1 ? 'Llegó ayer' : `Llegó hace ${d} días`; };
+  const meta = upcoming ? 'Estreno ' + fdate(c.date)
+    : c.arrived ? ago(c.arrived)
+    : [c.rating && '★ ' + c.rating, c.date && c.date >= daysAgo(60) ? fdate(c.date) : c.year, c.type === 'tv' && 'Serie'].filter(Boolean).join(' · ');
+  return `<button class="pc${small ? ' sm' : ''}${c.arrived ? ' new' : ''}" data-c="${c.type}${c.id}">
+    <div class="im">${poster(c.poster, c.title, small ? 'w342' : 'w500')}${has ? `<span class="ok">${ICON.check}</span>` : ''}</div>
     <h3>${esc(c.title)}</h3>
     ${forYou && reason ? `<div class="why">${esc(reason)}</div>` : `<div class="meta">${esc(meta)}</div>`}
   </button>`;
@@ -753,86 +763,35 @@ $('#det').addEventListener('click', async e => {
 $('#det').addEventListener('close', () => { detKey = ''; detObj = null; });
 function renderHome(){
   if (ui.view !== 'home') return;
-  const pend = items.filter(i => !i.seen && (!ui.plat || (i.prov?.flat || []).some(p => p.name === ui.plat))).slice(0, 4);
+  const pend = items.filter(i => !i.seen).slice(0, 4);
   $('#homePend').innerHTML = pend.length ? pend.map(i => `<div class="row" data-open="${i.type}${i.id}"><div class="th">${poster(i.poster, i.title, 'w154')}</div>
     <div><b>${esc(i.title)}</b><small>${esc([(i.prov?.flat || [])[0]?.name || 'Sin plataforma', i.length].filter(Boolean).join(' · '))}</small></div></div>`).join('')
-    : `<div class="row" style="padding:16px;color:var(--mute)">${ui.plat ? 'Nada pendiente en ' + esc(ui.plat) + '.' : 'Nada pendiente. Toca + para añadir.'}</div>`;
+    : `<div class="row" style="padding:16px;color:var(--mute)">Nada pendiente. Toca + para añadir.</div>`;
   const heroBox = $('#homeHero'), body = $('#homeBody');
-  if (!key) { heroBox.innerHTML = ''; body.innerHTML = `<div class="hint"><b>Falta la clave de TMDB</b>Ponla en Ajustes, o entra con tu cuenta.<br><button class="pill light" data-go="settings">Abrir ajustes</button></div>`; return; }
-  if (!home.data) {
-    heroBox.innerHTML = '';
-    body.innerHTML = home.err ? `<div class="hint"><b>No se pudieron cargar las novedades</b>${esc(home.err)}<br><button class="pill light" data-go="reload">Reintentar</button></div>` : '<div class="hint">Preparando tu portada…</div>';
-    if (!home.err) loadHome(); return;
+  heroBox.innerHTML = `<div class="htop"><h1 class="h1">Novedades</h1><button class="q7${ui.q7 ? ' on' : ''}" data-q7>★ 7 o más</button></div>`;
+  if (!key) { body.innerHTML = `<div class="hint"><b>Falta la clave de TMDB</b>Ponla en Ajustes, o entra con tu cuenta.<br><button class="pill light" data-go="settings">Abrir ajustes</button></div>`; return; }
+  if (!myPlats.length) { body.innerHTML = `<div class="hint"><b>¿Qué plataformas tienes?</b>Márcalas y aquí verás lo nuevo de cada una.<br><button class="pill light" data-go="settings">Elegir plataformas</button></div>`; return; }
+  if (!home.data || !home.data.porPlat) {
+    body.innerHTML = home.err ? `<div class="hint"><b>No se pudieron cargar las novedades</b>${esc(home.err)}<br><button class="pill light" data-go="reload">Reintentar</button></div>` : '<div class="hint">Mirando qué hay de nuevo…</div>';
+    if (!home.err) { home.data = null; loadHome(); } return;
   }
-  const data = structuredClone(home.data), P = prefs(), pool = new Map();
+  const data = structuredClone(home.data), pool = new Map(), P = prefs();
   const no = new Set(nope.map(n => n.type + n.id));
-  const put = c => {
-    const k = c.type + c.id, e = pool.get(k);
-    if (!e) { pool.set(k, c); return c; }
-    for (const r of c.recFrom) if (!e.recFrom.some(x => x.type === r.type && x.id === r.id)) e.recFrom.push(r);
-    for (const p of c.plats) if (!e.plats.includes(p)) e.plats.push(p);
-    if (!e.people.length) e.people = c.people;
-    if (!e.overview) e.overview = c.overview; if (!e.backdrop) e.backdrop = c.backdrop;
-    return e;
-  };
-  const R = {};
-  for (const k of ['nuevo', 'joyas', 'gemas', 'espanol', 'corta', 'tend', 'cine', 'prox']) R[k] = (data[k] || []).map(put);
-  (data.recs || []).forEach(put);
-  for (const c of pool.values()) c.sc = score(c, P);
+  const put = c => { const k = c.type + c.id, e = pool.get(k); if (!e) { pool.set(k, c); return c; } for (const p of c.plats || []) if (!e.plats.includes(p)) e.plats.push(p); if (c.arrived && !e.arrived) e.arrived = c.arrived; return e; };
+  const ok = c => !no.has(c.type + c.id) && (!ui.q7 || (c.rating || 0) >= 7);
+  const rows = [];
+  for (const p of myPlats) rows.push([p, 'Nuevo en ' + p.name, (data.porPlat[p.name] || []).map(put)]);
+  rows.push([null, 'Quizá no conocías', (data.gemas || []).map(put)]);
+  rows.push([null, 'En cines', (data.cine || []).map(put)]);
+  rows.push([null, 'Próximamente', (data.prox || []).map(put), true]);
+  for (const c of pool.values()) { c.recFrom = c.recFrom || []; c.people = c.people || []; c.sc = score(c, P); }
   lastPool = pool;
-  const inList = c => items.some(i => i.type === c.type && i.id === c.id);
-  const ok = c => !no.has(c.type + c.id);
-  const byPlat = a => ui.plat ? a.filter(c => c.plats.includes(ui.plat)) : a;
-  const q7 = c => !ui.q7 || (c.rating || 0) >= 7;
-  const uniq = a => [...new Set(a)].filter(ok).filter(q7);
-
-  const pl = myPlats.find(p => p.name === ui.plat);
-  const top = `<div class="htop">${ui.plat ? `<div class="ptitle">${pl?.logo ? `<img src="${IMG}w92${esc(pl.logo)}" alt="">` : ''}<h1 class="big">${esc(ui.plat)}</h1></div>` : ''}
-    <button class="q7${ui.q7 ? ' on' : ''}" data-q7>★ Solo 7 o más</button></div>`;
-  // Destacado
-  const cands = uniq([...byPlat(R.nuevo).slice(0, 10), ...byPlat(R.joyas).slice(0, 4), ...(ui.plat ? [] : R.tend.slice(0, 8))]).filter(c => c.overview && !inList(c));
-  const hero = cands.sort((a, b) => b.sc.s - a.sc.s)[0];
-  if (hero) {
-    const hk = hero.type + hero.id; loadTrailer(hero);
-    const meta = [hero.type === 'movie' ? 'Película' : 'Serie', hero.year, hero.rating && '★ ' + hero.rating, hero.sc.mine && 'En ' + hero.sc.mine].filter(Boolean).join(' · ');
-    const img = hero.backdrop ? `<img src="${IMG}w1280${esc(hero.backdrop)}" alt="">` : ph(hero.title);
-    heroBox.innerHTML = top + `<article class="hero" data-c="${hk}">${img}<div class="hb">
-      <span class="lab">${ui.plat ? 'Destacado en ' + esc(ui.plat) : 'Destacado'}</span>
-      <h2>${esc(hero.title)}</h2><div class="hm">${esc(meta)}</div>
-      ${hero.sc.why ? `<div class="hm" style="margin-top:4px">${esc(hero.sc.why)}</div>` : ''}
-      <p>${esc(hero.overview)}</p>
-      <div class="hbtn"><button class="w" data-h="add" data-t="${hero.type}" data-id="${hero.id}">${ICON.plus} Mi lista</button>
-      ${trailers[hk] ? `<a class="g" href="${esc(trailers[hk])}" target="_blank" rel="noopener">▶ Tráiler</a>` : ''}</div>
-    </div></article>`;
-  } else heroBox.innerHTML = top;
-  const skip = new Set(hero ? [hero.type + hero.id] : []);
-  const clean = a => uniq(a).filter(c => !skip.has(c.type + c.id));
-
-  const forYou = clean(byPlat([...pool.values()])).filter(c => !inList(c) && c.sc.s >= 1.5).sort((a, b) => b.sc.s - a.sc.s).slice(0, 12);
-  const P_ = ui.plat ? ' en ' + ui.plat : ' en tus plataformas';
-  const M = a => a.filter(c => c.type === 'movie'), S = a => a.filter(c => c.type === 'tv');
-  const shelves = [
-    ['foryou', 'Para ti', ui.plat ? 'en ' + ui.plat : 'según lo que ves', forYou, true],
-    ['nuevo', 'Películas nuevas' + (ui.plat ? '' : P_), 'últimos meses', clean(byPlat(M(R.nuevo)))],
-    ['nuevoS', 'Series nuevas' + (ui.plat ? '' : P_), 'estrenadas este año', clean(byPlat(S(R.nuevo)))],
-    ['joyasM', 'Lo mejor valorado: películas', ui.plat ? '' : 'en tus plataformas', clean(byPlat(M(R.joyas)))],
-    ['joyasS', 'Lo mejor valorado: series', ui.plat ? '' : 'en tus plataformas', clean(byPlat(S(R.joyas)))],
-    ['gemas', 'Joyas escondidas', 'muy bien valoradas y poco conocidas', clean(byPlat(R.gemas))],
-    ['corta', 'Para una noche corta', 'menos de 1 h 50', clean(byPlat(R.corta))],
-    ['espanol', 'Cine español reciente', '', ui.plat ? [] : clean(R.espanol)],
-    ['tend', 'Tendencias', 'esta semana', ui.plat ? [] : clean(R.tend)],
-    ['cine', 'En cines', 'en cartelera', ui.plat ? [] : clean(R.cine)],
-    ['prox', 'Próximamente', 'en cines', ui.plat ? [] : clean(R.prox)]
-  ];
   let out = '';
-  for (const [id, title, sub, list, big] of shelves) {
-    const head = `<div class="shh"><h2>${esc(title)}</h2>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
-    if (!list.length) {
-      if (id === 'foryou' && !ui.plat) out += head + `<div class="hint"><b>Aún te conozco poco</b>Añade cosas y puntúa lo que veas: con eso te recomiendo.</div>`;
-      if (id === 'nuevo' && !myPlats.length) out += head + `<div class="hint"><b>¿Qué plataformas tienes?</b>Márcalas y verás lo nuevo y lo mejor de cada una.<br><button class="pill light" data-go="settings">Elegir plataformas</button></div>`;
-      continue;
-    }
-    out += `<section class="shelf">${head}<div class="rail">${list.slice(0, 14).map(c => card(c, id === 'foryou', !big, id === 'prox')).join('')}</div></section>`;
+  for (const [p, title, list, upcoming] of rows) {
+    const l = [...new Set(list)].filter(ok);
+    const logo = p?.logo ? `<img src="${IMG}w92${esc(p.logo)}" alt="">` : '';
+    if (!l.length) { if (p) out += `<div class="shh"><h2>${logo}${esc(title)}</h2></div><div class="hint" style="margin-top:10px">${ui.q7 ? 'Nada con nota 7 o más ahora mismo.' : 'Nada nuevo por aquí ahora mismo.'}</div>`; continue; }
+    out += `<section class="shelf"><div class="shh"><h2>${logo}${esc(title)}</h2></div><div class="rail">${l.slice(0, 20).map(c => card(c, false, true, upcoming)).join('')}</div></section>`;
   }
   body.innerHTML = out;
 }
@@ -938,7 +897,7 @@ const kOf = i => i.type + i.id, tOf = i => i.mod || i.added || 0;
 function push(){ if (!sb || !user) return; clearTimeout(syncT); syncT = setTimeout(doPush, 700); }
 async function doPush(){
   if (!sb || !user) return;
-  const data = { items, gone, plats: myPlats, platsT, nope: nope.slice(-300), key };
+  const data = { items, gone, plats: myPlats, platsT, nope: nope.slice(-300), key, cat };
   const { error } = await sb.from('library').upsert({ user_id: user.id, data, updated_at: new Date().toISOString() });
   if (error) toast('No se pudo sincronizar: ' + error.message);
 }
@@ -954,6 +913,11 @@ function merge(r){
   const nk = new Set(nope.map(n => n.type + n.id));
   for (const n of r.nope || []) if (!nk.has(n.type + n.id)) nope.push(n);
   if (!key && r.key) { key = r.key; home.data = null; home.err = ''; }
+  for (const [pid, rc] of Object.entries(r.cat || {})) {
+    const lc = cat[pid] || (cat[pid] = { seen: {} });
+    for (const [k, t] of Object.entries(rc.seen || {})) lc.seen[k] = k in lc.seen ? Math.min(lc.seen[k], t) : t;
+  }
+  store.set('quevemos.cat', cat);
   store.set('quevemos.items', items); store.set('quevemos.gone', gone); store.set('quevemos.plats', myPlats);
   store.set('quevemos.platsT', platsT); store.set('quevemos.nope', nope); if (key) store.set('quevemos.key', key);
 }
