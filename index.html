@@ -210,6 +210,9 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .pchips{margin-bottom:14px}.pchips .chip{height:36px;font-size:13px}
 .bds{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.bd{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--s3);color:var(--txt2)}
 .bd.ok{background:var(--ok);color:#0b2a1a}.bd img{width:14px;height:14px;border-radius:4px}
+.sk{background:linear-gradient(90deg,var(--s2),var(--s3),var(--s2));background-size:200% 100%;animation:skel 1.2s infinite}.sk2{height:12px;width:70%;border-radius:4px;background:var(--s2);margin-top:10px}
+@keyframes skel{to{background-position:-200% 0}}
+.shh .link{min-height:auto;font-size:13px}
 .cols{margin-top:6px}.cgh{font:600 13px Inter;color:var(--mute);margin:20px 0 6px;letter-spacing:0}
 .clist{background:var(--s2);border-radius:18px;overflow:hidden}
 .crow{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;text-align:left;border-bottom:1px solid var(--s3)}.crow:last-child{border-bottom:0}
@@ -331,7 +334,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261206213644';
+const VERSION = '20261206213905';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 let key = D ? 'demo' : store.get('quevemos.key', '');
@@ -1021,7 +1024,7 @@ function renderHome(){
     <div><b>${esc(i.title)}</b><small>${esc([(i.prov?.flat || [])[0]?.name || 'Sin plataforma', i.length].filter(Boolean).join(' · '))}</small></div></div>`).join('')
     : `<div class="row" style="padding:16px;color:var(--mute)">Nada pendiente. Toca + para añadir.</div>`;
   const heroBox = $('#homeHero'), body = $('#homeBody');
-  heroBox.innerHTML = colTiles(); $('.top [data-q7]')?.classList.toggle('on', ui.q7);
+  heroBox.innerHTML = colTiles(); watchColRows(); $('.top [data-q7]')?.classList.toggle('on', ui.q7);
   if (!key) { body.innerHTML = `<div class="hint"><b>Falta la clave de TMDB</b>Ponla en Ajustes, o entra con tu cuenta.<br><button class="pill light" data-go="settings">Abrir ajustes</button></div>`; return; }
   if (!myPlats.length) { body.innerHTML = `<div class="hint"><b>¿Qué plataformas tienes?</b>Márcalas y aquí verás lo nuevo de cada una.<br><button class="pill light" data-go="settings">Elegir plataformas</button></div>`; return; }
   if (!home.data || !home.data.porPlat) {
@@ -1047,6 +1050,7 @@ function renderHome(){
 }
 $('#v-home').addEventListener('click', e => {
   const col = e.target.closest('[data-col]'); if (col) { openCol(col.dataset.col); return; }
+  const cw = e.target.closest('[data-cw]'); if (cw) { openColWork(cw.dataset.cc, +cw.dataset.cw); return; }
   const b = e.target.closest('[data-h="add"]');
   if (b) { if (!b.classList.contains('done')) add(b.dataset.t, +b.dataset.id); return; }
   if (e.target.closest('a')) return;
@@ -1301,25 +1305,45 @@ async function loadCol(c){
   }
   const seen = new Set(); works = works.filter(w => !w.id || (!seen.has(w.id) && seen.add(w.id)));
   colData[c.id] = works;
-  Promise.all(works.filter(w => w.id).map(w => provOf('movie', w.id))).then(() => { if (colOpen?.c.id === c.id) drawCol(); });
   return works;
 }
+function colCard(c, w){
+  const o = w.id && items.find(i => i.type === 'movie' && i.id === w.id);
+  const meta = [(w.release_date || '').slice(0, 4), w.vote_average && '★ ' + Math.round(w.vote_average * 10) / 10].filter(Boolean).join(' · ');
+  return `<button class="pc sm"${w.id ? ` data-cw="${w.id}" data-cc="${c.id}"` : ''}><div class="im">${poster(w.poster_path, w.title, 'w342')}${o ? `<span class="ok">${ICON.check}</span>` : ''}</div><h3>${esc(w.title)}</h3><div class="meta">${esc(meta)}</div></button>`;
+}
+function colRowInner(c){
+  const ws = colData[c.id];
+  if (!ws) return Array.from({ length: 4 }, () => '<div class="pc sm"><div class="im sk"></div><h3 class="sk2"></h3></div>').join('');
+  const list = ws.filter(w => !ui.q7 || (w.vote_average || 0) >= 7).slice(0, 16);
+  return list.length ? list.map(w => colCard(c, w)).join('') : '<div class="m" style="padding:20px 0">Nada con nota 7 o más.</div>';
+}
 function colTiles(){
-  const G = [['prem', 'Festivales y premios'], ['tema', 'Corrientes y temas'], ['pais', 'Por país'], ['ano', 'Por año']];
-  const chev = '<svg class="i chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>';
-  const GI = {
-    prem: '<svg class="i" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/></svg>',
-    tema: '<svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>',
-    pais: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.5 5.5 3.5 8.5s-1 5.9-3.5 8.5c-2.5-2.6-3.5-5.5-3.5-8.5s1-5.9 3.5-8.5z"/></svg>',
-    ano: '<svg class="i" viewBox="0 0 24 24"><path d="m12 4 2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 16.4l-4.8 2.5.9-5.4-3.9-3.8 5.4-.8z"/></svg>' };
-  return `<div class="in cols">${G.map(([g, t]) => `<h3 class="cgh">${t}</h3><div class="clist">${COLS.filter(c => c.g === g).map(c =>
-    `<button class="crow" data-col="${c.id}"><span class="csq" style="background:${tint(c.title + 'col')}">${GI[g]}</span><span class="ctx"><b>${esc(c.title)}</b><small>${esc(c.sub)}</small></span>${chev}</button>`).join('')}</div>`).join('')}</div>`;
+  return COLS.map(c => `<section class="shelf" data-colrow="${c.id}"><div class="shh"><h2>${esc(c.title)}</h2><button class="link" data-col="${c.id}">Ver todo</button></div><div class="rail" id="cr-${c.id}">${colRowInner(c)}</div></section>`).join('');
+}
+let colObs = null;
+function watchColRows(){
+  colObs?.disconnect();
+  colObs = new IntersectionObserver(ents => {
+    for (const e of ents) if (e.isIntersecting) {
+      const id = e.target.dataset.colrow, c = COLS.find(x => x.id === id);
+      colObs.unobserve(e.target);
+      if (!colData[id]) loadCol(c).then(() => { const r = document.getElementById('cr-' + id); if (r) r.innerHTML = colRowInner(c); });
+    }
+  }, { rootMargin: '300px 0px' });
+  $$('[data-colrow]').forEach(s => { if (!colData[s.dataset.colrow]) colObs.observe(s); });
+}
+function openColWork(cid, wid){
+  const w = (colData[cid] || []).find(x => x.id === wid); if (!w) return;
+  openDetail('movie' + w.id, { type: 'movie', id: w.id, title: w.title, year: (w.release_date || '').slice(0, 4), date: w.release_date || '', rating: w.vote_average ? Math.round(w.vote_average * 10) / 10 : null,
+    overview: w.overview || '', backdrop: w.backdrop_path || '', poster: w.poster_path || '', genres: [], plats: [], recFrom: [], people: [] });
 }
 async function openCol(id){
   const c = COLS.find(x => x.id === id); if (!c) return;
   colOpen = { c, filter: 'all', sort: c.items ? 'list' : 'rating', loading: true };
   $('#page').hidden = false; $('#page').scrollTop = 0; drawCol();
   await loadCol(c); colOpen.loading = false; drawCol();
+  Promise.all((colData[c.id] || []).filter(w => w.id).map(w => provOf('movie', w.id))).then(() => { if (colOpen?.c.id === c.id) drawCol(); });
 }
 function drawCol(){
   const S = colOpen; if (!S) return;
@@ -1356,8 +1380,7 @@ $('#page').addEventListener('click', async e => {
   const r = e.target.closest('[data-cw]'); if (!r) return;
   const w = (colData[colOpen.c.id] || []).find(x => x.id === +r.dataset.cw); if (!w) return;
   if (e.target.closest('.ab')) { await add('movie', w.id); drawCol(); return; }
-  openDetail('movie' + w.id, { type: 'movie', id: w.id, title: w.title, year: (w.release_date || '').slice(0, 4), date: w.release_date || '', rating: w.vote_average ? Math.round(w.vote_average * 10) / 10 : null,
-    overview: w.overview || '', backdrop: w.backdrop_path || '', poster: w.poster_path || '', genres: [], plats: [], recFrom: [], people: [] });
+  openColWork(colOpen.c.id, w.id);
 });
 
 /* ---------- Gestos: bajar para cerrar hojas, deslizar a la derecha para volver ---------- */
