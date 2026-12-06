@@ -18,13 +18,13 @@
 /* VOICE: calm, tactile, product-grade. IDEA: a sofa-side remote — near-black top, dark slate sheet.
    PICTURE: tall rounded poster cards. COLOUR: warm grey paper, slate sheet, one hot coral accent.
    TYPE: Inter, heavy tight titles. LAYOUT: header with platform circles, sheet, floating dock. */
-:root,:root[data-theme=dark]{color-scheme:dark;--paper:#171b1e;--pink:#f3f2ef;--pmute:#8d979d;--sheet:#2a3135;--s2:#343d42;--s3:#404a50;--ink:#f3f2ef;--mute:#9ba5ab;--acc:#ff6a3d;--fa:#3d7bff;--ok:#5fd39a;
+:root,:root[data-theme=dark]{color-scheme:dark;--paper:#1a1f22;--pink:#f3f2ef;--pmute:#8d979d;--sheet:#1a1f22;--s2:#2a3135;--s3:#36404a;--ink:#f3f2ef;--mute:#9ba5ab;--acc:#ff6a3d;--fa:#3d7bff;--ok:#5fd39a;
   --circ:#262d31;--bar:#171b1ee6;--dock:#3a4449d9;--dockb:#ffffff0d;--dockon:#ffffff26;--docki:#c9d0d4;--dockia:#fff;--dlg:#22292d;--det:#1f2629;--why:#9ba5ab;--txt2:#d9dee1;--line:#56636a;--star0:#58646b;--sh:#0005;--sh2:#0004}
-:root[data-theme=light]{color-scheme:light;--paper:#ffffff;--pink:#15181a;--pmute:#6b7378;--sheet:#f2f2ef;--s2:#ffffff;--s3:#ebebe8;--ink:#15181a;--mute:#6b7378;
+:root[data-theme=light]{color-scheme:light;--paper:#ffffff;--pink:#15181a;--pmute:#6b7378;--sheet:#ffffff;--s2:#f3f3f1;--s3:#e9e9e6;--ink:#15181a;--mute:#6b7378;
   --circ:#f2f2ef;--bar:#ffffffe6;--dock:#ffffffd9;--dockb:#15181a0a;--dockon:#15181a1a;--docki:#5d666b;--dockia:#15181a;--dlg:#ffffff;--det:#ffffff;--why:#6b7378;--txt2:#3a4145;--line:#c5c9cb;--star0:#c9cdcf;--sh:#0000001f;--sh2:#00000017}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--sheet)}
-body{margin:0;background:linear-gradient(var(--paper) 0 50%,var(--sheet) 50%);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;min-height:100vh;overflow-x:clip}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
 a{color:inherit;text-decoration:none}
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -36,10 +36,13 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 <body>
 
 <style>
-.top{background:var(--paper);color:var(--pink);padding:calc(env(safe-area-inset-top) + 12px) 0 16px}
+.top{position:sticky;top:0;z-index:15;background:var(--paper);color:var(--pink);padding:calc(env(safe-area-inset-top) + 10px) 0 10px}
+.sbtn{flex:1;height:46px;border-radius:16px;background:var(--s2);color:var(--mute);display:flex;align-items:center;gap:10px;padding:0 14px;font-size:15px;text-align:left;min-width:0}
+.sbtn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbtn svg{width:20px;height:20px;flex:none}
 .bar{display:flex;align-items:center;gap:10px;padding:0 18px;max-width:640px;margin:0 auto}
 .brand{flex:1;font:800 22px/1 Inter;letter-spacing:-.03em}
-.circ{width:48px;height:48px;border-radius:50%;background:var(--circ);display:grid;place-items:center;box-shadow:inset 0 1px 0 #ffffff12}
+.circ{width:46px;height:46px;border-radius:50%;background:var(--circ);display:grid;place-items:center;box-shadow:inset 0 1px 0 #ffffff12}
 .demo{margin:12px 18px 0;max-width:604px;background:#ece8e2;border-radius:14px;padding:8px 12px;font-size:13px;color:var(--pmute)}
 @media(min-width:641px){.demo{margin-inline:auto}}
 .plats{display:flex;gap:14px;overflow-x:auto;padding:18px 18px 22px;scrollbar-width:none;max-width:640px;margin:0 auto}
@@ -54,16 +57,16 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 </style>
 <header class="top">
   <div class="bar">
-    <div class="brand">¿Qué vemos?</div>
-    <button class="circ" data-go="search" aria-label="Buscar"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button>
+    <button class="sbtn" data-go="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><span>Buscar película, serie, director…</span></button>
+    <button class="q7" data-q7 aria-label="Solo nota 7 o más">★ 7+</button>
     <button class="circ" data-go="settings" aria-label="Ajustes"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button>
   </div>
 </header>
 
 <style>
-.sheet{background:var(--sheet);border-radius:36px 36px 0 0;min-height:calc(100vh - 160px);padding:28px 0 calc(130px + env(safe-area-inset-bottom))}
+.sheet{background:var(--sheet);min-height:calc(100vh - 80px);padding:0 0 calc(110px + env(safe-area-inset-bottom))}
 .in{max-width:640px;margin:0 auto;padding:0 18px}
-.big{font:800 34px/1.05 Inter;letter-spacing:-.04em;margin:0}
+.big{font:700 24px/1.1 Inter;letter-spacing:-.025em;margin:8px 0 0}
 .sub{color:var(--mute);font-size:14px;margin:6px 0 0}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:16px 18px 4px;scrollbar-width:none;max-width:640px;margin:0 auto}
 .chips::-webkit-scrollbar{display:none}
@@ -100,12 +103,13 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .htop{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:640px;margin:0 auto 4px;padding:0 18px}
 .h1{font:700 26px/1.1 Inter;letter-spacing:-.03em;margin:0}
 .ptitle{display:flex;align-items:center;gap:12px}.ptitle img{width:40px;height:40px;border-radius:12px}
-.q7{margin-left:auto;flex:none;height:38px;padding:0 14px;border-radius:999px;background:var(--s2);color:var(--mute);font-size:13px;font-weight:600}
+.q7{flex:none;height:46px;padding:0 14px;border-radius:999px;background:var(--s2);color:var(--mute);font-size:13px;font-weight:600}
 .q7.on{background:#ffc53d;color:#2a2000}
 .shh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;max-width:640px;margin:34px auto 0;padding:0 18px}
 .shh h2{font:600 17px/1.2 Inter;letter-spacing:-.015em;margin:0;display:flex;align-items:center;gap:8px}.shh h2 img{width:22px;height:22px;border-radius:6px}.shh small{color:var(--mute);font-size:13px;text-align:right}
 .shelf .rail{padding-top:12px}
-.shelf .shh{margin-top:26px}
+.shelf .shh{margin-top:22px}
+#homeBody>.shelf:first-child .shh{margin-top:10px}
 .pc.sm{flex-basis:128px}.pc.sm .im{border-radius:18px;box-shadow:0 10px 22px var(--sh2)}.pc.sm h3{font-size:14px;margin-top:8px}
 .hint{margin:18px 18px 0;max-width:604px;background:var(--s2);border-radius:24px;padding:20px;color:var(--mute);font-size:15px}
 @media(min-width:641px){.hint{margin-inline:auto}}
@@ -283,7 +287,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261206205822';
+const VERSION = '20261206210215';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 let key = D ? 'demo' : store.get('quevemos.key', '');
@@ -768,7 +772,7 @@ function renderHome(){
     <div><b>${esc(i.title)}</b><small>${esc([(i.prov?.flat || [])[0]?.name || 'Sin plataforma', i.length].filter(Boolean).join(' · '))}</small></div></div>`).join('')
     : `<div class="row" style="padding:16px;color:var(--mute)">Nada pendiente. Toca + para añadir.</div>`;
   const heroBox = $('#homeHero'), body = $('#homeBody');
-  heroBox.innerHTML = `<div class="htop"><h1 class="h1">Novedades</h1><button class="q7${ui.q7 ? ' on' : ''}" data-q7>★ 7 o más</button></div>`;
+  heroBox.innerHTML = ''; $('.top [data-q7]')?.classList.toggle('on', ui.q7);
   if (!key) { body.innerHTML = `<div class="hint"><b>Falta la clave de TMDB</b>Ponla en Ajustes, o entra con tu cuenta.<br><button class="pill light" data-go="settings">Abrir ajustes</button></div>`; return; }
   if (!myPlats.length) { body.innerHTML = `<div class="hint"><b>¿Qué plataformas tienes?</b>Márcalas y aquí verás lo nuevo de cada una.<br><button class="pill light" data-go="settings">Elegir plataformas</button></div>`; return; }
   if (!home.data || !home.data.porPlat) {
@@ -780,7 +784,7 @@ function renderHome(){
   const put = c => { const k = c.type + c.id, e = pool.get(k); if (!e) { pool.set(k, c); return c; } for (const p of c.plats || []) if (!e.plats.includes(p)) e.plats.push(p); if (c.arrived && !e.arrived) e.arrived = c.arrived; return e; };
   const ok = c => !no.has(c.type + c.id) && (!ui.q7 || (c.rating || 0) >= 7);
   const rows = [];
-  for (const p of myPlats) rows.push([p, 'Nuevo en ' + p.name, (data.porPlat[p.name] || []).map(put)]);
+  for (const p of myPlats) rows.push([p, p.name, (data.porPlat[p.name] || []).map(put)]);
   rows.push([null, 'Quizá no conocías', (data.gemas || []).map(put)]);
   rows.push([null, 'En cines', (data.cine || []).map(put)]);
   rows.push([null, 'Próximamente', (data.prox || []).map(put), true]);
@@ -796,7 +800,6 @@ function renderHome(){
   body.innerHTML = out;
 }
 $('#v-home').addEventListener('click', e => {
-  if (e.target.closest('[data-q7]')) { ui.q7 = !ui.q7; store.set('quevemos.q7', ui.q7); renderHome(); return; }
   const b = e.target.closest('[data-h="add"]');
   if (b) { if (!b.classList.contains('done')) add(b.dataset.t, +b.dataset.id); return; }
   if (e.target.closest('a')) return;
@@ -1047,6 +1050,7 @@ function go(v){
   render();
 }
 document.addEventListener('click', e => {
+  if (e.target.closest('[data-q7]')) { ui.q7 = !ui.q7; store.set('quevemos.q7', ui.q7); if (ui.view !== 'home') go('home'); else renderHome(); return; }
   const b = e.target.closest('[data-go]'); if (b) {
     const g = b.dataset.go;
     if (g === 'search') openSearch();
