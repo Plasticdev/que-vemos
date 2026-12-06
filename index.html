@@ -227,6 +227,12 @@ const D = window.DEMO || null;
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 let key = D ? 'demo' : store.get('quevemos.key', '');
+// Enlace de configuración: ...#clave=XXXX guarda la clave en este dispositivo y la borra de la dirección
+if (!D && location.hash.startsWith('#clave=')) {
+  const k = decodeURIComponent(location.hash.slice(7)).trim();
+  if (k) { key = k; store.set('quevemos.key', k); }
+  try { history.replaceState(null, '', location.pathname + location.search); } catch {}
+}
 let myPlats = store.get('quevemos.plats', D ? D.myPlats : []);
 let nope = store.get('quevemos.nope', []);
 const ui = { view: 'home', tab: 'foryou', plat: '', type: 'all' };
