@@ -203,6 +203,7 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .sbar input{flex:1;background:none;border:0;outline:none;font-size:17px;color:var(--ink)}
 .sres{flex:1;overflow-y:auto;padding:4px 18px 40px;max-width:640px;width:100%;margin:0 auto}
 .sres .row{cursor:pointer}
+.qx{flex:none;width:28px;height:28px;border-radius:50%;background:var(--s3);color:var(--ink);display:grid;place-items:center}.qx svg{width:15px;height:15px;stroke-width:2.4}
 .phead{display:flex;align-items:center;gap:14px;margin:4px 0 12px}.phead h2{font:700 22px/1.15 Inter;letter-spacing:-.02em;margin:0}.phead small{color:var(--mute);font-size:14px}
 .pav{width:72px;height:72px;border-radius:50%;overflow:hidden;flex:none;background:var(--s3)}.pav img,.pav i{width:100%;height:100%;object-fit:cover;display:block}
 .pbio{font-size:14px;line-height:1.5;color:var(--txt2);margin:0 0 10px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}.pbio.open{-webkit-line-clamp:unset;display:block}
@@ -283,7 +284,7 @@ dialog .chip{background:var(--s3);color:var(--mute)}dialog .chip.on{background:v
 </div>
 <div class="srch" id="srch" hidden>
   <div class="sbar">
-    <label><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input id="q" type="text" placeholder="Película, serie, director…" autocomplete="off" enterkeyhint="search"></label>
+    <label><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input id="q" type="text" placeholder="Película, serie, director…" autocomplete="off" enterkeyhint="search"><button type="button" class="qx" id="qClear" aria-label="Borrar" hidden><svg class="i" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button></label>
     <button class="link" id="sClose">Cerrar</button>
   </div>
   <div class="sres" id="sres"></div>
@@ -334,7 +335,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261206214430';
+const VERSION = '20261206234838';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 let key = D ? 'demo' : store.get('quevemos.key', '');
@@ -458,14 +459,22 @@ applyTheme();
 /* ---------- Buscador a pantalla completa ---------- */
 let sTimer, lastRes = [], prevRes = null, personName = '', sugg = null;
 function openSearch(q = ''){
-  $('#srch').hidden = false; $('#q').value = q; prevRes = null; personName = ''; person = null;
+  $('#srch').hidden = false; $('#q').value = q; $('#qClear').hidden = !q; prevRes = null; personName = ''; person = null;
   if (q) search(q); else $('#sres').innerHTML = '<div class="empty">Busca una película, una serie o a alguien: un director, una actriz…</div>';
   // En iPhone el teclado solo sube si el foco se da en el mismo toque, sin esperas
   try { $('#q').focus({ preventScroll: true }); } catch { $('#q').focus(); }
 }
 function closeSearch(){ $('#srch').hidden = true; }
 $('#sClose').onclick = closeSearch;
+const syncClear = () => { $('#qClear').hidden = !$('#q').value; };
+$('#qClear').addEventListener('click', () => {
+  const q = $('#q'); q.value = ''; syncClear(); clearTimeout(sTimer);
+  prevRes = null; personName = ''; person = null; sugg = null; lastRes = [];
+  $('#sres').innerHTML = '<div class="empty">Busca una película, una serie o a alguien: un director, una actriz…</div>';
+  q.focus();
+});
 $('#q').addEventListener('input', e => {
+  syncClear();
   clearTimeout(sTimer); prevRes = null; personName = ''; person = null; sugg = null;
   const v = e.target.value.trim();
   if (v.length < 2) { $('#sres').innerHTML = ''; return; }
@@ -650,7 +659,7 @@ function drawResults(){
   }).join('');
 }
 $('#sres').addEventListener('click', async e => {
-  const al = e.target.closest('[data-alt]'); if (al) { $('#q').value = al.dataset.alt; sugg = null; search(al.dataset.alt); return; }
+  const al = e.target.closest('[data-alt]'); if (al) { $('#q').value = al.dataset.alt; $('#qClear').hidden = false; sugg = null; search(al.dataset.alt); return; }
   if (e.target.closest('[data-back]')) { lastRes = prevRes || []; prevRes = null; personName = ''; person = null; drawResults(); return; }
   const pf = e.target.closest('[data-pf]'), ps = e.target.closest('[data-ps]');
   if (pf && person) { person.filter = pf.dataset.pf; drawPerson(); return; }
