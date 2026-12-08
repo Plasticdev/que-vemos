@@ -35,8 +35,9 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
    iOS 26 difumina la franja bajo la hora y alarga ese efecto sobre cualquier barra pegada arriba;
    al no haber barra pegada, solo difumina su franja y la cápsula queda nítida. */
 .top{position:relative!important;background:transparent!important;box-shadow:none!important;height:calc(env(safe-area-inset-top) + 8px);padding:0!important}
-#homeHero>.shelf:first-child .shh,#v-list .lhead{margin-top:28px!important;padding-right:66px}
-.top .bar{position:fixed;z-index:15;top:calc(env(safe-area-inset-top) + 22px);right:12px;left:auto;width:auto;margin:0;padding:0!important}
+#homeHero>.shelf:first-child .shh,#v-list .lhead{margin-top:74px!important}
+.top .bar{position:fixed;z-index:15;top:calc(env(safe-area-inset-top) + 22px);left:12px;right:12px;width:auto;margin:0;padding:0!important;display:flex;justify-content:space-between;pointer-events:none}.top .bar>*{pointer-events:auto}
+.top .bar .fuser{order:2}
 .fsearch{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--paper);color:var(--ink);box-shadow:0 6px 20px rgba(0,0,0,.16),0 0 0 .5px rgba(0,0,0,.07)}.fsearch svg{width:21px;height:21px;stroke-width:2.1}
 html[data-theme=dark] .fsearch{background:#2a3135;box-shadow:0 6px 20px rgba(0,0,0,.45),0 0 0 .5px rgba(255,255,255,.08)}
 .sbtn{background:var(--paper)!important;box-shadow:0 6px 22px rgba(0,0,0,.13),0 0 0 .5px rgba(0,0,0,.07)!important}
@@ -77,6 +78,7 @@ body::before{display:block;height:calc(env(safe-area-inset-top) + 14px);backgrou
 </style>
 <header class="top">
   <div class="bar">
+    <button class="fsearch fuser" data-go="account" aria-label="Tu cuenta"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.2-3.6 3.8-5.4 7-5.4s5.8 1.8 7 5.4"/></svg></button>
     <button class="fsearch" data-go="search" aria-label="Buscar"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button>
     <div class="sbtn" hidden><button class="sgo" data-go="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><span>Buscar película, serie, director…</span></button>
       <button class="fbtn" data-go="filters" aria-label="Filtros"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg><span class="fdot" hidden></span></button></div>
@@ -217,7 +219,7 @@ body::before{display:block;height:calc(env(safe-area-inset-top) + 14px);backgrou
   <button data-v="list" aria-label="Mi lista"><svg class="i" viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg></button>
   <button class="plus" data-go="search" aria-label="Añadir"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
   <button data-v="seen" aria-label="Vistas"><svg class="i" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
-  <button data-go="settings" aria-label="Ajustes"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.2-3.6 3.8-5.4 7-5.4s5.8 1.8 7 5.4"/></svg></button>
+  <button data-go="settings" aria-label="Ajustes"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button>
 </nav>
 
 <style>
@@ -255,15 +257,15 @@ small.note{display:block;color:var(--txt2);font-size:13px;line-height:1.35;margi
 #page{z-index:31}
 .sug{margin:0 0 14px;color:var(--mute);font-size:14px}.sug span{display:block;margin-bottom:8px}.sug .chip{background:var(--s2);color:var(--ink);font-weight:600}
 .sres .row .ab{margin-left:auto;flex:none}
-#dlg,#flt{margin:auto auto 0;width:100%;max-width:640px;max-height:88vh;border-radius:30px 30px 0 0;padding:0 22px calc(22px + env(safe-area-inset-bottom));overflow:auto}
+#dlg,#flt,#acc{margin:auto auto 0;width:100%;max-width:640px;max-height:88vh;border-radius:30px 30px 0 0;padding:0 22px calc(22px + env(safe-area-inset-bottom));overflow:auto}
 #flt{width:100%;max-width:640px;border-radius:30px 30px 0 0;padding:0 22px calc(22px + env(safe-area-inset-bottom))}#flt .dh{position:relative;display:flex;align-items:center;justify-content:space-between;padding:20px 0 6px}#flt .dh h2{margin:0}#flt .grab{background:var(--line)}#flt h4{font:600 14px Inter;margin:18px 0 8px;color:var(--ink)}
 #flt[open]{animation:sheetUp .32s cubic-bezier(.2,.85,.25,1)}
-#dlg .dh{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;background:var(--dlg);padding:20px 0 6px;margin-bottom:4px}
+#acc .dh,#dlg .dh{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;background:var(--dlg);padding:20px 0 6px;margin-bottom:4px}
 #dlg .dh h2{margin:0}
 .dx2{width:44px;height:44px;border-radius:50%;background:var(--s3);color:var(--ink);display:grid;place-items:center}.dx2 svg{width:20px;height:20px}
 @keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
 @keyframes fadeIn{from{opacity:0}}
-#det[open],#dlg[open]{animation:sheetUp .32s cubic-bezier(.2,.85,.25,1)}
+#det[open],#dlg[open],#acc[open]{animation:sheetUp .32s cubic-bezier(.2,.85,.25,1)}
 #det[open]::backdrop,#dlg[open]::backdrop{animation:fadeIn .25s}
 .grab{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:42px;height:5px;border-radius:3px;background:#ffffffb3;z-index:3;pointer-events:none}
 #dlg .grab{background:var(--line);top:8px}
@@ -299,6 +301,8 @@ dialog{background:var(--dlg);color:var(--ink);border:0;border-radius:30px;width:
 dialog::backdrop{background:#0009;backdrop-filter:blur(4px)}
 dialog h2{font:800 26px Inter;letter-spacing:-.035em;margin:0 0 6px}
 dialog p{color:var(--pmute);font-size:14px;margin:14px 0 6px}
+dialog textarea{width:100%;border-radius:16px;border:0;background:var(--s3);padding:12px 14px;font:inherit;font-size:16px;color:var(--ink);outline:none;resize:vertical}
+dialog h4{font:600 15px Inter;margin:22px 0 6px;color:var(--ink)}
 dialog input[type=text],dialog input[type=email],dialog input[type=password]{width:100%;height:50px;border-radius:16px;border:0;background:var(--s3);padding:0 14px;font-size:16px;color:var(--ink);outline:none}
 dialog .chip{background:var(--s3);color:var(--mute)}dialog .chip.on{background:var(--ink);color:var(--sheet)}
 .wrapc{display:flex;flex-wrap:wrap;gap:8px}
@@ -322,23 +326,43 @@ dialog .chip{background:var(--s3);color:var(--mute)}dialog .chip.on{background:v
   <div class="sres" id="sres"></div>
 </div>
 
-<dialog id="dlg">
-  <div class="dh"><span class="grab"></span><h2>Ajustes</h2><button class="dx2" id="dlgX" aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<dialog id="acc">
+  <div class="dh"><span class="grab"></span><h2>Tu cuenta</h2><button class="dx2" data-ax aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div id="acct"></div>
+  <div id="pwBox" hidden>
+    <h4>Cambiar contraseña</h4>
+    <input id="pw1" type="password" placeholder="Nueva contraseña (6 o más)" autocomplete="new-password">
+    <div class="wrapc" style="margin-top:8px"><button class="db" id="pwSave">Cambiar contraseña</button></div>
+  </div>
   <div id="keyBox">
-    <p>Clave de TMDB (gratis en themoviedb.org → Ajustes → API). Vale la "API Key" o el "Token de lectura".</p>
+    <h4>Clave de TMDB</h4>
+    <p>Gratis en themoviedb.org → Ajustes → API. Vale la "API Key" o el "Token de lectura". Se guarda en tu cuenta.</p>
     <input id="key" type="text" placeholder="Pega aquí tu clave" autocomplete="off">
   </div>
-  <p>Apariencia:</p>
-  <div class="wrapc" id="themePick"><button class="chip" data-th="light">Claro</button><button class="chip" data-th="dark">Oscuro</button><button class="chip" data-th="auto">Automático</button></div>
-  <p>Plataformas que tienes contratadas:</p>
-  <div class="wrapc" id="myPlats"></div>
-  <p>Copia de seguridad de tu lista:</p>
+  <h4>Copia de seguridad</h4>
   <div class="wrapc">
-    <button class="db" id="exp">Exportar</button>
+    <button class="db" id="exp">Exportar mi lista</button>
     <label class="db">Importar<input type="file" id="imp" accept=".json,application/json" hidden></label>
-    <button class="db" id="refAll">Actualizar plataformas</button>
   </div>
+  <div class="dl"><button class="db main" data-ax>Listo</button></div>
+</dialog>
+
+<dialog id="dlg">
+  <div class="dh"><span class="grab"></span><h2>Ajustes</h2><button class="dx2" id="dlgX" aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <h4>Mis plataformas</h4>
+  <p>Las que tienes contratadas: se usan para las novedades y para saber qué puedes ver ya.</p>
+  <div class="wrapc" id="myPlats"></div>
+  <h4>Mis intereses</h4>
+  <p>Géneros que te gustan:</p>
+  <div class="wrapc" id="likeGen"></div>
+  <p>Tus gustos, con tus palabras (Claude los tiene en cuenta al recomendarte):</p>
+  <textarea id="likeTxt" rows="3" placeholder="Ej.: cine de autor europeo, humor seco, terror elevado, Fellini, Kaurismäki…"></textarea>
+  <p>Lo que no te gusta:</p>
+  <textarea id="dislikeTxt" rows="2" placeholder="Ej.: superhéroes, comedias románticas…"></textarea>
+  <h4>Apariencia</h4>
+  <div class="wrapc" id="themePick"><button class="chip" data-th="light">Claro</button><button class="chip" data-th="dark">Oscuro</button><button class="chip" data-th="auto">Automático</button></div>
+  <h4>Datos</h4>
+  <div class="wrapc"><button class="db" id="refAll">Actualizar plataformas de mi lista</button></div>
   <div class="dl"><button class="db main" id="saveKey">Listo</button></div>
 </dialog>
 
@@ -372,7 +396,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261208120336';
+const VERSION = '20261208120809';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 let key = D ? 'demo' : store.get('quevemos.key', '');
@@ -403,7 +427,7 @@ const initials = n => n.replace(/[^\p{L}\p{N}+ ]/gu, '').split(' ').filter(Boole
 
 /* ---------- TMDB ---------- */
 async function tmdb(path, params = {}){
-  if (!key) { openSettings(); throw new Error('Falta la clave de TMDB'); }
+  if (!key) { openAccount(); throw new Error('Falta la clave de TMDB'); }
   const u = new URL('https://api.themoviedb.org/3' + path);
   u.searchParams.set('language', 'es-ES');
   for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
@@ -411,7 +435,7 @@ async function tmdb(path, params = {}){
   if (key.length > 40) opts.headers = { Authorization: 'Bearer ' + key };
   else u.searchParams.set('api_key', key);
   const r = await fetch(u, opts);
-  if (r.status === 401) { openSettings(); throw new Error('La clave de TMDB no es válida'); }
+  if (r.status === 401) { openAccount(); throw new Error('La clave de TMDB no es válida'); }
   if (!r.ok) throw new Error('TMDB respondió ' + r.status);
   return r.json();
 }
@@ -1096,7 +1120,7 @@ function renderHomeInner(){
     : `<div class="row" style="padding:16px;color:var(--mute)">Nada pendiente. Toca + para añadir.</div>`;
   const heroBox = $('#homeHero'), body = $('#homeBody');
   heroBox.innerHTML = colTiles(); watchColRows();
-  if (!key) { body.innerHTML = `<div class="hint"><b>Falta la clave de TMDB</b>Ponla en Ajustes, o entra con tu cuenta.<br><button class="pill light" data-go="settings">Abrir ajustes</button></div>`; return; }
+  if (!key) { body.innerHTML = `<div class="hint"><b>Falta la clave de TMDB</b>Entra con tu cuenta o ponla a mano.<br><button class="pill light" data-go="account">Tu cuenta</button></div>`; return; }
   if (!myPlats.length) { body.innerHTML = `<div class="hint"><b>¿Qué plataformas tienes?</b>Márcalas y aquí verás lo nuevo de cada una.<br><button class="pill light" data-go="settings">Elegir plataformas</button></div>`; return; }
   if (!home.data || !home.data.porPlat) {
     body.innerHTML = home.err ? `<div class="hint"><b>No se pudieron cargar las novedades</b>${esc(home.err)}<br><button class="pill light" data-go="reload">Reintentar</button></div>` : '<div class="hint">Mirando qué hay de nuevo…</div>';
@@ -1232,7 +1256,7 @@ const kOf = i => i.type + i.id, tOf = i => i.mod || i.added || 0;
 function push(){ if (!sb || !user) return; clearTimeout(syncT); syncT = setTimeout(doPush, 700); }
 async function doPush(){
   if (!sb || !user) return;
-  const data = { items, gone, plats: myPlats, platsT, nope: nope.slice(-300), key, cat2: cat };
+  const data = { items, gone, plats: myPlats, platsT, nope: nope.slice(-300), key, cat2: cat, likes };
   const { error } = await sb.from('library').upsert({ user_id: user.id, data, updated_at: new Date().toISOString() });
   if (error) { syncErr = [error.code, error.message, error.details, error.hint].filter(Boolean).join(' · '); toast('No se pudo sincronizar: ' + error.message); }
   else syncErr = '';
@@ -1249,6 +1273,7 @@ function merge(r){
   const nk = new Set(nope.map(n => n.type + n.id));
   for (const n of r.nope || []) if (!nk.has(n.type + n.id)) nope.push(n);
   if (!key && r.key) { key = r.key; home.data = null; home.err = ''; }
+  if (r.likes && (r.likes.mod || 0) > (likes.mod || 0)) { likes = r.likes; store.set('quevemos.likes', likes); }
   for (const [pid, rc] of Object.entries(r.cat2 || {})) {
     const lc = cat[pid] || (cat[pid] = { seen: {} });
     for (const [k, t] of Object.entries(rc.seen || {})) lc.seen[k] = k in lc.seen ? Math.min(lc.seen[k], t) : t;
@@ -1303,7 +1328,7 @@ async function initAuth(){
   try { const { data } = await sb.auth.getSession(); user = data.session?.user || null; } catch {}
   sb.auth.onAuthStateChange((ev, s) => {
     const was = user?.id; user = s?.user || null;
-    if ($('#dlg').open) renderAcct();
+    if ($('#acc').open) { renderAcct(); $('#pwBox').hidden = !user; }
     if (user && user.id !== was) pull();
   });
   if (user) pull();
@@ -1502,7 +1527,7 @@ async function askClaude(){
   const L = (t, a) => a.length ? `\n${t}: ${a.join(', ')}` : '';
   const text = `Actualiza mi lista «Recomendadas por Claude» de ¿Qué vemos?.` +
     L('Vistas de tus recomendaciones', seen) + L('Añadidas a mi lista, sin ver', added) + L('Quitadas o descartadas', gone_) + L('Sin tocar', rest) +
-    L('Otras que he visto', otherSeen) + L('Pendientes en mi lista', pend) + (myPlats.length ? `\nMis plataformas: ${myPlats.map(p => p.name).join(', ')}` : '');
+    L('Otras que he visto', otherSeen) + L('Pendientes en mi lista', pend) + L('Géneros que me gustan', likes.genres.map(g => (GEN.movie.find(x => x[0] === g) || [, ''])[1]).filter(Boolean)) + (likes.text ? `\nMis gustos: ${likes.text}` : '') + (likes.dislike ? `\nNo me gusta: ${likes.dislike}` : '') + (myPlats.length ? `\nMis plataformas: ${myPlats.map(p => p.name).join(', ')}` : '');
   let ok = false;
   try { await navigator.clipboard.writeText(text); ok = true; } catch {}
   window.open(CLAUDE_CHAT, '_blank');
@@ -1680,6 +1705,7 @@ document.addEventListener('click', e => {
     if (g === 'search') openSearch();
     else if (g === 'filters') openFilters();
     else if (g === 'settings') openSettings();
+    else if (g === 'account') openAccount();
     else if (g === 'reload') { home.data = null; home.err = ''; renderHome(); }
     else go(g);
     return;
@@ -1690,12 +1716,34 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#srch'
 function render(){ renderPlatRow(); renderHome(); renderList(); }
 
 /* ---------- Ajustes ---------- */
-function openSettings(){ renderAcct(); $('#keyBox').hidden = !!D; $('#key').value = D ? '' : key; renderPlatPicker(); if (!$('#dlg').open) $('#dlg').showModal(); }
+function openSettings(){ renderPlatPicker(); drawLikes(); if (!$('#dlg').open) $('#dlg').showModal(); }
+function openAccount(){ renderAcct(); $('#keyBox').hidden = !!D; $('#key').value = D ? '' : key; $('#pwBox').hidden = !user; if (!$('#acc').open) $('#acc').showModal(); }
+$('#acc').addEventListener('click', e => { if (e.target === $('#acc') || e.target.closest('[data-ax]')) $('#acc').close(); });
+$('#acc').addEventListener('close', () => {
+  if (!D) { const nk = $('#key').value.trim(); if (nk && nk !== key) { key = nk; store.set('quevemos.key', key); home.data = null; home.err = ''; push(); toast('Clave guardada'); render(); } }
+});
+$('#pwSave').onclick = async () => {
+  const pw = $('#pw1').value; if (pw.length < 6) { toast('La contraseña necesita 6 caracteres o más'); return; }
+  const { error } = await sb.auth.updateUser({ password: pw });
+  toast(error ? 'No se pudo cambiar: ' + error.message : 'Contraseña cambiada'); if (!error) $('#pw1').value = '';
+};
+sheetSwipe($('#acc'));
+/* Intereses */
+let likes = Object.assign({ genres: [], text: '', dislike: '' }, store.get('quevemos.likes', {}));
+function drawLikes(){
+  $('#likeGen').innerHTML = GEN.movie.map(([id, n]) => `<button class="chip${likes.genres.includes(id) ? ' on' : ''}" data-lg="${id}">${esc(n)}</button>`).join('');
+  $('#likeTxt').value = likes.text || ''; $('#dislikeTxt').value = likes.dislike || '';
+}
+function saveLikes(){ likes.mod = Date.now(); store.set('quevemos.likes', likes); push(); }
+$('#likeGen').addEventListener('click', e => { const b = e.target.closest('[data-lg]'); if (!b) return; const g = +b.dataset.lg;
+  likes.genres = likes.genres.includes(g) ? likes.genres.filter(x => x !== g) : [...likes.genres, g]; b.classList.toggle('on'); saveLikes(); });
+$('#likeTxt').addEventListener('change', e => { likes.text = e.target.value.trim(); saveLikes(); });
+$('#dislikeTxt').addEventListener('change', e => { likes.dislike = e.target.value.trim(); saveLikes(); });
 $('#dlgX').onclick = () => $('#dlg').close();
 $('#saveKey').onclick = () => $('#dlg').close();
 $('#dlg').addEventListener('click', e => { if (e.target === $('#dlg')) $('#dlg').close(); });
 $('#dlg').addEventListener('close', () => {
-  if (!D) { const nk = $('#key').value.trim(); if (nk && nk !== key) { key = nk; store.set('quevemos.key', key); home.data = null; home.err = ''; push(); toast('Clave guardada'); } }
+  likes.text = $('#likeTxt').value.trim(); likes.dislike = $('#dislikeTxt').value.trim(); store.set('quevemos.likes', likes);
   if (ui.plat && !myPlats.some(p => p.name === ui.plat)) ui.plat = ''; render();
 });
 $('#exp').onclick = () => {
@@ -1721,7 +1769,7 @@ $('#refAll').onclick = async () => {
 
 saveFilters();
 render();
-initAuth().then(() => { if (!key && !user) openSettings(); });
+initAuth().then(() => { if (!key && !user) openAccount(); });
 // Completa logos de plataformas elegidas con versiones anteriores
 if (!D && key && myPlats.some(p => !p.logo)) loadProviderList().then(list => {
   myPlats = myPlats.map(p => ({ ...p, logo: p.logo || list.find(x => x.id === p.id)?.logo || '' }));
