@@ -136,7 +136,7 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .pill.light{background:var(--ink);color:var(--sheet);font-weight:600}
 </style>
 <main class="sheet">
-  <section id="v-home" hidden>
+  <section id="v-home">
     <div id="homeHero"></div>
     <div id="homeBody"></div>
     <div class="in">
@@ -182,7 +182,7 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .empty b{display:block;color:var(--ink);font:700 22px Inter;letter-spacing:-.03em;margin-bottom:6px}
 .empty .pill{margin-top:14px}
 </style>
-  <section id="v-list">
+  <section id="v-list" hidden>
     <div id="listRecs"></div>
     <div class="in lhead"><h1 class="big" id="listTitle">Mi lista</h1><span class="sub" id="listSub"></span></div>
     <div class="chips" id="listFilters" hidden></div>
@@ -198,8 +198,8 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .dock .plus svg{width:26px;height:26px;stroke-width:2.2}
 </style>
 <nav class="dock" id="dock">
-  <button data-v="list" class="on" aria-label="Mi lista"><svg class="i" viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg></button>
-  <button data-v="home" aria-label="Explorar"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></button>
+  <button data-v="home" class="on" aria-label="Inicio"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></button>
+  <button data-v="list" aria-label="Mi lista"><svg class="i" viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg></button>
   <button class="plus" data-go="search" aria-label="Añadir"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
   <button data-v="seen" aria-label="Vistas"><svg class="i" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
   <button data-go="settings" aria-label="Ajustes"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.2-3.6 3.8-5.4 7-5.4s5.8 1.8 7 5.4"/></svg></button>
@@ -357,7 +357,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261208114511';
+const VERSION = '20261208114549';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 let key = D ? 'demo' : store.get('quevemos.key', '');
@@ -369,7 +369,7 @@ if (!D && location.hash.startsWith('#clave=')) {
 }
 let myPlats = store.get('quevemos.plats', D ? D.myPlats : []);
 let nope = store.get('quevemos.nope', []);
-const ui = { view: 'list', lf: { now: false, type: 'all', short: false, min: 0 }, disc: Object.assign({ on: false, type: 'movie', genres: [], from: '', to: '', min: 0, mine: false, country: '', sort: 'rating' }, store.get('quevemos.disc', {}), { on: false }), sort: 'added', tab: 'foryou', plat: '', type: 'all', q7: store.get('quevemos.q7', false) };
+const ui = { view: 'home', lf: { now: false, type: 'all', short: false, min: 0 }, disc: Object.assign({ on: false, type: 'movie', genres: [], from: '', to: '', min: 0, mine: false, country: '', sort: 'rating' }, store.get('quevemos.disc', {}), { on: false }), sort: 'added', tab: 'foryou', plat: '', type: 'all', q7: store.get('quevemos.q7', false) };
 
 const ICON = {
   x: '<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
@@ -1127,7 +1127,7 @@ const minsOf = i => i.type === 'movie' ? parseInt(i.length) || 0 : 0;
 const canNow = i => (i.prov?.flat || []).some(p => myPlats.some(m => m.id === p.id || m.name === p.name));
 function renderRecs(){
   const box = $('#listRecs'); if (!box) return;
-  if (ui.view !== 'list') { box.innerHTML = ''; return; }
+  box.innerHTML = ''; return;
   const c = COLS.find(x => x.claude);
   const restore = railPos(box);
   box.innerHTML = `<section class="shelf" data-colrow="home-claude"><div class="shh" style="margin-top:4px"><h2>Recomendadas por Claude</h2><div class="acts2"><button class="askc ic" data-askclaude aria-label="Pedir nuevas recomendaciones a Claude">↻</button><button class="link" data-col="${c.id}">Ver todo</button></div></div><div class="rail">${colRowInner(c, true)}</div></section>`;
@@ -1419,7 +1419,7 @@ function colRowInner(c, raw){
 }
 function colTiles(){
   const ORD = ['claude', 'best26', 'best25'], o = c => ORD.includes(c.id) ? ORD.indexOf(c.id) : 9;
-  return COLS.filter(c => !c.hidden && !c.claude).sort((a, b) => o(a) - o(b)).map(c => `<section class="shelf${c.claude ? ' claude' : ''}" data-colrow="${c.id}"><div class="shh"><h2>${esc(c.title)}</h2><button class="link" data-col="${c.id}">Ver todo</button></div>${c.claude ? '<div class="in"><button class="askc" data-askclaude>Pedir nuevas a Claude</button></div>' : ''}<div class="rail" id="cr-${c.id}">${colRowInner(c)}</div></section>`).join('');
+  return COLS.filter(c => !c.hidden).sort((a, b) => o(a) - o(b)).map(c => `<section class="shelf${c.claude ? ' claude' : ''}" data-colrow="${c.id}"><div class="shh"><h2>${esc(c.title)}</h2><div class="acts2">${c.claude ? '<button class="askc ic" data-askclaude aria-label="Pedir nuevas recomendaciones a Claude">↻</button>' : ''}<button class="link" data-col="${c.id}">Ver todo</button></div></div><div class="rail" id="cr-${c.id}">${colRowInner(c, c.claude)}</div></section>`).join('');
 }
 let colObs = null;
 function watchColRows(){
@@ -1428,7 +1428,7 @@ function watchColRows(){
     for (const e of ents) if (e.isIntersecting) {
       const id = e.target.dataset.colrow, c = COLS.find(x => x.id === id);
       colObs.unobserve(e.target);
-      if (!colData[id]) loadCol(c).then(() => { const r = document.getElementById('cr-' + id); if (r) r.innerHTML = colRowInner(c); });
+      if (!colData[id]) loadCol(c).then(() => { const r = document.getElementById('cr-' + id); if (r) r.innerHTML = colRowInner(c, c.claude); });
     }
   }, { rootMargin: '300px 0px' });
   $$('[data-colrow]').forEach(s => { if (!colData[s.dataset.colrow]) colObs.observe(s); });
