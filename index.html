@@ -38,7 +38,11 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 <style>
 .top{position:sticky;top:0;z-index:15;background:linear-gradient(var(--paper) 0,color-mix(in srgb,var(--paper) 70%,transparent) 55%,transparent);color:var(--pink);padding:calc(env(safe-area-inset-top) + 8px) 0 14px;pointer-events:none}.top .bar>*{pointer-events:auto}
 .sbtn{flex:1;height:46px;border-radius:999px;background:var(--glass);backdrop-filter:blur(22px) saturate(1.8);-webkit-backdrop-filter:blur(22px) saturate(1.8);box-shadow:0 8px 24px var(--sh2),inset 0 0 0 .5px var(--glassb),inset 0 1px 0 var(--glasshi);color:var(--mute);display:flex;align-items:center;gap:10px;padding:0 14px;font-size:15px;text-align:left;min-width:0}
+.sbtn{padding:0 5px 0 14px}.sgo{flex:1;min-width:0;display:flex;align-items:center;gap:10px;height:100%;color:var(--mute);font-size:15px;text-align:left}
 .sbtn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fbtn{position:relative;flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--ink);background:var(--s3)}.fbtn svg{width:19px;height:19px}
+.fbtn.on{background:var(--ink);color:var(--sheet)}.fbtn.solo{width:46px;height:46px}
+.fdot{position:absolute;top:-2px;right:-2px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#ff6a3d;color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center}
 .sbtn svg{width:20px;height:20px;flex:none}
 .bar{display:flex;align-items:center;gap:10px;padding:0 12px;max-width:640px;margin:0 auto}
 .brand{flex:1;font:800 22px/1 Inter;letter-spacing:-.03em}
@@ -57,9 +61,8 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 </style>
 <header class="top">
   <div class="bar">
-    <button class="sbtn" data-go="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><span>Buscar película, serie, director…</span></button>
-    <button class="q7" data-q7 aria-label="Solo nota 7 o más">★ 7+</button>
-    <button class="circ" data-go="settings" aria-label="Ajustes"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button>
+    <div class="sbtn"><button class="sgo" data-go="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><span>Buscar película, serie, director…</span></button>
+      <button class="fbtn" data-go="filters" aria-label="Filtros"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg><span class="fdot" hidden></span></button></div>
   </div>
 </header>
 
@@ -234,7 +237,9 @@ small.note{display:block;color:var(--txt2);font-size:13px;line-height:1.35;margi
 #page{z-index:31}
 .sug{margin:0 0 14px;color:var(--mute);font-size:14px}.sug span{display:block;margin-bottom:8px}.sug .chip{background:var(--s2);color:var(--ink);font-weight:600}
 .sres .row .ab{margin-left:auto;flex:none}
-#dlg{margin:auto auto 0;width:100%;max-width:640px;max-height:88vh;border-radius:30px 30px 0 0;padding:0 22px calc(22px + env(safe-area-inset-bottom));overflow:auto}
+#dlg,#flt{margin:auto auto 0;width:100%;max-width:640px;max-height:88vh;border-radius:30px 30px 0 0;padding:0 22px calc(22px + env(safe-area-inset-bottom));overflow:auto}
+#flt{width:100%;max-width:640px;border-radius:30px 30px 0 0;padding:0 22px calc(22px + env(safe-area-inset-bottom))}#flt .dh{position:relative;display:flex;align-items:center;justify-content:space-between;padding:20px 0 6px}#flt .dh h2{margin:0}#flt .grab{background:var(--line)}#flt h4{font:600 14px Inter;margin:18px 0 8px;color:var(--ink)}
+#flt[open]{animation:sheetUp .32s cubic-bezier(.2,.85,.25,1)}
 #dlg .dh{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;background:var(--dlg);padding:20px 0 6px;margin-bottom:4px}
 #dlg .dh h2{margin:0}
 .dx2{width:44px;height:44px;border-radius:50%;background:var(--s3);color:var(--ink);display:grid;place-items:center}.dx2 svg{width:20px;height:20px}
@@ -293,6 +298,7 @@ dialog .chip{background:var(--s3);color:var(--mute)}dialog .chip.on{background:v
 <div class="srch" id="srch" hidden>
   <div class="sbar">
     <label><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input id="q" type="text" placeholder="Película, serie, director…" autocomplete="off" enterkeyhint="search"><button type="button" class="qx" id="qClear" aria-label="Borrar" hidden><svg class="i" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button></label>
+    <button class="fbtn solo" data-go="filters" aria-label="Filtros"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg><span class="fdot" hidden></span></button>
     <button class="link" id="sClose">Cerrar</button>
   </div>
   <div class="sres" id="sres"></div>
@@ -318,6 +324,11 @@ dialog .chip{background:var(--s3);color:var(--mute)}dialog .chip.on{background:v
   <div class="dl"><button class="db main" id="saveKey">Listo</button></div>
 </dialog>
 
+<dialog id="flt">
+  <div class="dh"><span class="grab"></span><h2>Filtros</h2><button class="dx2" data-fx aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div id="fltBody"></div>
+  <div class="dl"><button class="db" data-fclear>Quitar filtros</button><button class="db main" data-fx>Ver resultados</button></div>
+</dialog>
 <dialog id="det"></dialog>
 
 <dialog id="faDlg">
@@ -343,7 +354,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261208113931';
+const VERSION = '20261208114042';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 let key = D ? 'demo' : store.get('quevemos.key', '');
@@ -355,7 +366,7 @@ if (!D && location.hash.startsWith('#clave=')) {
 }
 let myPlats = store.get('quevemos.plats', D ? D.myPlats : []);
 let nope = store.get('quevemos.nope', []);
-const ui = { view: 'list', lf: { now: false, type: 'all', short: false }, sort: 'added', tab: 'foryou', plat: '', type: 'all', q7: store.get('quevemos.q7', false) };
+const ui = { view: 'list', lf: Object.assign({ now: false, type: 'all', short: false, min: 0 }, store.get('quevemos.filters', {})), sort: 'added', tab: 'foryou', plat: '', type: 'all', q7: store.get('quevemos.q7', false) };
 
 const ICON = {
   x: '<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
@@ -645,6 +656,11 @@ function drawPerson(){
 }
 function drawResults(){
   if (person) { drawPerson(); return; }
+  const F = ui.lf, okR = x => x.media_type === 'person' || ((F.type === 'all' || x.media_type === F.type) && (!F.min || (x.vote_average || 0) >= F.min));
+  const allRes = lastRes; lastRes = allRes.filter(okR);
+  try { drawResultsInner(); } finally { lastRes = allRes; }
+}
+function drawResultsInner(){
   let head = personName ? `<div class="row" style="background:none;padding:4px 0 10px"><button class="link" data-back>← Volver</button><b style="margin-left:6px">${esc(personName)}</b></div>` : '';
   if (!personName && sugg && sugg.alts.length) head = `<div class="sug"><span>${sugg.none ? `No encontré «${esc(sugg.q)}». ¿Buscabas…?` : '¿Quisiste decir…?'}</span>
     <div class="wrapc">${sugg.alts.map(a => `<button class="chip" data-alt="${esc(a)}">${esc(a)}</button>`).join('')}</div></div>`;
@@ -1051,7 +1067,7 @@ function renderHomeInner(){
     <div><b>${esc(i.title)}</b><small>${esc([(i.prov?.flat || [])[0]?.name || 'Sin plataforma', i.length].filter(Boolean).join(' · '))}</small></div></div>`).join('')
     : `<div class="row" style="padding:16px;color:var(--mute)">Nada pendiente. Toca + para añadir.</div>`;
   const heroBox = $('#homeHero'), body = $('#homeBody');
-  heroBox.innerHTML = colTiles(); watchColRows(); $('.top [data-q7]')?.classList.toggle('on', ui.q7);
+  heroBox.innerHTML = colTiles(); watchColRows();
   if (!key) { body.innerHTML = `<div class="hint"><b>Falta la clave de TMDB</b>Ponla en Ajustes, o entra con tu cuenta.<br><button class="pill light" data-go="settings">Abrir ajustes</button></div>`; return; }
   if (!myPlats.length) { body.innerHTML = `<div class="hint"><b>¿Qué plataformas tienes?</b>Márcalas y aquí verás lo nuevo de cada una.<br><button class="pill light" data-go="settings">Elegir plataformas</button></div>`; return; }
   if (!home.data || !home.data.porPlat) {
@@ -1061,7 +1077,7 @@ function renderHomeInner(){
   const data = structuredClone(home.data), pool = new Map(), P = prefs();
   const no = new Set(nope.map(n => n.type + n.id));
   const put = c => { const k = c.type + c.id, e = pool.get(k); if (!e) { pool.set(k, c); return c; } for (const p of c.plats || []) if (!e.plats.includes(p)) e.plats.push(p); if (c.arrived && !e.arrived) e.arrived = c.arrived; return e; };
-  const ok = c => !no.has(c.type + c.id) && (!ui.q7 || (c.rating || 0) >= 7);
+  const ok = c => !no.has(c.type + c.id) && (!ui.lf.min || (c.rating || 0) >= ui.lf.min) && (ui.lf.type === 'all' || c.type === ui.lf.type) && (!ui.lf.short || c.type !== 'movie' || true);
   const rows = [];
   for (const p of myPlats) rows.push([p, p.name, (data.porPlat[p.name] || []).map(put)]);
   for (const c of pool.values()) { c.recFrom = c.recFrom || []; c.people = c.people || []; c.sc = score(c, P); }
@@ -1070,7 +1086,7 @@ function renderHomeInner(){
   for (const [p, title, list, upcoming] of rows) {
     const l = [...new Set(list)].filter(ok);
     const logo = p?.logo ? `<img src="${IMG}w92${esc(p.logo)}" alt="">` : '';
-    if (!l.length) { if (p) out += `<div class="shh"><h2>${logo}${esc(title)}</h2></div><div class="hint" style="margin-top:10px">${ui.q7 ? 'Nada con nota 7 o más ahora mismo.' : 'Nada nuevo por aquí ahora mismo.'}</div>`; continue; }
+    if (!l.length) { if (p) out += `<div class="shh"><h2>${logo}${esc(title)}</h2></div><div class="hint" style="margin-top:10px">${ui.lf.min || ui.lf.type !== 'all' ? 'Nada con estos filtros ahora mismo.' : 'Nada nuevo por aquí ahora mismo.'}</div>`; continue; }
     out += `<section class="shelf" data-key="p-${esc(title)}"><div class="shh"><h2>${logo}${esc(title)}</h2></div><div class="rail">${l.slice(0, 20).map(c => card(c, false, true, upcoming)).join('')}</div></section>`;
   }
   body.innerHTML = out ? `<div class="shh" style="margin-top:30px"><h2 style="font-size:20px">Novedades en tus plataformas</h2></div>` + out : '';
@@ -1101,7 +1117,7 @@ function renderRecs(){
   if (ui.view !== 'list') { box.innerHTML = ''; return; }
   const c = COLS.find(x => x.claude);
   const restore = railPos(box);
-  box.innerHTML = `<section class="shelf" data-colrow="home-claude"><div class="shh" style="margin-top:4px"><h2>Recomendadas por Claude</h2><div class="acts2"><button class="askc ic" data-askclaude aria-label="Pedir nuevas recomendaciones a Claude">↻</button><button class="link" data-col="${c.id}">Ver todo</button></div></div><div class="rail">${colRowInner(c)}</div></section>`;
+  box.innerHTML = `<section class="shelf" data-colrow="home-claude"><div class="shh" style="margin-top:4px"><h2>Recomendadas por Claude</h2><div class="acts2"><button class="askc ic" data-askclaude aria-label="Pedir nuevas recomendaciones a Claude">↻</button><button class="link" data-col="${c.id}">Ver todo</button></div></div><div class="rail">${colRowInner(c, true)}</div></section>`;
   restore();
   if (!colData[c.id] && !renderRecs.loading) { renderRecs.loading = true; loadCol(c).then(() => { renderRecs.loading = false; renderRecs(); }); }
 }
@@ -1115,7 +1131,7 @@ function renderList(){
     chip(F.now, 'data-f="now"', 'Puedo verla ya') + chip(F.type === 'movie', 'data-f="movie"', 'Películas') + chip(F.type === 'tv', 'data-f="tv"', 'Series') +
     chip(F.short, 'data-f="short"', 'Menos de 2 h') + '<span class="csep"></span>' +
     chip(ui.sort === 'added', 'data-s="added"', 'Recientes') + chip(ui.sort === 'rating', 'data-s="rating"', seenView ? 'Mis estrellas' : 'Mejor nota') + chip(ui.sort === 'short', 'data-s="short"', 'Más cortas');
-  let list = items.filter(i => !!i.seen === seenView && (F.type === 'all' || i.type === F.type) && (!F.now || canNow(i)) && (!F.short || (minsOf(i) && minsOf(i) <= 120)));
+  let list = items.filter(i => !!i.seen === seenView && (F.type === 'all' || i.type === F.type) && (!F.now || canNow(i)) && (!F.short || (minsOf(i) && minsOf(i) <= 120)) && (!F.min || (i.rating || 0) >= F.min));
   if (ui.sort === 'rating') list.sort((a, b) => seenView ? (b.stars || 0) - (a.stars || 0) || (b.rating || 0) - (a.rating || 0) : (b.rating || 0) - (a.rating || 0));
   else if (ui.sort === 'short') list.sort((a, b) => (minsOf(a) || 999) - (minsOf(b) || 999));
   else list.sort((a, b) => (b.added || 0) - (a.added || 0));
@@ -1145,7 +1161,7 @@ $('#listFilters').addEventListener('click', e => {
   const f = e.target.closest('[data-f]'), s = e.target.closest('[data-s]');
   if (f) { const v = f.dataset.f; if (v === 'now') ui.lf.now = !ui.lf.now; else if (v === 'short') ui.lf.short = !ui.lf.short; else ui.lf.type = ui.lf.type === v ? 'all' : v; }
   if (s) ui.sort = s.dataset.s;
-  if (f || s) renderList();
+  if (f || s) { saveFilters(); renderList(); }
 });
 let faTarget = null, lastDel = null;
 $('#list').addEventListener('click', async e => {
@@ -1382,11 +1398,11 @@ function colCard(c, w){
   const meta = [(w.release_date || '').slice(0, 4), w.vote_average && '★ ' + Math.round(w.vote_average * 10) / 10].filter(Boolean).join(' · ');
   return `<button class="pc sm"${w.id ? ` data-cw="${w.id}" data-cc="${c.id}"` : ''}><div class="im">${poster(w.poster_path, w.title, 'w342')}${o ? `<span class="ok">${ICON.check}</span>` : ''}</div><h3>${esc(w.title)}</h3><div class="meta">${esc(meta)}</div></button>`;
 }
-function colRowInner(c){
+function colRowInner(c, raw){
   const ws = colData[c.id];
   if (!ws) return Array.from({ length: 4 }, () => '<div class="pc sm"><div class="im sk"></div><h3 class="sk2"></h3></div>').join('');
-  const list = ws.filter(w => !ui.q7 || (w.vote_average || 0) >= 7).slice(0, 16);
-  return list.length ? list.map(w => colCard(c, w)).join('') : '<div class="m" style="padding:20px 0">Nada con nota 7 o más.</div>';
+  const list = (raw ? ws : (ui.lf.type === 'tv' ? [] : ws).filter(w => !ui.lf.min || (w.vote_average || 0) >= ui.lf.min)).slice(0, 16);
+  return list.length ? list.map(w => colCard(c, w)).join('') : '<div class="m" style="padding:20px 0">Nada con estos filtros.</div>';
 }
 function colTiles(){
   const ORD = ['claude', 'best26', 'best25'], o = c => ORD.includes(c.id) ? ORD.indexOf(c.id) : 9;
@@ -1531,20 +1547,47 @@ backSwipe($('#srch'), el => {
   }
 });
 
+
+/* ---------- Filtros (globales: Mi lista, Explorar y buscador) ---------- */
+function saveFilters(){
+  store.set('quevemos.filters', ui.lf);
+  const n = (ui.lf.type !== 'all') + !!ui.lf.now + !!ui.lf.short + !!ui.lf.min;
+  $$('.fdot').forEach(d => { d.hidden = !n; d.textContent = n || ''; });
+  $$('.fbtn').forEach(b => b.classList.toggle('on', !!n));
+}
+function drawFilters(){
+  const F = ui.lf, chip = (on, attr, label) => `<button class="chip${on ? ' on' : ''}" ${attr}>${label}</button>`;
+  $('#fltBody').innerHTML = `<h4>Qué buscas</h4><div class="wrapc">${chip(F.type === 'all', 'data-ft="all"', 'Todo')}${chip(F.type === 'movie', 'data-ft="movie"', 'Películas')}${chip(F.type === 'tv', 'data-ft="tv"', 'Series')}</div>
+    <h4>Nota mínima</h4><div class="wrapc">${[0, 6, 7, 7.5, 8].map(v => chip(F.min === v, `data-fm="${v}"`, v ? '★ ' + v + '+' : 'Cualquiera')).join('')}</div>
+    <h4>Dónde y cuánto</h4><div class="wrapc">${chip(F.now, 'data-fn', 'Solo en mis plataformas')}${chip(F.short, 'data-fs', 'Menos de 2 h')}</div>
+    <p style="margin-top:16px">Se aplican a Mi lista, a Explorar y al buscador.</p>`;
+}
+function openFilters(){ drawFilters(); if (!$('#flt').open) $('#flt').showModal(); }
+$('#flt').addEventListener('click', e => {
+  if (e.target === $('#flt') || e.target.closest('[data-fx]')) { $('#flt').close(); return; }
+  const F = ui.lf, t = e.target.closest('[data-ft]'), m = e.target.closest('[data-fm]');
+  if (t) F.type = t.dataset.ft;
+  if (m) F.min = +m.dataset.fm;
+  if (e.target.closest('[data-fn]')) F.now = !F.now;
+  if (e.target.closest('[data-fs]')) F.short = !F.short;
+  if (e.target.closest('[data-fclear]')) Object.assign(F, { type: 'all', now: false, short: false, min: 0 });
+  saveFilters(); drawFilters(); render(); if (!$('#srch').hidden) drawResults();
+});
+sheetSwipe($('#flt'));
+
 /* ---------- Navegación ---------- */
 function go(v){
   ui.view = v; ui.type = 'all';
   $('#v-home').hidden = v !== 'home'; $('#v-list').hidden = v === 'home';
   $$('#dock [data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === v));
-  const q = $('.top [data-q7]'); if (q) q.hidden = v !== 'home';
   window.scrollTo({ top: 0 });
   render();
 }
 document.addEventListener('click', e => {
-  if (e.target.closest('[data-q7]')) { ui.q7 = !ui.q7; store.set('quevemos.q7', ui.q7); if (ui.view !== 'home') go('home'); else renderHome(); return; }
   const b = e.target.closest('[data-go]'); if (b) {
     const g = b.dataset.go;
     if (g === 'search') openSearch();
+    else if (g === 'filters') openFilters();
     else if (g === 'settings') openSettings();
     else if (g === 'reload') { home.data = null; home.err = ''; renderHome(); }
     else go(g);
@@ -1585,7 +1628,7 @@ $('#refAll').onclick = async () => {
   save(); render(); toast(`${n} actualizadas`);
 };
 
-{ const q = $('.top [data-q7]'); if (q) q.hidden = ui.view !== 'home'; }
+saveFilters();
 render();
 initAuth().then(() => { if (!key && !user) openSettings(); });
 // Completa logos de plataformas elegidas con versiones anteriores
