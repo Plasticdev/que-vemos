@@ -33,10 +33,8 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 /* Buscador: cápsula flotante independiente, separada del borde superior.
    iOS 26 difumina la franja bajo la hora y alarga ese efecto sobre cualquier barra pegada arriba;
    al no haber barra pegada, solo difumina su franja y la cápsula queda nítida. */
-.top{position:relative!important;background:transparent!important;box-shadow:none!important;height:calc(env(safe-area-inset-top) + 8px);padding:0!important}
-#homeHero>.shelf:first-child .shh,#v-list .lhead{margin-top:74px!important}
-.top .bar{position:fixed;z-index:15;top:calc(env(safe-area-inset-top) + 22px);left:12px;right:12px;width:auto;margin:0;padding:0!important;display:flex;justify-content:space-between;pointer-events:none}.top .bar>*{pointer-events:auto}
-.top .bar .fuser{order:2}
+.top{position:relative!important;background:transparent!important;box-shadow:none!important;height:calc(env(safe-area-inset-top) + 66px);padding:0!important}
+.top .bar{position:fixed;z-index:15;top:calc(env(safe-area-inset-top) + 10px);left:12px;right:12px;max-width:616px;margin:0 auto;padding:0!important}
 .fsearch{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--paper);color:var(--ink);box-shadow:0 6px 20px rgba(0,0,0,.16),0 0 0 .5px rgba(0,0,0,.07)}.fsearch svg{width:21px;height:21px;stroke-width:2.1}
 html[data-theme=dark] .fsearch{background:#2a3135;box-shadow:0 6px 20px rgba(0,0,0,.45),0 0 0 .5px rgba(255,255,255,.08)}
 .sbtn{background:var(--paper)!important;box-shadow:0 6px 22px rgba(0,0,0,.13),0 0 0 .5px rgba(0,0,0,.07)!important}
@@ -77,9 +75,7 @@ body::before{display:block;height:calc(env(safe-area-inset-top) + 14px);backgrou
 </style>
 <header class="top">
   <div class="bar">
-    <button class="fsearch fuser" data-go="account" aria-label="Tu cuenta"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.2-3.6 3.8-5.4 7-5.4s5.8 1.8 7 5.4"/></svg></button>
-    <button class="fsearch" data-go="search" aria-label="Buscar"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button>
-    <div class="sbtn" hidden><button class="sgo" data-go="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><span>Buscar película, serie, director…</span></button>
+    <div class="sbtn"><button class="sgo" data-go="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><span>Buscar película, serie, director…</span></button>
       <button class="fbtn" data-go="filters" aria-label="Filtros"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg><span class="fdot" hidden></span></button></div>
   </div>
 </header>
@@ -218,7 +214,7 @@ body::before{display:block;height:calc(env(safe-area-inset-top) + 14px);backgrou
   <button data-v="list" aria-label="Mi lista"><svg class="i" viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg></button>
   <button class="plus" data-go="search" aria-label="Añadir"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
   <button data-v="seen" aria-label="Vistas"><svg class="i" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
-  <button data-go="settings" aria-label="Ajustes"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button>
+  <button data-go="settings" aria-label="Tu cuenta y ajustes"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.2-3.6 3.8-5.4 7-5.4s5.8 1.8 7 5.4"/></svg></button>
 </nav>
 
 <style>
@@ -325,9 +321,11 @@ dialog .chip{background:var(--s3);color:var(--mute)}dialog .chip.on{background:v
   <div class="sres" id="sres"></div>
 </div>
 
-<dialog id="acc">
-  <div class="dh"><span class="grab"></span><h2>Tu cuenta</h2><button class="dx2" data-ax aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-  <div id="acct"></div>
+
+
+<dialog id="dlg">
+  <div class="dh"><span class="grab"></span><h2>Tu cuenta y ajustes</h2><button class="dx2" id="dlgX" aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div id="acct"></div>
   <div id="pwBox" hidden>
     <h4>Cambiar contraseña</h4>
     <input id="pw1" type="password" placeholder="Nueva contraseña (6 o más)" autocomplete="new-password">
@@ -343,11 +341,6 @@ dialog .chip{background:var(--s3);color:var(--mute)}dialog .chip.on{background:v
     <button class="db" id="exp">Exportar mi lista</button>
     <label class="db">Importar<input type="file" id="imp" accept=".json,application/json" hidden></label>
   </div>
-  <div class="dl"><button class="db main" data-ax>Listo</button></div>
-</dialog>
-
-<dialog id="dlg">
-  <div class="dh"><span class="grab"></span><h2>Ajustes</h2><button class="dx2" id="dlgX" aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <h4>Mis plataformas</h4>
   <p>Las que tienes contratadas: se usan para las novedades y para saber qué puedes ver ya.</p>
   <div class="wrapc" id="myPlats"></div>
@@ -395,7 +388,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261208122720';
+const VERSION = '20261208122926';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 let key = D ? 'demo' : store.get('quevemos.key', '');
@@ -1326,7 +1319,7 @@ async function initAuth(){
   try { const { data } = await sb.auth.getSession(); user = data.session?.user || null; } catch {}
   sb.auth.onAuthStateChange((ev, s) => {
     const was = user?.id; user = s?.user || null;
-    if ($('#acc').open) { renderAcct(); $('#pwBox').hidden = !user; }
+    if ($('#dlg').open) { renderAcct(); $('#pwBox').hidden = !user; }
     if (user && user.id !== was) pull();
   });
   if (user) pull();
@@ -1714,18 +1707,13 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#srch'
 function render(){ renderPlatRow(); renderHome(); renderList(); }
 
 /* ---------- Ajustes ---------- */
-function openSettings(){ renderPlatPicker(); drawLikes(); if (!$('#dlg').open) $('#dlg').showModal(); }
-function openAccount(){ renderAcct(); $('#keyBox').hidden = !!D; $('#key').value = D ? '' : key; $('#pwBox').hidden = !user; if (!$('#acc').open) $('#acc').showModal(); }
-$('#acc').addEventListener('click', e => { if (e.target === $('#acc') || e.target.closest('[data-ax]')) $('#acc').close(); });
-$('#acc').addEventListener('close', () => {
-  if (!D) { const nk = $('#key').value.trim(); if (nk && nk !== key) { key = nk; store.set('quevemos.key', key); home.data = null; home.err = ''; push(); toast('Clave guardada'); render(); } }
-});
+function openSettings(){ renderAcct(); $('#keyBox').hidden = !!D; $('#key').value = D ? '' : key; $('#pwBox').hidden = !user; renderPlatPicker(); drawLikes(); if (!$('#dlg').open) $('#dlg').showModal(); }
+function openAccount(){ openSettings(); }
 $('#pwSave').onclick = async () => {
   const pw = $('#pw1').value; if (pw.length < 6) { toast('La contraseña necesita 6 caracteres o más'); return; }
   const { error } = await sb.auth.updateUser({ password: pw });
   toast(error ? 'No se pudo cambiar: ' + error.message : 'Contraseña cambiada'); if (!error) $('#pw1').value = '';
 };
-sheetSwipe($('#acc'));
 /* Intereses */
 let likes = Object.assign({ genres: [], text: '', dislike: '' }, store.get('quevemos.likes', {}));
 function drawLikes(){
@@ -1741,6 +1729,7 @@ $('#dlgX').onclick = () => $('#dlg').close();
 $('#saveKey').onclick = () => $('#dlg').close();
 $('#dlg').addEventListener('click', e => { if (e.target === $('#dlg')) $('#dlg').close(); });
 $('#dlg').addEventListener('close', () => {
+  if (!D) { const nk = $('#key').value.trim(); if (nk && nk !== key) { key = nk; store.set('quevemos.key', key); home.data = null; home.err = ''; push(); toast('Clave guardada'); } }
   likes.text = $('#likeTxt').value.trim(); likes.dislike = $('#dislikeTxt').value.trim(); store.set('quevemos.likes', likes);
   if (ui.plat && !myPlats.some(p => p.name === ui.plat)) ui.plat = ''; render();
 });
