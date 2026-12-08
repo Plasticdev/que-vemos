@@ -11,7 +11,7 @@
 <link rel="icon" href="icon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
 <title>¿Qué vemos?</title>
-<script>try{var t=JSON.parse(localStorage.getItem('quevemos.theme')||'"light"');if(t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light'}</script>
+<script>try{var t=JSON.parse(localStorage.getItem('quevemos.theme')||'"light"');if(t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;document.documentElement.dataset.hdr=JSON.parse(localStorage.getItem('quevemos.hdr')||'"oscuro"');}catch(e){document.documentElement.dataset.hdr='oscuro';document.documentElement.dataset.theme='light'}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -30,6 +30,18 @@ a{color:inherit;text-decoration:none}
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 [hidden]{display:none!important}
 body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:transparent;backdrop-filter:none;-webkit-backdrop-filter:blur(12px);z-index:25}
+
+/* Estilos de cabecera: en los flotantes el contenido pasa por debajo y la zona de la hora es sólida (sin bruma) */
+html:not([data-hdr=solida]) .top{background:transparent;box-shadow:none!important}
+html:not([data-hdr=solida]) body::before{background:var(--paper)!important}
+html[data-hdr=nitido] .sbtn{background:var(--paper);box-shadow:0 6px 22px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.08)}
+html[data-hdr=nitido] .fbtn:not(.on){background:var(--s2)}
+html[data-hdr=oscuro] .sbtn{background:rgba(18,22,24,.84);backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);box-shadow:0 8px 24px rgba(0,0,0,.22),inset 0 0 0 .5px rgba(255,255,255,.08)}
+html[data-hdr=oscuro] .sbtn .sgo{color:#c4cbcf}html[data-hdr=oscuro] .sbtn .sgo svg{color:#fff}
+html[data-hdr=oscuro] .fbtn:not(.on){background:rgba(255,255,255,.12);color:#fff}html[data-hdr=oscuro] .fbtn.on{background:#fff;color:#111}
+html[data-hdr=cristal] .sbtn{background:rgba(255,255,255,.72);backdrop-filter:blur(30px) saturate(2);-webkit-backdrop-filter:blur(30px) saturate(2);box-shadow:0 8px 24px rgba(0,0,0,.12),inset 0 0 0 .5px rgba(255,255,255,.9)}
+html[data-hdr=cristal][data-theme=dark] .sbtn{background:rgba(34,40,44,.7)}
+html[data-hdr=cristal] .sbtn .sgo{color:#3d4448}html[data-theme=dark][data-hdr=cristal] .sbtn .sgo{color:#d6dbde}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -317,6 +329,8 @@ dialog .chip{background:var(--s3);color:var(--mute)}dialog .chip.on{background:v
   </div>
   <p>Apariencia:</p>
   <div class="wrapc" id="themePick"><button class="chip" data-th="light">Claro</button><button class="chip" data-th="dark">Oscuro</button><button class="chip" data-th="auto">Automático</button></div>
+  <p>Cabecera:</p>
+  <div class="wrapc" id="hdrPick"><button class="chip" data-hd="oscuro">Flotante oscura</button><button class="chip" data-hd="nitido">Flotante nítida</button><button class="chip" data-hd="cristal">Cristal</button><button class="chip" data-hd="solida">Sólida</button></div>
   <p>Plataformas que tienes contratadas:</p>
   <div class="wrapc" id="myPlats"></div>
   <p>Copia de seguridad de tu lista:</p>
@@ -358,7 +372,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261208114849';
+const VERSION = '20261208115151';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 let key = D ? 'demo' : store.get('quevemos.key', '');
@@ -478,6 +492,10 @@ function applyTheme(){
 mq.addEventListener?.('change', () => { if (theme === 'auto') applyTheme(); });
 $('#themePick').addEventListener('click', e => { const b = e.target.closest('[data-th]'); if (!b) return; theme = b.dataset.th; store.set('quevemos.theme', theme); applyTheme(); });
 applyTheme();
+let hdr = store.get('quevemos.hdr', 'oscuro');
+function applyHdr(){ document.documentElement.dataset.hdr = hdr; $$('#hdrPick .chip').forEach(b => b.classList.toggle('on', b.dataset.hd === hdr)); }
+$('#hdrPick').addEventListener('click', e => { const b = e.target.closest('[data-hd]'); if (!b) return; hdr = b.dataset.hd; store.set('quevemos.hdr', hdr); applyHdr(); });
+applyHdr();
 
 /* ---------- Buscador a pantalla completa ---------- */
 let sTimer, lastRes = [], prevRes = null, personName = '', sugg = null;
