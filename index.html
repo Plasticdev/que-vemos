@@ -388,7 +388,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261208122926';
+const VERSION = '20261208123010';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 let key = D ? 'demo' : store.get('quevemos.key', '');
@@ -1341,21 +1341,23 @@ setTimeout(checkUpdate, 1500);
 /* ---------- Colecciones ---------- */
 const CLAUDE_CHAT = 'https://claude.ai/code/session_01SQtJfKBLzvr8BGhiZSFvPn';
 const COLS = [
-  { id: 'claude', g: 'claude', claude: true, title: 'Recomendadas por Claude', sub: 'según lo que hemos hablado', blurb: 'Tiradas de los hilos que han salido en nuestra conversación: Malick, Fellini, Druk, el existencialismo, la Nouvelle Vague y los thrillers modernos. Cuando veas o quites algunas, pídeme una tanda nueva.', items: [
-    ['First Reformed', 2017, 'Crisis de fe en clave Bergman, pero de hoy. Para el hilo de Vida oculta.'],
-    ['Days of Heaven', 1978, 'El Malick más puro: casi solo imagen y luz.'],
-    ['Ordet', 1955, 'Dreyer, el origen de todo el cine de lo trascendente.'],
-    ['Happy as Lazzaro', 2018, 'La heredera más clara de Fellini: fábula italiana entre el neorrealismo y lo mágico.'],
-    ['The Great Beauty', 2013, 'La dolce vita cincuenta años después.'],
-    ['Amarcord', 1973, 'El Fellini más tierno, por si te falta.'],
-    ['Toni Erdmann', 2016, 'Si te gustó Druk: incomodidad y ternura a partes iguales.'],
-    ['Fallen Leaves', 2023, 'Kaurismäki: 80 minutos de melancolía con chiste.'],
-    ['Jagten', 2012, 'Vinterberg, el de Druk, en su versión más dura.'],
-    ['Paterson', 2016, 'Un conductor de autobús que escribe poemas. No pasa nada y lo dice todo.'],
-    ['Columbus', 2017, 'Arquitectura, conversaciones y silencios, muy Ozu.'],
-    ['Frances Ha', 2012, 'Homenaje directo a la Nouvelle Vague, en blanco y negro.'],
-    ['Incendies', 2010, 'El Villeneuve de antes de Hollywood, quizá su mejor película.'],
-    ['Zama', 2017, 'Lucrecia Martel: un thriller existencial en la colonia, raro y magnético.']] },
+  { id: 'claude', g: 'claude', claude: true, title: 'Recomendadas por Claude', sub: 'nueva tanda, todas por encima de 7,5', blurb: 'Segunda tanda, tirando de los mismos hilos (Malick, Fellini, Vinterberg, el existencialismo, el thriller con fondo) y solo con películas de nota 7,5 o más en TMDB. Cuando veas o quites algunas, pídeme otra.', min: 7.5, items: [
+    ['Tokyo Story', 1953, 'Ozu en estado puro: una familia, un viaje y todo lo que no se dice. Si te gustó Perfect Days, aquí está el origen.'],
+    ['Andrei Rublev', 1966, 'Tarkovski y la fe en tiempos brutales. El hilo de Vida oculta llevado al siglo XV.'],
+    ['Nights of Cabiria', 1957, 'El Fellini más humano, antes del delirio. Giulietta Masina, inolvidable.'],
+    ['Festen', 1998, 'El Vinterberg de antes de Druk: una celebración familiar que salta por los aires.'],
+    ['Fanny and Alexander', 1982, 'La gran síntesis de Bergman: infancia, teatro, fantasmas y religión.'],
+    ['Close-Up', 1990, 'Kiarostami mezcla realidad y ficción con un impostor que se hacía pasar por cineasta. Única.'],
+    ['A Separation', 2011, 'Un divorcio en Teherán que se convierte en thriller moral. No hay buenos ni malos.'],
+    ['The Lives of Others', 2006, 'Un espía de la Stasi escucha a una pareja y empieza a cambiar. Thriller con alma.'],
+    ['In the Mood for Love', 2000, 'Wong Kar-wai: deseo contenido, pasillos estrechos y la mejor música del cine.'],
+    ['Wings of Desire', 1987, 'Wenders: ángeles que escuchan los pensamientos de Berlín. Existencialismo con ternura.'],
+    ['Harakiri', 1962, 'Kobayashi desmonta el honor samurái con un guion milimétrico. Un thriller de época.'],
+    ['Come and See', 1985, 'La película bélica más dura que existe. Para cuando tengas el cuerpo preparado.'],
+    ['The Handmaiden', 2016, 'Park Chan-wook: engaños dentro de engaños, elegantísima y perversa.'],
+    ['Mother', 2009, 'Bong Joon-ho antes de Parásitos: una madre investiga un asesinato. Thriller de los buenos.'],
+    ['Shoplifters', 2018, 'Kore-eda y una familia que no es lo que parece. Palma de Oro y corazón.'],
+    ['Amour', 2012, 'Haneke sin trampas: una pareja mayor ante el final. Dura y enorme.']] },
   { id: 'palma', hidden: true, g: 'prem', title: 'Palmas de Oro', sub: 'Cannes, 2000–2025', blurb: 'Las ganadoras del gran premio de Cannes en lo que va de siglo: del cine social de los Dardenne y Loach al Parásitos de Bong Joon-ho.', items: [
     ['It Was Just an Accident', 2025], ['Anora', 2024], ['Anatomy of a Fall', 2023], ['Triangle of Sadness', 2022], ['Titane', 2021], ['Parasite', 2019], ['Shoplifters', 2018],
     ['The Square', 2017], ['I, Daniel Blake', 2016], ['Dheepan', 2015], ['Winter Sleep', 2014], ['Blue Is the Warmest Color', 2013], ['Amour', 2012], ['The Tree of Life', 2011],
@@ -1428,6 +1430,7 @@ async function loadCol(c){
   if (colData[c.id]) return colData[c.id];
   let works;
   if (c.items) works = (await Promise.all(c.items.map(([t, y, n]) => resolveTitle(t, y).then(w => w && (n ? { ...w, note: n } : w))))).filter(Boolean);
+  if (c.min && !D) works = works.filter(w => !w.vote_average || w.vote_average >= c.min);
   else if (D) works = [];
   else {
     const [a, b] = await Promise.all([1, 2].map(p => tmdb('/discover/movie', { ...c.disc, page: p }).catch(() => ({}))));
