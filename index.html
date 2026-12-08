@@ -270,7 +270,7 @@ small.note{display:block;color:var(--txt2);font-size:13px;line-height:1.35;margi
 #det[open]::backdrop,#dlg[open]::backdrop,#acc[open]::backdrop,#flt[open]::backdrop{animation:fadeIn .45s cubic-bezier(.32,.72,0,1)}
 #det.closing[open],#dlg.closing[open],#acc.closing[open],#flt.closing[open]{animation:sheetDown var(--cd,.42s) cubic-bezier(.32,.72,0,1) forwards;pointer-events:none}
 #det.closing[open]::backdrop,#dlg.closing[open]::backdrop,#acc.closing[open]::backdrop,#flt.closing[open]::backdrop{animation:fadeOut var(--cd,.42s) ease forwards}
-#det .dimg img{opacity:0;transition:opacity .55s ease}#det .dimg img.ld{opacity:1}
+#det .dimg img,#det .dimg .ph.swap{opacity:0;transition:opacity .6s ease}#det .dimg img.ld,#det .dimg .ph.ld{opacity:1}
 #det.intro .dimg img,#det.intro .dimg .ph{animation:heroIn 1.1s cubic-bezier(.16,1,.3,1) both}
 #det.intro .dbody{animation:bodyIn .8s .1s cubic-bezier(.16,1,.3,1) both}
 .grab{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:42px;height:5px;border-radius:3px;background:#ffffffb3;z-index:3;pointer-events:none}
@@ -400,7 +400,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261208123920';
+const VERSION = '20261208125046';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 let key = D ? 'demo' : store.get('quevemos.key', '');
@@ -1003,7 +1003,7 @@ async function similarFor(d, type, people){
   const recs = [...fromKw, ...fromRec].sort((a, b) => fit(b) - fit(a)).slice(0, 12).map(x => toCard(x, type));
   return { recs, byDir, dirName: people[0]?.name || '' };
 }
-(() => { let raf = 0; const det = document.getElementById('det'); det.addEventListener('scroll', () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const y = Math.max(0, det.scrollTop), im = det.querySelector('.dimg img, .dimg .ph'); if (im) im.style.transform = `translate3d(0,${(y * .45).toFixed(1)}px,0) scale(${(1 + Math.min(y, 400) * .0004).toFixed(3)})`; }); }, { passive: true }); })();
+(() => { let raf = 0; const det = document.getElementById('det'); det.addEventListener('scroll', () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const y = Math.max(0, det.scrollTop), tf = `translate3d(0,${(y * .45).toFixed(1)}px,0) scale(${(1 + Math.min(y, 400) * .0004).toFixed(3)})`; det.querySelectorAll('.dimg img, .dimg .ph').forEach(im => im.style.transform = tf); }); }, { passive: true }); })();
 function openDetail(k, obj){
   const c = obj || lastPool.get(k); if (!c) return;
   const det = $('#det');
@@ -1075,7 +1075,17 @@ function drawDetail(){
       ${f?.recs?.length ? `<h4>Parecidas</h4><div class="rail mini">${f.recs.map(miniCard).join('')}</div>` : ''}
       ${!f ? '<div class="m" style="margin-top:18px">Cargando más datos…</div>' : ''}`;
   const db = det.querySelector('.dbody');
-  if (db && det.dataset.k === k && det.dataset.img === img) db.innerHTML = body;
+  if (db && det.dataset.k === k) {
+    db.innerHTML = body;
+    if (det.dataset.img !== img) {           // llega una imagen mejor: fundido encima, sin parpadeo
+      det.dataset.img = img;
+      const box = det.querySelector('.dimg'), old = box.querySelector('img, .ph');
+      const t = document.createElement('div'); t.innerHTML = img; const nu = t.firstElementChild; if (!nu) return;
+      nu.removeAttribute('onload'); nu.classList.add('swap'); if (old) nu.style.transform = old.style.transform;
+      const go = () => { nu.classList.add('ld'); setTimeout(() => old?.remove(), 600); };
+      if (nu.tagName === 'IMG') { nu.onload = go; old ? old.after(nu) : box.prepend(nu); if (nu.complete) go(); } else if (!old || old.tagName !== 'IMG') { old ? old.after(nu) : box.prepend(nu); go(); }
+    }
+  }
   else { det.innerHTML = head + `<div class="dbody">${body}</div>`; det.dataset.k = k; det.dataset.img = img; }
 }
 function miniCard(r){
