@@ -110,7 +110,7 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .shelf .rail{padding-top:12px}
 .shelf .shh{margin-top:22px}
 #homeBody>.shelf:first-child .shh{margin-top:10px}
-.pc.sm{flex-basis:150px}.pc.sm .im{border-radius:18px;box-shadow:0 10px 22px var(--sh2)}.pc.sm h3{font-size:14px;margin-top:8px}
+.pc.sm{flex-basis:170px}.pc.sm .im{border-radius:18px;box-shadow:0 10px 22px var(--sh2)}.pc.sm h3{font-size:14px;margin-top:8px}
 .hint{margin:14px 12px 0;max-width:604px;background:var(--s2);border-radius:24px;padding:20px;color:var(--mute);font-size:15px}
 @media(min-width:665px){.hint{margin-inline:auto}}
 .hint b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
@@ -142,16 +142,16 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .li .po,.li h3{cursor:pointer}
 .lhead{display:flex;align-items:baseline;gap:10px;margin-top:6px}.lhead .sub{margin:0;font-size:14px}
 .csep{flex:none;width:1px;background:var(--line);margin:8px 4px}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 8px}
-@media(min-width:560px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 8px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:900px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .gi{text-align:left;display:flex;flex-direction:column}
 .gi .im{position:relative;aspect-ratio:2/3;border-radius:14px;overflow:hidden;background:var(--s2);box-shadow:0 8px 18px var(--sh2)}
 .gi .im img,.gi .im .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .gi .im .pl{position:absolute;left:6px;bottom:6px;width:24px;height:24px;border-radius:7px;object-fit:cover;inset:auto auto 6px 6px;box-shadow:0 2px 6px #0006}
 .gi .im .pl.t{display:grid;place-items:center;background:#000a;color:#fff;font-size:9px;font-weight:700}
 .gi .im .st{position:absolute;right:6px;top:6px;background:#000a;color:#ffc53d;font-size:11px;font-weight:700;padding:3px 7px;border-radius:999px}
-.gi b{font-size:13px;font-weight:600;line-height:1.25;margin:7px 1px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.gi small{font-size:11px;color:var(--mute);margin:2px 1px 0}
+.gi b{font-size:14px;font-weight:600;line-height:1.25;margin:7px 1px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gi small{font-size:12px;color:var(--mute);margin:2px 1px 0}
 .li .po{width:96px;aspect-ratio:2/3;border-radius:18px;overflow:hidden;background:var(--s3);position:relative}
 .li .po img,.li .po .ph{width:100%;height:100%;object-fit:cover;display:block}
 .li h3{font:700 18px/1.15 Inter;letter-spacing:-.02em;margin:2px 0 4px}
@@ -338,7 +338,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261208113057';
+const VERSION = '20261208113258';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 let key = D ? 'demo' : store.get('quevemos.key', '');
