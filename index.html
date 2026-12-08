@@ -338,7 +338,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261208113258';
+const VERSION = '20261208113430';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 let key = D ? 'demo' : store.get('quevemos.key', '');
@@ -1276,21 +1276,21 @@ const COLS = [
     ['Frances Ha', 2012, 'Homenaje directo a la Nouvelle Vague, en blanco y negro.'],
     ['Incendies', 2010, 'El Villeneuve de antes de Hollywood, quizá su mejor película.'],
     ['Zama', 2017, 'Lucrecia Martel: un thriller existencial en la colonia, raro y magnético.']] },
-  { id: 'palma', g: 'prem', title: 'Palmas de Oro', sub: 'Cannes, 2000–2025', blurb: 'Las ganadoras del gran premio de Cannes en lo que va de siglo: del cine social de los Dardenne y Loach al Parásitos de Bong Joon-ho.', items: [
+  { id: 'palma', hidden: true, g: 'prem', title: 'Palmas de Oro', sub: 'Cannes, 2000–2025', blurb: 'Las ganadoras del gran premio de Cannes en lo que va de siglo: del cine social de los Dardenne y Loach al Parásitos de Bong Joon-ho.', items: [
     ['It Was Just an Accident', 2025], ['Anora', 2024], ['Anatomy of a Fall', 2023], ['Triangle of Sadness', 2022], ['Titane', 2021], ['Parasite', 2019], ['Shoplifters', 2018],
     ['The Square', 2017], ['I, Daniel Blake', 2016], ['Dheepan', 2015], ['Winter Sleep', 2014], ['Blue Is the Warmest Color', 2013], ['Amour', 2012], ['The Tree of Life', 2011],
     ['Uncle Boonmee Who Can Recall His Past Lives', 2010], ['The White Ribbon', 2009], ['The Class', 2008], ['4 Months, 3 Weeks and 2 Days', 2007], ['The Wind That Shakes the Barley', 2006],
     ['L\'Enfant', 2005], ['Fahrenheit 9/11', 2004], ['Elephant', 2003], ['The Pianist', 2002], ['The Son\'s Room', 2001], ['Dancer in the Dark', 2000]] },
-  { id: 'leon', g: 'prem', title: 'Leones de Oro', sub: 'Venecia, 2000–2025', blurb: 'El premio mayor de la Mostra: un palmarés que mezcla autores consagrados con descubrimientos de Irán, Rusia o Filipinas.', items: [
+  { id: 'leon', hidden: true, g: 'prem', title: 'Leones de Oro', sub: 'Venecia, 2000–2025', blurb: 'El premio mayor de la Mostra: un palmarés que mezcla autores consagrados con descubrimientos de Irán, Rusia o Filipinas.', items: [
     ['Father Mother Sister Brother', 2025], ['The Room Next Door', 2024], ['Poor Things', 2023], ['All the Beauty and the Bloodshed', 2022], ['Happening', 2021], ['Nomadland', 2020],
     ['Joker', 2019], ['Roma', 2018], ['The Shape of Water', 2017], ['The Woman Who Left', 2016], ['From Afar', 2015], ['A Pigeon Sat on a Branch Reflecting on Existence', 2014],
     ['Pietà', 2012], ['Faust', 2011], ['Somewhere', 2010], ['Lebanon', 2009], ['The Wrestler', 2008], ['Lust, Caution', 2007], ['Still Life', 2006], ['Brokeback Mountain', 2005],
     ['Vera Drake', 2004], ['The Return', 2003], ['The Magdalene Sisters', 2002], ['Monsoon Wedding', 2001], ['The Circle', 2000]] },
-  { id: 'oso', g: 'prem', title: 'Osos de Oro', sub: 'Berlinale, 2002–2025', blurb: 'Berlín premia el cine más político y arriesgado de los tres grandes festivales. Aquí está Alcarràs, Nader y Simin o Taxi Teherán.', items: [
+  { id: 'oso', hidden: true, g: 'prem', title: 'Osos de Oro', sub: 'Berlinale, 2002–2025', blurb: 'Berlín premia el cine más político y arriesgado de los tres grandes festivales. Aquí está Alcarràs, Nader y Simin o Taxi Teherán.', items: [
     ['Dreams', 2024], ['Dahomey', 2024], ['On the Adamant', 2023], ['Alcarràs', 2022], ['Bad Luck Banging or Loony Porn', 2021], ['There Is No Evil', 2020], ['Synonyms', 2019],
     ['Touch Me Not', 2018], ['On Body and Soul', 2017], ['Fire at Sea', 2016], ['Taxi', 2015], ['Black Coal, Thin Ice', 2014], ['Child\'s Pose', 2013], ['Caesar Must Die', 2012],
     ['A Separation', 2011], ['Honey', 2010], ['The Milk of Sorrow', 2009], ['Elite Squad', 2007], ['Tuya\'s Marriage', 2006], ['Grbavica', 2006], ['Head-On', 2004], ['In This World', 2002], ['Spirited Away', 2001], ['Bloody Sunday', 2002]] },
-  { id: 'goya', g: 'prem', title: 'Goya a mejor película', sub: '2004–2025', blurb: 'Dos décadas del premio grande del cine español, de Te doy mis ojos a El 47.', items: [
+  { id: 'goya', hidden: true, g: 'prem', title: 'Goya a mejor película', sub: '2004–2025', blurb: 'Dos décadas del premio grande del cine español, de Te doy mis ojos a El 47.', items: [
     ['El 47', 2024], ['La infiltrada', 2024], ['La sociedad de la nieve', 2023], ['As bestas', 2022], ['El buen patrón', 2021], ['Las niñas', 2020], ['Dolor y gloria', 2019],
     ['Campeones', 2018], ['La librería', 2017], ['Tarde para la ira', 2016], ['Truman', 2015], ['La isla mínima', 2014], ['Vivir es fácil con los ojos cerrados', 2013],
     ['Blancanieves', 2012], ['No habrá paz para los malvados', 2011], ['Pa negre', 2010], ['Celda 211', 2009], ['Camino', 2008], ['La soledad', 2007], ['Volver', 2006],
@@ -1317,15 +1317,15 @@ const COLS = [
     ['Ikiru', 1952], ['The Seventh Seal', 1957], ['Wild Strawberries', 1957], ['L\'Avventura', 1960], ['La Dolce Vita', 1960], ['La Notte', 1961], ['L\'Eclisse', 1962],
     ['Winter Light', 1963], ['8½', 1963], ['The Fire Within', 1963], ['Persona', 1966], ['Solaris', 1972], ['The Passenger', 1975], ['Mirror', 1975], ['Stalker', 1979],
     ['Paris, Texas', 1984], ['Taste of Cherry', 1997], ['Synecdoche, New York', 2008], ['Drive My Car', 2021], ['Perfect Days', 2023]] },
-  { id: 'neo', g: 'tema', title: 'Neorrealismo italiano', sub: '1943–1957', blurb: 'La Italia de la posguerra rodada en la calle y con actores no profesionales: Rossellini, De Sica, Visconti y el primer Fellini.', items: [
+  { id: 'neo', hidden: true, g: 'tema', title: 'Neorrealismo italiano', sub: '1943–1957', blurb: 'La Italia de la posguerra rodada en la calle y con actores no profesionales: Rossellini, De Sica, Visconti y el primer Fellini.', items: [
     ['Ossessione', 1943], ['Rome, Open City', 1945], ['Paisan', 1946], ['Shoeshine', 1946], ['Germany, Year Zero', 1948], ['Bicycle Thieves', 1948], ['La terra trema', 1948],
     ['Bitter Rice', 1949], ['Stromboli', 1950], ['Bellissima', 1951], ['Umberto D.', 1952], ['I Vitelloni', 1953], ['La Strada', 1954], ['Il Tetto', 1956], ['Nights of Cabiria', 1957]] },
   { id: 'best26', g: 'ano', title: 'Lo mejor de 2026', sub: 'según la nota', blurb: 'Las películas de este año mejor valoradas en TMDB, con un mínimo de votos para que la nota signifique algo.', disc: { 'primary_release_year': 2026, 'vote_count.gte': 80, sort_by: 'vote_average.desc', without_genres: '99,10770' } },
   { id: 'best25', g: 'ano', title: 'Lo mejor de 2025', sub: 'según la nota', blurb: 'Lo mejor valorado del año pasado, por si se te escapó algo.', disc: { 'primary_release_year': 2025, 'vote_count.gte': 300, sort_by: 'vote_average.desc', without_genres: '99,10770' } },
-  { id: 'kr', g: 'pais', title: 'Cine coreano', sub: 'del siglo XXI', blurb: 'De Park Chan-wook y Bong Joon-ho a Hong Sang-soo y Lee Chang-dong: la cinematografía más vital de las últimas décadas.', disc: { with_origin_country: 'KR', 'primary_release_date.gte': '2000-01-01', 'vote_count.gte': 250, sort_by: 'vote_average.desc', without_genres: '16,99' } },
-  { id: 'jp', g: 'pais', title: 'Japón clásico', sub: '1945–1975', blurb: 'La edad de oro de Ozu, Kurosawa, Mizoguchi, Naruse y Kobayashi.', disc: { with_origin_country: 'JP', 'primary_release_date.gte': '1945-01-01', 'primary_release_date.lte': '1975-12-31', 'vote_count.gte': 120, sort_by: 'vote_average.desc', without_genres: '16' } },
-  { id: 'ir', g: 'pais', title: 'Cine iraní', sub: 'Kiarostami, Panahi, Farhadi', blurb: 'Un cine que hace mucho con poco y casi siempre bajo censura.', disc: { with_origin_country: 'IR', 'vote_count.gte': 60, sort_by: 'vote_average.desc', without_genres: '99' } },
-  { id: 'ar', g: 'pais', title: 'Cine argentino', sub: 'del siglo XXI', blurb: 'De Lucrecia Martel a Mariano Llinás, pasando por los thrillers de Campanella o Trapero.', disc: { with_origin_country: 'AR', 'primary_release_date.gte': '2000-01-01', 'vote_count.gte': 120, sort_by: 'vote_average.desc', without_genres: '99,16' } }
+  { id: 'kr', hidden: true, g: 'pais', title: 'Cine coreano', sub: 'del siglo XXI', blurb: 'De Park Chan-wook y Bong Joon-ho a Hong Sang-soo y Lee Chang-dong: la cinematografía más vital de las últimas décadas.', disc: { with_origin_country: 'KR', 'primary_release_date.gte': '2000-01-01', 'vote_count.gte': 250, sort_by: 'vote_average.desc', without_genres: '16,99' } },
+  { id: 'jp', hidden: true, g: 'pais', title: 'Japón clásico', sub: '1945–1975', blurb: 'La edad de oro de Ozu, Kurosawa, Mizoguchi, Naruse y Kobayashi.', disc: { with_origin_country: 'JP', 'primary_release_date.gte': '1945-01-01', 'primary_release_date.lte': '1975-12-31', 'vote_count.gte': 120, sort_by: 'vote_average.desc', without_genres: '16' } },
+  { id: 'ir', hidden: true, g: 'pais', title: 'Cine iraní', sub: 'Kiarostami, Panahi, Farhadi', blurb: 'Un cine que hace mucho con poco y casi siempre bajo censura.', disc: { with_origin_country: 'IR', 'vote_count.gte': 60, sort_by: 'vote_average.desc', without_genres: '99' } },
+  { id: 'ar', hidden: true, g: 'pais', title: 'Cine argentino', sub: 'del siglo XXI', blurb: 'De Lucrecia Martel a Mariano Llinás, pasando por los thrillers de Campanella o Trapero.', disc: { with_origin_country: 'AR', 'primary_release_date.gte': '2000-01-01', 'vote_count.gte': 120, sort_by: 'vote_average.desc', without_genres: '99,16' } }
 ];
 let colRes = store.get('quevemos.colres', {});
 const colData = {};
@@ -1369,7 +1369,8 @@ function colRowInner(c){
   return list.length ? list.map(w => colCard(c, w)).join('') : '<div class="m" style="padding:20px 0">Nada con nota 7 o más.</div>';
 }
 function colTiles(){
-  return COLS.map(c => `<section class="shelf${c.claude ? ' claude' : ''}" data-colrow="${c.id}"><div class="shh"><h2>${esc(c.title)}</h2><button class="link" data-col="${c.id}">Ver todo</button></div>${c.claude ? '<div class="in"><button class="askc" data-askclaude>Pedir nuevas a Claude</button></div>' : ''}<div class="rail" id="cr-${c.id}">${colRowInner(c)}</div></section>`).join('');
+  const ORD = ['claude', 'best26', 'best25'], o = c => ORD.includes(c.id) ? ORD.indexOf(c.id) : 9;
+  return COLS.filter(c => !c.hidden).sort((a, b) => o(a) - o(b)).map(c => `<section class="shelf${c.claude ? ' claude' : ''}" data-colrow="${c.id}"><div class="shh"><h2>${esc(c.title)}</h2><button class="link" data-col="${c.id}">Ver todo</button></div>${c.claude ? '<div class="in"><button class="askc" data-askclaude>Pedir nuevas a Claude</button></div>' : ''}<div class="rail" id="cr-${c.id}">${colRowInner(c)}</div></section>`).join('');
 }
 let colObs = null;
 function watchColRows(){
