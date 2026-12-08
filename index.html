@@ -19,9 +19,9 @@
    PICTURE: tall rounded poster cards. COLOUR: warm grey paper, slate sheet, one hot coral accent.
    TYPE: Inter, heavy tight titles. LAYOUT: header with platform circles, sheet, floating dock. */
 :root,:root[data-theme=dark]{color-scheme:dark;--paper:#1a1f22;--pink:#f3f2ef;--pmute:#8d979d;--sheet:#1a1f22;--s2:#2a3135;--s3:#36404a;--ink:#f3f2ef;--mute:#9ba5ab;--acc:#ff6a3d;--fa:#3d7bff;--ok:#5fd39a;
-  --circ:#262d31;--bar:#171b1ee6;--dock:#3a4449d9;--dockb:#ffffff0d;--dockon:#ffffff26;--docki:#c9d0d4;--dockia:#fff;--dlg:#22292d;--det:#1f2629;--why:#9ba5ab;--txt2:#d9dee1;--line:#56636a;--star0:#58646b;--sh:#0005;--sh2:#0004}
+  --circ:#262d31;--bar:#171b1ee6;--dock:#3a4449d9;--dockb:#ffffff0d;--dockon:#ffffff26;--docki:#c9d0d4;--dockia:#fff;--dlg:#22292d;--det:#1f2629;--why:#9ba5ab;--txt2:#d9dee1;--line:#56636a;--star0:#58646b;--sh:#0005;--sh2:#0004;--glass:rgba(34,40,44,.58);--glassb:rgba(255,255,255,.14);--glasshi:rgba(255,255,255,.08)}
 :root[data-theme=light]{color-scheme:light;--paper:#ffffff;--pink:#15181a;--pmute:#6b7378;--sheet:#ffffff;--s2:#f3f3f1;--s3:#e9e9e6;--ink:#15181a;--mute:#6b7378;
-  --circ:#f2f2ef;--bar:#ffffffe6;--dock:#ffffffd9;--dockb:#15181a0a;--dockon:#15181a1a;--docki:#5d666b;--dockia:#15181a;--dlg:#ffffff;--det:#ffffff;--why:#6b7378;--txt2:#3a4145;--line:#c5c9cb;--star0:#c9cdcf;--sh:#0000001f;--sh2:#00000017}
+  --circ:#f2f2ef;--bar:#ffffffe6;--dock:#ffffffd9;--dockb:#15181a0a;--dockon:#15181a1a;--docki:#5d666b;--dockia:#15181a;--dlg:#ffffff;--det:#ffffff;--why:#6b7378;--txt2:#3a4145;--line:#c5c9cb;--star0:#c9cdcf;--sh:#0000001f;--sh2:#00000017;--glass:rgba(255,255,255,.62);--glassb:rgba(255,255,255,.85);--glasshi:rgba(255,255,255,.9)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--sheet)}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;min-height:100vh;overflow-x:clip}
@@ -29,20 +29,20 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;ba
 a{color:inherit;text-decoration:none}
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 [hidden]{display:none!important}
-body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bar);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);z-index:25}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:transparent;backdrop-filter:none;-webkit-backdrop-filter:blur(12px);z-index:25}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-.top{position:sticky;top:0;z-index:15;background:var(--paper);color:var(--pink);padding:calc(env(safe-area-inset-top) + 10px) 0 10px}
-.sbtn{flex:1;height:46px;border-radius:16px;background:var(--s2);color:var(--mute);display:flex;align-items:center;gap:10px;padding:0 14px;font-size:15px;text-align:left;min-width:0}
+.top{position:sticky;top:0;z-index:15;background:linear-gradient(var(--paper) 0,color-mix(in srgb,var(--paper) 70%,transparent) 55%,transparent);color:var(--pink);padding:calc(env(safe-area-inset-top) + 8px) 0 14px;pointer-events:none}.top .bar>*{pointer-events:auto}
+.sbtn{flex:1;height:46px;border-radius:999px;background:var(--glass);backdrop-filter:blur(22px) saturate(1.8);-webkit-backdrop-filter:blur(22px) saturate(1.8);box-shadow:0 8px 24px var(--sh2),inset 0 0 0 .5px var(--glassb),inset 0 1px 0 var(--glasshi);color:var(--mute);display:flex;align-items:center;gap:10px;padding:0 14px;font-size:15px;text-align:left;min-width:0}
 .sbtn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sbtn svg{width:20px;height:20px;flex:none}
 .bar{display:flex;align-items:center;gap:10px;padding:0 12px;max-width:640px;margin:0 auto}
 .brand{flex:1;font:800 22px/1 Inter;letter-spacing:-.03em}
-.circ{width:46px;height:46px;border-radius:50%;background:var(--circ);display:grid;place-items:center;box-shadow:inset 0 1px 0 #ffffff12}
+.circ{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--glass);backdrop-filter:blur(22px) saturate(1.8);-webkit-backdrop-filter:blur(22px) saturate(1.8);box-shadow:0 8px 24px var(--sh2),inset 0 0 0 .5px var(--glassb),inset 0 1px 0 var(--glasshi)}
 .demo{margin:12px 18px 0;max-width:604px;background:#ece8e2;border-radius:14px;padding:8px 12px;font-size:13px;color:var(--pmute)}
 @media(min-width:641px){.demo{margin-inline:auto}}
 .plats{display:flex;gap:8px;overflow-x:auto;padding:18px 18px 22px;scrollbar-width:none;max-width:640px;margin:0 auto}
@@ -70,8 +70,10 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .sub{color:var(--mute);font-size:14px;margin:6px 0 0}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:14px 12px 4px;scrollbar-width:none;max-width:640px;margin:0 auto}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:none;height:40px;padding:0 16px;border-radius:999px;background:var(--s2);color:var(--mute);font-size:14px;font-weight:500}
-.chip.on{background:var(--ink);color:var(--sheet);font-weight:600}
+.chip{flex:none;height:38px;padding:0 15px;border-radius:999px;background:var(--glass);backdrop-filter:blur(22px) saturate(1.8);-webkit-backdrop-filter:blur(22px) saturate(1.8);box-shadow:0 8px 24px var(--sh2),inset 0 0 0 .5px var(--glassb),inset 0 1px 0 var(--glasshi);color:var(--mute);font-size:14px;font-weight:500}
+.chip.on{background:var(--ink);color:var(--sheet);font-weight:600;box-shadow:0 6px 16px var(--sh2)}
+#listFilters{position:sticky;top:calc(env(safe-area-inset-top) + 68px);z-index:14;padding:6px 12px 14px}
+.chip:not(.on){box-shadow:0 2px 8px var(--sh2),inset 0 0 0 .5px var(--glassb),inset 0 1px 0 var(--glasshi)}
 .rail{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 12px 8px;scroll-padding-inline:12px;scrollbar-width:none;max-width:640px;margin:0 auto}
 .rail::-webkit-scrollbar{display:none}
 .pc{flex:0 0 min(68vw,290px);scroll-snap-align:start;text-align:left;display:flex;flex-direction:column;justify-content:flex-start;align-self:flex-start}
@@ -103,7 +105,7 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .htop{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:640px;margin:0 auto 4px;padding:0 12px}
 .h1{font:700 26px/1.1 Inter;letter-spacing:-.03em;margin:0}
 .ptitle{display:flex;align-items:center;gap:12px}.ptitle img{width:40px;height:40px;border-radius:12px}
-.q7{flex:none;height:46px;padding:0 14px;border-radius:999px;background:var(--s2);color:var(--mute);font-size:13px;font-weight:600}
+.q7{flex:none;height:46px;padding:0 14px;border-radius:999px;background:var(--glass);backdrop-filter:blur(22px) saturate(1.8);-webkit-backdrop-filter:blur(22px) saturate(1.8);box-shadow:0 8px 24px var(--sh2),inset 0 0 0 .5px var(--glassb),inset 0 1px 0 var(--glasshi);color:var(--mute);font-size:13px;font-weight:600}
 .q7.on{background:#ffc53d;color:#2a2000}
 .shh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;max-width:640px;margin:34px auto 0;padding:0 12px}
 .shh h2{font:600 17px/1.2 Inter;letter-spacing:-.015em;margin:0;display:flex;align-items:center;gap:8px}.shh h2 img{width:22px;height:22px;border-radius:6px}.shh small{color:var(--mute);font-size:13px;text-align:right}
@@ -175,6 +177,7 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .empty .pill{margin-top:14px}
 </style>
   <section id="v-list">
+    <div id="listRecs"></div>
     <div class="in lhead"><h1 class="big" id="listTitle">Mi lista</h1><span class="sub" id="listSub"></span></div>
     <div class="chips" id="listFilters"></div>
     <div class="in" style="margin-top:14px"><div id="list"></div></div>
@@ -182,8 +185,8 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 </main>
 
 <style>
-.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,calc(env(safe-area-inset-bottom) - 14px));width:min(calc(100% - 28px),460px);display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:8px;border-radius:30px;background:var(--dock);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 20px 40px var(--sh),inset 0 1px 0 #ffffff14;z-index:20}
-.dock button{height:54px;border-radius:22px;display:grid;place-items:center;color:var(--docki);background:var(--dockb)}
+.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,calc(env(safe-area-inset-bottom) - 14px));width:min(calc(100% - 28px),460px);display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:8px;border-radius:32px;background:var(--glass);backdrop-filter:blur(24px) saturate(1.8);-webkit-backdrop-filter:blur(24px) saturate(1.8);box-shadow:0 20px 40px var(--sh),inset 0 1px 0 #ffffff14;z-index:20}
+.dock button{height:52px;border-radius:24px;display:grid;place-items:center;color:var(--docki);background:transparent}
 .dock button.on{background:var(--dockon);color:var(--dockia)}
 .dock .plus{background:var(--ink);color:var(--sheet);box-shadow:0 8px 18px #0005}
 .dock .plus svg{width:26px;height:26px;stroke-width:2.2}
@@ -211,7 +214,9 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .pchips{margin-bottom:14px}.pchips .chip{height:36px;font-size:13px}
 .bds{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.bd{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--s3);color:var(--txt2)}
 .bd.ok{background:var(--ok);color:#0b2a1a}.bd img{width:14px;height:14px;border-radius:4px}
-.askc{height:40px;padding:0 16px;border-radius:999px;background:#d97757;color:#fff;font-weight:600;font-size:14px;margin-top:10px}
+.askc{height:28px;padding:0 11px;border-radius:999px;background:transparent;box-shadow:inset 0 0 0 1px var(--line);color:var(--mute);font-weight:500;font-size:12px;display:inline-flex;align-items:center;gap:5px}.askc svg{width:13px;height:13px}
+.shh .acts2{display:flex;align-items:center;gap:10px;flex:none}.askc.ic{width:28px;padding:0;justify-content:center;font-size:15px}
+.shh h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.shh .link{white-space:nowrap}
 .shelf.claude .rail{padding-top:12px}
 small.note{display:block;color:var(--txt2);font-size:13px;line-height:1.35;margin-top:3px}
 .sk{background:linear-gradient(90deg,var(--s2),var(--s3),var(--s2));background-size:200% 100%;animation:skel 1.2s infinite}.sk2{height:12px;width:70%;border-radius:4px;background:var(--s2);margin-top:10px}
@@ -338,7 +343,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261208113430';
+const VERSION = '20261208113931';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 let key = D ? 'demo' : store.get('quevemos.key', '');
@@ -1091,7 +1096,17 @@ function tag(p, rent){
 }
 const minsOf = i => i.type === 'movie' ? parseInt(i.length) || 0 : 0;
 const canNow = i => (i.prov?.flat || []).some(p => myPlats.some(m => m.id === p.id || m.name === p.name));
+function renderRecs(){
+  const box = $('#listRecs'); if (!box) return;
+  if (ui.view !== 'list') { box.innerHTML = ''; return; }
+  const c = COLS.find(x => x.claude);
+  const restore = railPos(box);
+  box.innerHTML = `<section class="shelf" data-colrow="home-claude"><div class="shh" style="margin-top:4px"><h2>Recomendadas por Claude</h2><div class="acts2"><button class="askc ic" data-askclaude aria-label="Pedir nuevas recomendaciones a Claude">↻</button><button class="link" data-col="${c.id}">Ver todo</button></div></div><div class="rail">${colRowInner(c)}</div></section>`;
+  restore();
+  if (!colData[c.id] && !renderRecs.loading) { renderRecs.loading = true; loadCol(c).then(() => { renderRecs.loading = false; renderRecs(); }); }
+}
 function renderList(){
+  renderRecs();
   if (ui.view !== 'list' && ui.view !== 'seen') return;
   const seenView = ui.view === 'seen', F = ui.lf;
   $('#listTitle').textContent = seenView ? 'Vistas' : 'Mi lista';
@@ -1121,6 +1136,11 @@ function renderList(){
       <b>${esc(i.title)}</b><small>${esc(meta)}</small></button>`;
   }).join('') + '</div>';
 }
+$('#listRecs').addEventListener('click', e => {
+  if (e.target.closest('[data-askclaude]')) { askClaude(); return; }
+  const col = e.target.closest('[data-col]'); if (col) { openCol(col.dataset.col); return; }
+  const cw = e.target.closest('[data-cw]'); if (cw) openColWork(cw.dataset.cc, +cw.dataset.cw);
+});
 $('#listFilters').addEventListener('click', e => {
   const f = e.target.closest('[data-f]'), s = e.target.closest('[data-s]');
   if (f) { const v = f.dataset.f; if (v === 'now') ui.lf.now = !ui.lf.now; else if (v === 'short') ui.lf.short = !ui.lf.short; else ui.lf.type = ui.lf.type === v ? 'all' : v; }
@@ -1370,7 +1390,7 @@ function colRowInner(c){
 }
 function colTiles(){
   const ORD = ['claude', 'best26', 'best25'], o = c => ORD.includes(c.id) ? ORD.indexOf(c.id) : 9;
-  return COLS.filter(c => !c.hidden).sort((a, b) => o(a) - o(b)).map(c => `<section class="shelf${c.claude ? ' claude' : ''}" data-colrow="${c.id}"><div class="shh"><h2>${esc(c.title)}</h2><button class="link" data-col="${c.id}">Ver todo</button></div>${c.claude ? '<div class="in"><button class="askc" data-askclaude>Pedir nuevas a Claude</button></div>' : ''}<div class="rail" id="cr-${c.id}">${colRowInner(c)}</div></section>`).join('');
+  return COLS.filter(c => !c.hidden && !c.claude).sort((a, b) => o(a) - o(b)).map(c => `<section class="shelf${c.claude ? ' claude' : ''}" data-colrow="${c.id}"><div class="shh"><h2>${esc(c.title)}</h2><button class="link" data-col="${c.id}">Ver todo</button></div>${c.claude ? '<div class="in"><button class="askc" data-askclaude>Pedir nuevas a Claude</button></div>' : ''}<div class="rail" id="cr-${c.id}">${colRowInner(c)}</div></section>`).join('');
 }
 let colObs = null;
 function watchColRows(){
@@ -1408,7 +1428,7 @@ function drawCol(){
   if (S.sort === 'year') list.sort((a, b) => (a.release_date || '').localeCompare(b.release_date || ''));
   const nSeen = all.filter(w => own(w)?.seen).length, nPlat = all.filter(w => mineOf(w).length).length;
   const chip = (on, attr, label) => `<button class="chip${on ? ' on' : ''}" ${attr}>${label}</button>`;
-  $('#pres').innerHTML = `<h2 class="ctitle">${esc(c.title)}</h2><p class="cblurb">${esc(c.blurb)}</p>${c.claude ? '<button class="askc" data-askclaude style="margin:0 0 12px">Pedir nuevas a Claude</button>' : ''}
+  $('#pres').innerHTML = `<h2 class="ctitle">${esc(c.title)}</h2><p class="cblurb">${esc(c.blurb)}</p>${c.claude ? '<button class="askc" data-askclaude style="margin:0 0 12px">↻ Pedir nuevas a Claude</button>' : ''}
     <div class="pstats">${S.loading ? 'Cargando…' : [`${all.length} películas`, nSeen && `has visto ${nSeen}`, nPlat && `${nPlat} en tus plataformas`].filter(Boolean).join(' · ')}</div>
     <div class="wrapc pchips">${chip(S.filter === 'all', 'data-cf="all"', 'Todas')}${chip(S.filter === 'plats', 'data-cf="plats"', 'En mis plataformas')}${chip(S.filter === 'miss', 'data-cf="miss"', 'No vistas')}<span class="csep"></span>${c.items ? chip(S.sort === 'list', 'data-cs="list"', 'Orden original') : ''}${chip(S.sort === 'year', 'data-cs="year"', 'Por año')}${chip(S.sort === 'rating', 'data-cs="rating"', 'Mejor nota')}</div>
     ${S.loading ? '' : !list.length ? `<div class="empty">${D && !c.items ? 'En la demo no hay colecciones automáticas.' : 'Nada con este filtro.'}</div>` : list.map(w => {
