@@ -19,9 +19,9 @@
    PICTURE: tall rounded poster cards. COLOUR: warm grey paper, slate sheet, one hot coral accent.
    TYPE: Inter, heavy tight titles. LAYOUT: header with platform circles, sheet, floating dock. */
 :root,:root[data-theme=dark]{color-scheme:dark;--paper:#1a1f22;--pink:#f3f2ef;--pmute:#8d979d;--sheet:#1a1f22;--s2:#2a3135;--s3:#36404a;--ink:#f3f2ef;--mute:#9ba5ab;--acc:#ff6a3d;--fa:#3d7bff;--ok:#5fd39a;
-  --circ:#262d31;--bar:#171b1ee6;--dock:#3a4449d9;--dockb:#ffffff0d;--dockon:#ffffff26;--docki:#c9d0d4;--dockia:#fff;--dlg:#22292d;--det:#1f2629;--why:#9ba5ab;--txt2:#d9dee1;--line:#56636a;--star0:#58646b;--sh:#0005;--sh2:#0004;--glass:rgba(34,40,44,.58);--glassb:rgba(255,255,255,.14);--glasshi:rgba(255,255,255,.08)}
+  --circ:#262d31;--bar:#171b1ee6;--dock:#3a4449d9;--dockb:#ffffff0d;--dockon:#ffffff26;--docki:#c9d0d4;--dockia:#fff;--dlg:#22292d;--det:#1f2629;--why:#9ba5ab;--txt2:#d9dee1;--line:#56636a;--star0:#58646b;--sh:#0005;--sh2:#0004;--glass:rgba(34,40,44,.86);--glassb:rgba(255,255,255,.14);--glasshi:rgba(255,255,255,.08)}
 :root[data-theme=light]{color-scheme:light;--paper:#ffffff;--pink:#15181a;--pmute:#6b7378;--sheet:#ffffff;--s2:#f3f3f1;--s3:#e9e9e6;--ink:#15181a;--mute:#6b7378;
-  --circ:#f2f2ef;--bar:#ffffffe6;--dock:#ffffffd9;--dockb:#15181a0a;--dockon:#15181a1a;--docki:#5d666b;--dockia:#15181a;--dlg:#ffffff;--det:#ffffff;--why:#6b7378;--txt2:#3a4145;--line:#c5c9cb;--star0:#c9cdcf;--sh:#0000001f;--sh2:#00000017;--glass:rgba(255,255,255,.62);--glassb:rgba(255,255,255,.85);--glasshi:rgba(255,255,255,.9)}
+  --circ:#f2f2ef;--bar:#ffffffe6;--dock:#ffffffd9;--dockb:#15181a0a;--dockon:#15181a1a;--docki:#5d666b;--dockia:#15181a;--dlg:#ffffff;--det:#ffffff;--why:#6b7378;--txt2:#3a4145;--line:#c5c9cb;--star0:#c9cdcf;--sh:#0000001f;--sh2:#00000017;--glass:rgba(255,255,255,.88);--glassb:rgba(255,255,255,.85);--glasshi:rgba(255,255,255,.9)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--sheet)}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;min-height:100vh;overflow-x:clip}
@@ -42,6 +42,9 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .sbtn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fbtn{position:relative;flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--ink);background:var(--s3)}.fbtn svg{width:19px;height:19px}
 .fbtn.on{background:var(--ink);color:var(--sheet)}.fbtn.solo{width:46px;height:46px}
+.dhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:2px 0 14px}.dhead b{font-size:15px;line-height:1.35}
+.yrs{display:flex;align-items:center;gap:10px}.yrs input{flex:1;height:46px;border-radius:14px;border:0;background:var(--s3);padding:0 14px;font-size:16px;color:var(--ink);outline:none}
+#flt .dl{position:sticky;bottom:0;background:var(--dlg);padding:12px 0 4px;margin-top:18px}
 .fdot{position:absolute;top:-2px;right:-2px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#ff6a3d;color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center}
 .sbtn svg{width:20px;height:20px;flex:none}
 .bar{display:flex;align-items:center;gap:10px;padding:0 12px;max-width:640px;margin:0 auto}
@@ -182,7 +185,7 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
   <section id="v-list">
     <div id="listRecs"></div>
     <div class="in lhead"><h1 class="big" id="listTitle">Mi lista</h1><span class="sub" id="listSub"></span></div>
-    <div class="chips" id="listFilters"></div>
+    <div class="chips" id="listFilters" hidden></div>
     <div class="in" style="margin-top:14px"><div id="list"></div></div>
   </section>
 </main>
@@ -325,9 +328,9 @@ dialog .chip{background:var(--s3);color:var(--mute)}dialog .chip.on{background:v
 </dialog>
 
 <dialog id="flt">
-  <div class="dh"><span class="grab"></span><h2>Filtros</h2><button class="dx2" data-fx aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="dh"><span class="grab"></span><h2>Buscar con filtros</h2><button class="dx2" data-fx aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div id="fltBody"></div>
-  <div class="dl"><button class="db" data-fclear>Quitar filtros</button><button class="db main" data-fx>Ver resultados</button></div>
+  <div class="dl"><button class="db" data-fclear>Quitar filtros</button><button class="db main" data-fx>Buscar</button></div>
 </dialog>
 <dialog id="det"></dialog>
 
@@ -354,7 +357,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261208114103';
+const VERSION = '20261208114511';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 let key = D ? 'demo' : store.get('quevemos.key', '');
@@ -366,7 +369,7 @@ if (!D && location.hash.startsWith('#clave=')) {
 }
 let myPlats = store.get('quevemos.plats', D ? D.myPlats : []);
 let nope = store.get('quevemos.nope', []);
-const ui = { view: 'list', lf: Object.assign({ now: false, type: 'all', short: false, min: 0 }, store.get('quevemos.filters', {})), sort: 'added', tab: 'foryou', plat: '', type: 'all', q7: store.get('quevemos.q7', false) };
+const ui = { view: 'list', lf: { now: false, type: 'all', short: false, min: 0 }, disc: Object.assign({ on: false, type: 'movie', genres: [], from: '', to: '', min: 0, mine: false, country: '', sort: 'rating' }, store.get('quevemos.disc', {}), { on: false }), sort: 'added', tab: 'foryou', plat: '', type: 'all', q7: store.get('quevemos.q7', false) };
 
 const ICON = {
   x: '<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
@@ -478,7 +481,7 @@ applyTheme();
 /* ---------- Buscador a pantalla completa ---------- */
 let sTimer, lastRes = [], prevRes = null, personName = '', sugg = null;
 function openSearch(q = ''){
-  $('#srch').hidden = false; $('#q').value = q; $('#qClear').hidden = !q; prevRes = null; personName = ''; person = null;
+  $('#srch').hidden = false; $('#q').value = q; $('#qClear').hidden = !q; prevRes = null; personName = ''; person = null; ui.disc.on = false;
   if (q) search(q); else $('#sres').innerHTML = '<div class="empty">Busca una película, una serie o a alguien: un director, una actriz…</div>';
   // En iPhone el teclado solo sube si el foco se da en el mismo toque, sin esperas
   try { $('#q').focus({ preventScroll: true }); } catch { $('#q').focus(); }
@@ -488,11 +491,12 @@ $('#sClose').onclick = closeSearch;
 const syncClear = () => { $('#qClear').hidden = !$('#q').value; };
 $('#qClear').addEventListener('click', () => {
   const q = $('#q'); q.value = ''; syncClear(); clearTimeout(sTimer);
-  prevRes = null; personName = ''; person = null; sugg = null; lastRes = [];
+  prevRes = null; personName = ''; person = null; sugg = null; lastRes = []; ui.disc.on = false;
   $('#sres').innerHTML = '<div class="empty">Busca una película, una serie o a alguien: un director, una actriz…</div>';
   q.focus();
 });
 $('#q').addEventListener('input', e => {
+  ui.disc.on = false;
   syncClear();
   clearTimeout(sTimer); prevRes = null; personName = ''; person = null; sugg = null;
   const v = e.target.value.trim();
@@ -661,11 +665,19 @@ function drawResults(){
   try { drawResultsInner(); } finally { lastRes = allRes; }
 }
 function drawResultsInner(){
+  if (ui.disc.on) {
+    const head = `<div class="dhead"><b>${esc(discSummary())}</b><button class="link" data-go="filters">Editar</button></div>`;
+    $('#sres').innerHTML = head + (lastRes.length ? lastRes.map(resRow).join('') + (discMore ? '<div style="text-align:center;margin:14px 0"><button class="pill" data-dmore>Cargar más</button></div>' : '') : '<div class="empty">Nada con estos filtros. Prueba a quitar alguno.</div>');
+    return;
+  }
   let head = personName ? `<div class="row" style="background:none;padding:4px 0 10px"><button class="link" data-back>← Volver</button><b style="margin-left:6px">${esc(personName)}</b></div>` : '';
   if (!personName && sugg && sugg.alts.length) head = `<div class="sug"><span>${sugg.none ? `No encontré «${esc(sugg.q)}». ¿Buscabas…?` : '¿Quisiste decir…?'}</span>
     <div class="wrapc">${sugg.alts.map(a => `<button class="chip" data-alt="${esc(a)}">${esc(a)}</button>`).join('')}</div></div>`;
   if (!lastRes.length) { $('#sres').innerHTML = head + '<div class="empty">Sin resultados.</div>'; return; }
-  $('#sres').innerHTML = head + lastRes.map(x => {
+  $('#sres').innerHTML = head + lastRes.map(resRow).join('');
+}
+function resRow(x){
+  {
     if (x.media_type === 'person') {
       const kf = (x.known_for || []).map(k => k.title || k.name).filter(Boolean).slice(0, 2).join(', ');
       const img = x.profile_path ? `<img src="${IMG}w185${esc(x.profile_path)}" alt="">` : `<div class="ph" style="background:${tint(x.name)}"></div>`;
@@ -680,9 +692,10 @@ function drawResultsInner(){
     return `<div class="row" data-t="${x.media_type}" data-id="${x.id}"><div class="th">${poster(x.poster_path, t, 'w92')}</div>
       <div><b>${esc(t)}</b><small>${esc(sub)}</small></div>
       <span class="ab${has ? ' on' : ''}">${has ? 'En tu lista' : '+ Añadir'}</span></div>`;
-  }).join('');
+  }
 }
 $('#sres').addEventListener('click', async e => {
+  if (e.target.closest('[data-dmore]')) { if (!discLoading) { e.target.closest('[data-dmore]').textContent = 'Cargando…'; runDiscover(discPage + 1); } return; }
   const al = e.target.closest('[data-alt]'); if (al) { $('#q').value = al.dataset.alt; $('#qClear').hidden = false; sugg = null; search(al.dataset.alt); return; }
   if (e.target.closest('[data-back]')) { lastRes = prevRes || []; prevRes = null; personName = ''; person = null; drawResults(); return; }
   const pf = e.target.closest('[data-pf]'), ps = e.target.closest('[data-ps]');
@@ -1549,30 +1562,92 @@ backSwipe($('#srch'), el => {
 
 
 /* ---------- Filtros (globales: Mi lista, Explorar y buscador) ---------- */
+const GEN = {
+  movie: [[53, 'Suspense'], [80, 'Crimen'], [18, 'Drama'], [27, 'Terror'], [35, 'Comedia'], [9648, 'Misterio'], [878, 'Ciencia ficción'], [10749, 'Romance'],
+    [28, 'Acción'], [12, 'Aventura'], [14, 'Fantasía'], [36, 'Historia'], [10752, 'Bélica'], [37, 'Western'], [16, 'Animación'], [99, 'Documental'], [10402, 'Música'], [10751, 'Familia']],
+  tv: [[18, 'Drama'], [80, 'Crimen'], [9648, 'Misterio'], [35, 'Comedia'], [10765, 'Ciencia ficción y fantasía'], [10759, 'Acción y aventura'], [10768, 'Bélica y política'],
+    [99, 'Documental'], [16, 'Animación'], [37, 'Western'], [10751, 'Familia']]
+};
+const COUNTRIES = [['', 'Cualquiera'], ['ES', 'España'], ['US', 'EE. UU.'], ['FR', 'Francia'], ['IT', 'Italia'], ['GB', 'Reino Unido'], ['DE', 'Alemania'], ['DK', 'Dinamarca'], ['SE', 'Suecia'],
+  ['JP', 'Japón'], ['KR', 'Corea del Sur'], ['CN', 'China'], ['IR', 'Irán'], ['MX', 'México'], ['AR', 'Argentina']];
+const DECADES = [['2020', '2029', '2020s'], ['2010', '2019', '2010s'], ['2000', '2009', '2000s'], ['1990', '1999', '90s'], ['1980', '1989', '80s'], ['1970', '1979', '70s'], ['1950', '1969', '50s–60s'], ['1900', '1949', 'Antes de 1950']];
+function discCount(){ const d = ui.disc; return d.genres.length + !!(d.from || d.to) + !!d.min + !!d.mine + !!d.country; }
 function saveFilters(){
-  store.set('quevemos.filters', ui.lf);
-  const n = (ui.lf.type !== 'all') + !!ui.lf.now + !!ui.lf.short + !!ui.lf.min;
+  store.set('quevemos.disc', { ...ui.disc, on: false });
+  const n = discCount();
   $$('.fdot').forEach(d => { d.hidden = !n; d.textContent = n || ''; });
   $$('.fbtn').forEach(b => b.classList.toggle('on', !!n));
 }
+function discSummary(){
+  const d = ui.disc, gl = GEN[d.type];
+  const yr = d.from && d.to ? (d.from === d.to ? d.from : `${d.from}–${d.to}`) : d.from ? 'desde ' + d.from : d.to ? 'hasta ' + d.to : '';
+  return [d.type === 'movie' ? 'Películas' : 'Series', d.genres.map(g => (gl.find(x => x[0] === g) || [, ''])[1]).filter(Boolean).join(' o '), yr,
+    d.min && '★ ' + d.min + '+', d.country && COUNTRIES.find(c => c[0] === d.country)?.[1], d.mine && 'en mis plataformas',
+    { rating: 'mejor nota', popular: 'más populares', recent: 'más recientes' }[d.sort]].filter(Boolean).join(' · ');
+}
 function drawFilters(){
-  const F = ui.lf, chip = (on, attr, label) => `<button class="chip${on ? ' on' : ''}" ${attr}>${label}</button>`;
-  $('#fltBody').innerHTML = `<h4>Qué buscas</h4><div class="wrapc">${chip(F.type === 'all', 'data-ft="all"', 'Todo')}${chip(F.type === 'movie', 'data-ft="movie"', 'Películas')}${chip(F.type === 'tv', 'data-ft="tv"', 'Series')}</div>
-    <h4>Nota mínima</h4><div class="wrapc">${[0, 6, 7, 7.5, 8].map(v => chip(F.min === v, `data-fm="${v}"`, v ? '★ ' + v + '+' : 'Cualquiera')).join('')}</div>
-    <h4>Dónde y cuánto</h4><div class="wrapc">${chip(F.now, 'data-fn', 'Solo en mis plataformas')}${chip(F.short, 'data-fs', 'Menos de 2 h')}</div>
-    <p style="margin-top:16px">Se aplican a Mi lista, a Explorar y al buscador.</p>`;
+  const d = ui.disc, chip = (on, attr, label) => `<button class="chip${on ? ' on' : ''}" ${attr}>${label}</button>`;
+  $('#fltBody').innerHTML = `
+    <div class="wrapc">${chip(d.type === 'movie', 'data-ft="movie"', 'Películas')}${chip(d.type === 'tv', 'data-ft="tv"', 'Series')}</div>
+    <h4>Género</h4><div class="wrapc">${GEN[d.type].map(([id, n]) => chip(d.genres.includes(id), `data-fg="${id}"`, esc(n))).join('')}</div>
+    <h4>Año</h4><div class="yrs"><input type="number" inputmode="numeric" id="fFrom" placeholder="Desde" min="1900" max="2030" value="${esc(d.from)}"><span>–</span><input type="number" inputmode="numeric" id="fTo" placeholder="Hasta" min="1900" max="2030" value="${esc(d.to)}"></div>
+    <div class="wrapc" style="margin-top:8px">${DECADES.map(([a, b, n]) => chip(d.from === a && d.to === b, `data-fd="${a}-${b}"`, n)).join('')}</div>
+    <h4>Nota mínima</h4><div class="wrapc">${[0, 6, 7, 7.5, 8].map(v => chip(d.min === v, `data-fm="${v}"`, v ? '★ ' + v + '+' : 'Cualquiera')).join('')}</div>
+    <h4>País</h4><div class="wrapc">${COUNTRIES.map(([c, n]) => chip(d.country === c, `data-fc="${c}"`, n)).join('')}</div>
+    <h4>Dónde</h4><div class="wrapc">${chip(!d.mine, 'data-fw="0"', 'En cualquier sitio')}${chip(d.mine, 'data-fw="1"', 'Solo en mis plataformas')}</div>
+    <h4>Ordenar por</h4><div class="wrapc">${chip(d.sort === 'rating', 'data-fo="rating"', 'Mejor nota')}${chip(d.sort === 'popular', 'data-fo="popular"', 'Más populares')}${chip(d.sort === 'recent', 'data-fo="recent"', 'Más recientes')}</div>`;
 }
 function openFilters(){ drawFilters(); if (!$('#flt').open) $('#flt').showModal(); }
+const readYears = () => { const f = $('#fFrom'), t = $('#fTo'); if (!f) return; ui.disc.from = (f.value || '').trim(); ui.disc.to = (t.value || '').trim(); };
+$('#flt').addEventListener('input', e => { if (e.target.id === 'fFrom' || e.target.id === 'fTo') { readYears(); saveFilters(); } });
 $('#flt').addEventListener('click', e => {
-  if (e.target === $('#flt') || e.target.closest('[data-fx]')) { $('#flt').close(); return; }
-  const F = ui.lf, t = e.target.closest('[data-ft]'), m = e.target.closest('[data-fm]');
-  if (t) F.type = t.dataset.ft;
-  if (m) F.min = +m.dataset.fm;
-  if (e.target.closest('[data-fn]')) F.now = !F.now;
-  if (e.target.closest('[data-fs]')) F.short = !F.short;
-  if (e.target.closest('[data-fclear]')) Object.assign(F, { type: 'all', now: false, short: false, min: 0 });
-  saveFilters(); drawFilters(); render(); if (!$('#srch').hidden) drawResults();
+  if (e.target === $('#flt') || e.target.closest('[data-fx]:not(.main)')) { readYears(); $('#flt').close(); return; }
+  if (e.target.closest('.db.main[data-fx]')) { readYears(); $('#flt').close(); runDiscover(1); return; }
+  const d = ui.disc, q = s => e.target.closest(s);
+  if (q('[data-ft]')) { const t = q('[data-ft]').dataset.ft; if (t !== d.type) { d.type = t; d.genres = []; } }
+  if (q('[data-fg]')) { const g = +q('[data-fg]').dataset.fg; d.genres = d.genres.includes(g) ? d.genres.filter(x => x !== g) : [...d.genres, g]; }
+  if (q('[data-fd]')) { const [a, b] = q('[data-fd]').dataset.fd.split('-'); if (d.from === a && d.to === b) { d.from = ''; d.to = ''; } else { d.from = a; d.to = b; } }
+  if (q('[data-fm]')) d.min = +q('[data-fm]').dataset.fm;
+  if (q('[data-fc]')) d.country = q('[data-fc]').dataset.fc;
+  if (q('[data-fw]')) d.mine = q('[data-fw]').dataset.fw === '1';
+  if (q('[data-fo]')) d.sort = q('[data-fo]').dataset.fo;
+  if (q('[data-fclear]')) Object.assign(d, { genres: [], from: '', to: '', min: 0, mine: false, country: '', sort: 'rating' });
+  if (q('[data-ft],[data-fg],[data-fd],[data-fm],[data-fc],[data-fw],[data-fo],[data-fclear]')) { readYears(); saveFilters(); const st = $('#flt').scrollTop; drawFilters(); $('#flt').scrollTop = st; }
 });
+let discPage = 1, discMore = false, discLoading = false;
+async function runDiscover(page){
+  const d = ui.disc; d.on = true; discLoading = true;
+  $('#srch').hidden = false; $('#q').value = ''; $('#qClear').hidden = true; person = null; personName = ''; prevRes = null; sugg = null;
+  if (page === 1) { lastRes = []; $('#sres').innerHTML = `<div class="dhead"><b>${esc(discSummary())}</b></div><div class="empty">Buscando…</div>`; $('#sres').scrollTop = 0; }
+  try {
+    let res = [], total = 1;
+    if (D) {
+      const gl = GEN[d.type];
+      res = D.catalog.filter(c => c.type === d.type && (!d.genres.length || c.genres.some(n => d.genres.some(g => (gl.find(x => x[0] === g) || [])[1] === n)))
+        && (!d.from || +c.year >= +d.from) && (!d.to || +c.year <= +d.to) && (!d.min || c.rating >= d.min))
+        .map(c => ({ media_type: c.type, id: c.id, title: c.title, release_date: c.year, poster_path: '', vote_average: c.rating }));
+    } else {
+      const mv = d.type === 'movie', dk = mv ? 'primary_release_date' : 'first_air_date';
+      const p = { page, without_genres: mv ? '10770' : '10767,10763,10764,10766' };
+      if (d.genres.length) p.with_genres = d.genres.join('|');
+      if (d.from) p[dk + '.gte'] = d.from + '-01-01';
+      p[dk + '.lte'] = d.to ? d.to + '-12-31' : daysAgo(0);
+      if (d.min) p['vote_average.gte'] = d.min;
+      if (d.country) p.with_origin_country = d.country;
+      if (d.mine && myPlats.length) Object.assign(p, { watch_region: REGION, with_watch_monetization_types: 'flatrate', with_watch_providers: myPlats.map(x => x.id).join('|') });
+      p.sort_by = d.sort === 'popular' ? 'popularity.desc' : d.sort === 'recent' ? dk + '.desc' : 'vote_average.desc';
+      const span = d.from && d.to ? (+d.to - +d.from + 1) : 30;
+      p['vote_count.gte'] = d.sort === 'recent' ? 5 : (mv ? (span <= 2 ? 60 : 200) : (span <= 2 ? 20 : 80)) * (d.country && d.country !== 'US' ? 0.4 : 1) | 0;
+      const r = await tmdb(`/discover/${d.type}`, p);
+      res = (r.results || []).map(x => ({ ...x, media_type: d.type })); total = r.total_pages || 1;
+    }
+    const seen = new Set(lastRes.map(x => x.id));
+    lastRes = page === 1 ? res : [...lastRes, ...res.filter(x => !seen.has(x.id))];
+    discPage = page; discMore = !D && page < Math.min(total, 20);
+  } catch (e) { toast(e.message); }
+  discLoading = false;
+  drawResults();
+}
 sheetSwipe($('#flt'));
 
 /* ---------- Navegación ---------- */
