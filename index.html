@@ -354,7 +354,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261208114042';
+const VERSION = '20261208114103';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 let key = D ? 'demo' : store.get('quevemos.key', '');
@@ -968,7 +968,7 @@ function drawDetail(){
   const votes = f?.votes ? ` (${f.votes.toLocaleString('es-ES')} votos)` : '';
   const meta = [c.type === 'movie' ? 'Película' : 'Serie', f?.year || c.year, f && (c.type === 'movie' ? hm(f.runtime) : f.seasons && `${f.seasons} temporada${f.seasons > 1 ? 's' : ''}`)].filter(Boolean).join(' · ');
   const bd = c.backdrop || f?.backdrop, pst = c.poster || f?.poster;
-  const img = bd ? `<img src="${IMG}w780${esc(bd)}" alt="">` : pst ? `<img src="${IMG}w500${esc(pst)}" alt="" style="object-position:center 20%">` : ph(c.title);
+  const img = bd ? `<img src="${IMG}w1280${esc(bd)}" alt="" decoding="async">` : pst ? `<img src="${IMG}w780${esc(pst)}" alt="" style="object-position:center 20%" decoding="async">` : ph(c.title);
   const platList = f ? (f.prov?.flat || []) : own ? (own.prov?.flat || []) : (c.plats || []).map(n => myPlats.find(p => p.name === n) || { name: n });
   const rent = f && !platList.length ? (f.prov?.rent || []).slice(0, 4) : [];
   const plats = platList.map(p => tag(p)).join('') + (rent.length ? '<span class="m">Alquiler o compra:</span>' + rent.map(p => tag(p, true)).join('') : '');
