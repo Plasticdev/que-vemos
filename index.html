@@ -35,8 +35,8 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
    iOS 26 difumina la franja bajo la hora y alarga ese efecto sobre cualquier barra pegada arriba;
    al no haber barra pegada, solo difumina su franja y la cápsula queda nítida. */
 .top{position:relative!important;background:transparent!important;box-shadow:none!important;height:calc(env(safe-area-inset-top) + 8px);padding:0!important}
-#homeHero>.shelf:first-child .shh,#v-list .lhead{margin-top:14px!important;padding-right:66px}
-.top .bar{position:fixed;z-index:15;top:calc(env(safe-area-inset-top) + 8px);right:12px;left:auto;width:auto;margin:0;padding:0!important}
+#homeHero>.shelf:first-child .shh,#v-list .lhead{margin-top:28px!important;padding-right:66px}
+.top .bar{position:fixed;z-index:15;top:calc(env(safe-area-inset-top) + 22px);right:12px;left:auto;width:auto;margin:0;padding:0!important}
 .fsearch{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--paper);color:var(--ink);box-shadow:0 6px 20px rgba(0,0,0,.16),0 0 0 .5px rgba(0,0,0,.07)}.fsearch svg{width:21px;height:21px;stroke-width:2.1}
 html[data-theme=dark] .fsearch{background:#2a3135;box-shadow:0 6px 20px rgba(0,0,0,.45),0 0 0 .5px rgba(255,255,255,.08)}
 .sbtn{background:var(--paper)!important;box-shadow:0 6px 22px rgba(0,0,0,.13),0 0 0 .5px rgba(0,0,0,.07)!important}
@@ -372,7 +372,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261208120115';
+const VERSION = '20261208120336';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 let key = D ? 'demo' : store.get('quevemos.key', '');
