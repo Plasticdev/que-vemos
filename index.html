@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#171b1e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Qué vemos">
@@ -396,7 +395,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261208120809';
+const VERSION = '20261208122720';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 let key = D ? 'demo' : store.get('quevemos.key', '');
@@ -510,7 +509,6 @@ const mq = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme(){
   const t = theme === 'auto' ? (mq.matches ? 'dark' : 'light') : theme;
   document.documentElement.dataset.theme = t;
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', t === 'dark' ? '#171b1e' : '#ffffff');
   $$('#themePick .chip').forEach(b => b.classList.toggle('on', b.dataset.th === theme));
 }
 mq.addEventListener?.('change', () => { if (theme === 'auto') applyTheme(); });
