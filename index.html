@@ -272,6 +272,12 @@ small.note{display:block;color:var(--txt2);font-size:13px;line-height:1.35;margi
 #det.closing[open]::backdrop,#dlg.closing[open]::backdrop,#acc.closing[open]::backdrop,#flt.closing[open]::backdrop{animation:fadeOut var(--cd,.42s) ease forwards}
 #det .dimg img,#det .dimg .ph.swap{opacity:0;transition:opacity .6s ease}#det .dimg img.ld,#det .dimg .ph.ld{opacity:1}
 #det.intro .dimg img,#det.intro .dimg .ph{animation:heroIn 1.1s cubic-bezier(.16,1,.3,1) both}
+@keyframes px{from{translate:0 0;scale:1}to{translate:0 216px;scale:1.16}}
+@supports (animation-timeline:scroll()){
+#det{scroll-timeline:--dsc block}
+#det .dimg img,#det .dimg .ph{animation:px linear both;animation-timeline:--dsc;animation-range:0px 480px}
+#det.intro .dimg img,#det.intro .dimg .ph{animation:heroIn 1.1s cubic-bezier(.16,1,.3,1) both,px linear both;animation-timeline:auto,--dsc;animation-range:normal,0px 480px}
+}
 #det.intro .dbody{animation:bodyIn .8s .1s cubic-bezier(.16,1,.3,1) both}
 #det.wait .dbody{opacity:0;animation:none!important}
 #det .dbody.fresh{animation:bodyIn .75s cubic-bezier(.16,1,.3,1) both!important}
@@ -402,7 +408,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261208125653';
+const VERSION = '20261208125909';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 let key = D ? 'demo' : store.get('quevemos.key', '');
@@ -1005,7 +1011,7 @@ async function similarFor(d, type, people){
   const recs = [...fromKw, ...fromRec].sort((a, b) => fit(b) - fit(a)).slice(0, 12).map(x => toCard(x, type));
   return { recs, byDir, dirName: people[0]?.name || '' };
 }
-(() => { let raf = 0; const det = document.getElementById('det'); det.addEventListener('scroll', () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const y = Math.max(0, det.scrollTop), tf = `translate3d(0,${(y * .45).toFixed(1)}px,0) scale(${(1 + Math.min(y, 400) * .0004).toFixed(3)})`; det.querySelectorAll('.dimg img, .dimg .ph').forEach(im => im.style.transform = tf); }); }, { passive: true }); })();
+(() => { if (CSS.supports?.('animation-timeline', 'scroll()')) return; let raf = 0; const det = document.getElementById('det'); det.addEventListener('scroll', () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const y = Math.max(0, det.scrollTop), tf = `translate3d(0,${(y * .45).toFixed(1)}px,0) scale(${(1 + Math.min(y, 400) * .0004).toFixed(3)})`; det.querySelectorAll('.dimg img, .dimg .ph').forEach(im => im.style.transform = tf); }); }, { passive: true }); })();
 function openDetail(k, obj){
   const c = obj || lastPool.get(k); if (!c) return;
   const det = $('#det');
