@@ -308,8 +308,13 @@ small.note{display:block;color:var(--txt2);font-size:13px;line-height:1.35;margi
 #det .info{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:0;font-size:14px}#det .info dt{color:var(--mute)}#det .info dd{margin:0;color:var(--ink)}
 #det .rail.mini{margin:0 -22px;padding:0 22px 4px;max-width:none;scroll-padding-inline:22px}#det .rail.mini .pc.sm{flex-basis:108px}
 #det .tags{margin:12px 0 0}
-#det .dact{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
-#det .dact a,#det .dact button{height:46px;padding:0 12px;border-radius:999px;font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:6px;background:var(--s3);color:var(--ink)}
+#det .dact{display:flex;gap:10px;margin-top:22px;align-items:center}
+#det .dact a,#det .dact button{height:54px;padding:0 22px;border-radius:999px;font-weight:600;font-size:16px;letter-spacing:-.01em;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--s3);color:var(--ink);transition:transform .25s cubic-bezier(.32,.72,0,1),opacity .2s;-webkit-tap-highlight-color:transparent}
+#det .dact a:active,#det .dact button:active{transform:scale(.94)}
+#det .dact .w{flex:1;min-width:0;white-space:nowrap}#det .dact .w svg{width:20px;height:20px}
+#det .dact .ib{flex:0 0 54px;width:54px;padding:0}#det .dact .ib svg{width:22px;height:22px}
+#det .dact .yt{background:#ff2d2d;color:#fff}#det .dact .yt svg{margin-left:2px}
+#det .dact .f{font:800 16px/1 Inter;letter-spacing:-.03em}
 #det .dact .w{background:var(--ink);color:var(--sheet)}#det .dact .w.done{background:var(--ok);color:#0b2a1a}
 #det .dact .f{background:var(--fa);color:#fff}
 dialog{background:var(--dlg);color:var(--ink);border:0;border-radius:30px;width:min(92vw,480px);padding:24px;box-shadow:0 30px 60px #0007}
@@ -408,7 +413,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261208130009';
+const VERSION = '20261208130309';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 let key = D ? 'demo' : store.get('quevemos.key', '');
@@ -1069,10 +1074,10 @@ function drawDetail(){
       ${reason ? `<div class="why">${esc(reason)}</div>` : ''}
       <div class="dact">
         ${act}
-        ${trailers[k] ? `<a href="${esc(trailers[k])}" target="_blank" rel="noopener">▶ Tráiler</a>` : ''}
-        <a class="f" href="${esc(fa || faSearch(c))}" target="_blank" rel="noopener">FilmAffinity</a>
-        ${own && !fa ? '<button data-d="fapaste">Pegar enlace FA</button>' : ''}
-        ${own ? `<button data-d="del">Quitar</button>` : lastPool.has(k) ? '<button data-d="nope">No me interesa</button>' : ''}
+        ${trailers[k] ? `<a class="ib yt" href="${esc(trailers[k])}" target="_blank" rel="noopener" aria-label="Ver tráiler"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></a>` : ''}
+        <a class="ib f" href="${esc(fa || faSearch(c))}" target="_blank" rel="noopener" aria-label="FilmAffinity">FA</a>
+        ${own && !fa ? `<button class="ib" data-d="fapaste" aria-label="Pegar enlace de FilmAffinity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></button>` : ''}
+        ${own ? `<button class="ib" data-d="del" aria-label="Quitar de mi lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>` : lastPool.has(k) ? `<button class="ib" data-d="nope" aria-label="No me interesa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg></button>` : ''}
       </div>
       ${stars}
       ${plats ? `<h4>Dónde verla</h4><div class="tags">${plats}</div>` : f ? '<h4>Dónde verla</h4><div class="m">No está en plataformas en España ahora mismo</div>' : ''}
