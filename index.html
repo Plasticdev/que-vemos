@@ -77,7 +77,8 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .chips{display:flex;gap:8px;overflow-x:auto;padding:14px 12px 4px;scrollbar-width:none;max-width:640px;margin:0 auto}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;height:38px;padding:0 15px;border-radius:999px;background:var(--glass);backdrop-filter:blur(22px) saturate(1.8);-webkit-backdrop-filter:blur(22px) saturate(1.8);box-shadow:0 8px 24px var(--sh2),inset 0 0 0 .5px var(--glassb),inset 0 1px 0 var(--glasshi);color:var(--mute);font-size:14px;font-weight:500}
-.chip.on{background:var(--ink);color:var(--sheet);font-weight:600;box-shadow:0 6px 16px var(--sh2)}
+.chip.on{background:var(--ink);color:var(--sheet);font-weight:600}
+.chip,.chip.on,.chip:not(.on){box-shadow:none!important}
 #listFilters{position:sticky;top:calc(env(safe-area-inset-top) + 68px);z-index:14;padding:6px 12px 14px}
 .chip:not(.on){box-shadow:0 2px 8px var(--sh2),inset 0 0 0 .5px var(--glassb),inset 0 1px 0 var(--glasshi)}
 .rail{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 12px 8px;scroll-padding-inline:12px;scrollbar-width:none;max-width:640px;margin:0 auto}
@@ -357,7 +358,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261208114549';
+const VERSION = '20261208114621';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 let key = D ? 'demo' : store.get('quevemos.key', '');
