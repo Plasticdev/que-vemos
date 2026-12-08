@@ -266,8 +266,9 @@ small.note{display:block;color:var(--txt2);font-size:13px;line-height:1.35;margi
 .grab{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:42px;height:5px;border-radius:3px;background:#ffffffb3;z-index:3;pointer-events:none}
 #dlg .grab{background:var(--line);top:8px}
 .srch{transition:none}
-#det{margin:auto auto 0;width:100%;max-width:640px;max-height:calc(100vh - env(safe-area-inset-top) - 10px);max-height:calc(100dvh - env(safe-area-inset-top) - 10px);height:calc(100dvh - env(safe-area-inset-top) - 10px);border-radius:30px 30px 0 0;padding:0;overflow:auto;background:var(--det);color:var(--ink)}
-#det .dimg{position:relative;height:min(56vh,480px);background:var(--s2)}
+#det{margin:auto auto 0;width:100%;max-width:640px;max-height:calc(100vh - env(safe-area-inset-top) - 34px);max-height:calc(100dvh - env(safe-area-inset-top) - 34px);height:calc(100dvh - env(safe-area-inset-top) - 34px);border-radius:30px 30px 0 0;padding:0;overflow:auto;background:var(--det);color:var(--ink)}
+#det .dimg{position:relative;height:min(56vh,480px);background:var(--s2);overflow:hidden;border-radius:30px 30px 0 0}
+#det .dimg img,#det .dimg .ph{will-change:transform;transform-origin:50% 100%}
 #det .dimg img,#det .dimg .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #det .dimg::after{content:"";position:absolute;inset:40% 0 -2px;background:linear-gradient(transparent,var(--det))}
 #det .dx{position:absolute;top:14px;right:14px;z-index:2;width:40px;height:40px;border-radius:50%;background:#0008;color:#fff;display:grid;place-items:center}
@@ -389,7 +390,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261208123342';
+const VERSION = '20261208123452';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 let key = D ? 'demo' : store.get('quevemos.key', '');
@@ -992,6 +993,7 @@ async function similarFor(d, type, people){
   const recs = [...fromKw, ...fromRec].sort((a, b) => fit(b) - fit(a)).slice(0, 12).map(x => toCard(x, type));
   return { recs, byDir, dirName: people[0]?.name || '' };
 }
+(() => { let raf = 0; const det = document.getElementById('det'); det.addEventListener('scroll', () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const y = Math.max(0, det.scrollTop), im = det.querySelector('.dimg img, .dimg .ph'); if (im) im.style.transform = `translate3d(0,${(y * .45).toFixed(1)}px,0) scale(${(1 + Math.min(y, 400) * .0004).toFixed(3)})`; }); }, { passive: true }); })();
 function openDetail(k, obj){
   const c = obj || lastPool.get(k); if (!c) return;
   detKey = k; detObj = c; drawDetail();
