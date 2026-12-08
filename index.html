@@ -34,8 +34,8 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 /* Buscador: cápsula flotante independiente, separada del borde superior.
    iOS 26 difumina la franja bajo la hora y alarga ese efecto sobre cualquier barra pegada arriba;
    al no haber barra pegada, solo difumina su franja y la cápsula queda nítida. */
-.top{position:relative!important;background:transparent!important;box-shadow:none!important;height:calc(env(safe-area-inset-top) + 66px);padding:0!important}
-.top .bar{position:fixed;z-index:15;top:calc(env(safe-area-inset-top) + 10px);left:12px;right:12px;max-width:616px;margin:0 auto;padding:0!important}
+.top{position:relative!important;background:transparent!important;box-shadow:none!important;height:calc(env(safe-area-inset-top) + 6px);padding:0!important}
+.top .bar{position:fixed;z-index:21;bottom:calc(max(12px,calc(env(safe-area-inset-bottom) - 14px)) + 78px);left:50%;transform:translateX(-50%);width:min(calc(100% - 28px),460px);margin:0;padding:0!important}
 .sbtn{background:var(--paper)!important;box-shadow:0 6px 22px rgba(0,0,0,.13),0 0 0 .5px rgba(0,0,0,.07)!important}
 html[data-theme=dark] .sbtn{background:#2a3135!important;box-shadow:0 6px 22px rgba(0,0,0,.4),0 0 0 .5px rgba(255,255,255,.08)!important}
 .fbtn:not(.on){background:var(--s2)}
@@ -80,7 +80,8 @@ body::before{display:block;height:calc(env(safe-area-inset-top) + 14px);backgrou
 </header>
 
 <style>
-.sheet{background:var(--sheet);min-height:calc(100vh - 80px);padding:0 0 calc(110px + env(safe-area-inset-bottom))}
+#v-home>#homeHero>.shelf:first-child .shh{margin-top:10px}
+.sheet{background:var(--sheet);min-height:calc(100vh - 80px);padding:0 0 calc(170px + env(safe-area-inset-bottom))}
 .in{max-width:640px;margin:0 auto;padding:0 12px}
 .big{font:700 24px/1.1 Inter;letter-spacing:-.025em;margin:8px 0 0}
 .sub{color:var(--mute);font-size:14px;margin:6px 0 0}
@@ -202,7 +203,7 @@ body::before{display:block;height:calc(env(safe-area-inset-top) + 14px);backgrou
 </main>
 
 <style>
-.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,calc(env(safe-area-inset-bottom) - 14px));width:min(calc(100% - 28px),460px);display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:8px;border-radius:32px;background:var(--glass);backdrop-filter:blur(24px) saturate(1.8);-webkit-backdrop-filter:blur(24px) saturate(1.8);box-shadow:0 20px 40px var(--sh),inset 0 1px 0 #ffffff14;z-index:20}
+.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,calc(env(safe-area-inset-bottom) - 14px));width:min(calc(100% - 28px),460px);display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px;border-radius:32px;background:var(--glass);backdrop-filter:blur(24px) saturate(1.8);-webkit-backdrop-filter:blur(24px) saturate(1.8);box-shadow:0 20px 40px var(--sh),inset 0 1px 0 #ffffff14;z-index:20}
 .dock button{height:52px;border-radius:24px;display:grid;place-items:center;color:var(--docki);background:transparent}
 .dock button.on{background:var(--dockon);color:var(--dockia)}
 .dock .plus{background:var(--ink);color:var(--sheet);box-shadow:0 8px 18px #0005}
@@ -211,13 +212,12 @@ body::before{display:block;height:calc(env(safe-area-inset-top) + 14px);backgrou
 <nav class="dock" id="dock">
   <button data-v="home" class="on" aria-label="Inicio"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></button>
   <button data-v="list" aria-label="Mi lista"><svg class="i" viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg></button>
-  <button class="plus" data-go="search" aria-label="Añadir"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
   <button data-v="seen" aria-label="Vistas"><svg class="i" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
   <button data-go="settings" aria-label="Ajustes"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.2-3.6 3.8-5.4 7-5.4s5.8 1.8 7 5.4"/></svg></button>
 </nav>
 
 <style>
-.srch{position:fixed;inset:0;background:var(--sheet);z-index:32;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+.srch{position:fixed;inset:0;background:var(--sheet);z-index:32;display:flex;flex-direction:column;padding-top:calc(env(safe-area-inset-top) + 14px)}
 .sbar{display:flex;gap:10px;align-items:center;padding:12px 12px;max-width:640px;width:100%;margin:0 auto}
 .sbar label{flex:1;display:flex;align-items:center;gap:10px;height:54px;border-radius:20px;background:var(--s2);padding:0 16px;color:var(--mute)}
 .sbar input{flex:1;background:none;border:0;outline:none;font-size:17px;color:var(--ink)}
@@ -302,7 +302,7 @@ dialog .chip{background:var(--s3);color:var(--mute)}dialog .chip.on{background:v
 .db{height:46px;padding:0 12px;border-radius:999px;background:var(--s3);font-weight:600;font-size:15px;display:inline-flex;align-items:center}
 .db.main{background:var(--ink);color:var(--sheet)}
 .upd{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:45;height:44px;padding:0 12px;border-radius:999px;background:var(--acc);color:#fff;font-weight:600;font-size:14px;box-shadow:0 10px 24px #0006}
-.toast{position:fixed;left:50%;bottom:calc(84px + max(12px,calc(env(safe-area-inset-bottom) - 14px)));transform:translateX(-50%);background:var(--ink);color:var(--sheet);padding:12px 18px;border-radius:999px;font-size:14px;font-weight:500;opacity:0;transition:opacity .2s;pointer-events:none;z-index:40;white-space:nowrap;max-width:calc(100% - 28px);overflow:hidden;text-overflow:ellipsis}
+.toast{position:fixed;left:50%;bottom:calc(140px + max(12px,calc(env(safe-area-inset-bottom) - 14px)));transform:translateX(-50%);background:var(--ink);color:var(--sheet);padding:12px 18px;border-radius:999px;font-size:14px;font-weight:500;opacity:0;transition:opacity .2s;pointer-events:none;z-index:40;white-space:nowrap;max-width:calc(100% - 28px);overflow:hidden;text-overflow:ellipsis}
 .toast.show{opacity:1}
 </style>
 <div class="srch" id="page" hidden>
@@ -368,7 +368,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261208115701';
+const VERSION = '20261208115851';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 let key = D ? 'demo' : store.get('quevemos.key', '');
