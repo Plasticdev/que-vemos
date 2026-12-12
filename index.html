@@ -424,7 +424,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261212232828';
+const VERSION = '20261212233017';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 const sc = i => i ? (i.score ?? (i.stars ? i.stars * 2 : 0)) : 0;   // nota sobre 10 (las antiguas 5★ cuentan doble)
@@ -518,14 +518,25 @@ async function add(type, id, seen = false){
   const k = type + id;
   if (items.some(i => i.type === type && i.id === id)) { toast('Ya estaba en tu lista'); return; }
   if (adding.has(k)) return; adding.add(k);
-  toast('Añadiendo…');
-  try {
-    const it = await fetchFull(type, id);
-    Object.assign(it, { added: Date.now(), mod: Date.now(), seen, stars: 0 });
-    it.fa = await findFA(type, id, it.imdb);
+  // Al instante: con lo que ya sabemos de la película (ficha abierta o resultados), sin esperar a la red
+  const c = (detKey === k && detObj) || lastPool.get(k) || {}, f = fullCache[k] || {};
+  const quick = c.title || f.title;
+  const keep = { added: Date.now(), mod: Date.now(), seen, stars: 0 };
+  let it = null;
+  if (quick) {
+    it = Object.assign({ type, id, title: c.title || f.title, original: f.original || '', year: String(f.year || c.year || ''), people: f.people || c.people || [], cast: [], genres: (f.genres || c.genres || []).slice(0, 2),
+      length: '', rating: f.rating ?? c.rating ?? null, poster: c.poster || f.poster || '', overview: f.overview || c.overview || '', imdb: '', prov: f.prov || providersFrom(null), checked: 0 }, keep);
     items.unshift(it); save(); render();
-    toast(seen ? `${it.title}: marcada como vista, ponle nota` : it.fa ? `${it.title}: añadida con su ficha de FilmAffinity` : `${it.title}: añadida`);
-  } catch (e) { toast(e.message); }
+    toast(seen ? `${it.title}: vista, ponle nota` : `${it.title}: añadida`);
+  } else toast('Añadiendo…');
+  // En segundo plano: datos completos y enlace de FilmAffinity
+  try {
+    const full = await fetchFull(type, id);
+    if (it) { const mine = { added: it.added, seen: it.seen, stars: it.stars, score: it.score, vibe: it.vibe, memo: it.memo, fa: it.fa }; Object.assign(it, full, mine, { mod: Date.now() }); }
+    else { it = Object.assign(full, keep); items.unshift(it); toast(seen ? `${it.title}: vista, ponle nota` : `${it.title}: añadida`); }
+    save(); render();
+    if (!it.fa) findFA(type, id, it.imdb).then(u => { if (u && items.includes(it)) { it.fa = u; it.mod = Date.now(); save(); if (detKey === k) drawDetail(); } }).catch(() => {});
+  } catch (e) { if (!it) toast(e.message); }
   adding.delete(k);
 }
 async function refresh(it){
@@ -1151,8 +1162,8 @@ $('#det').addEventListener('click', async e => {
   const d = b.dataset.d;
   if (d === 'close') $('#det').close();
   if (d === 'fapaste' && own) { faTarget = own; $('#faIn').value = ''; $('#faDlg').showModal(); }
-  if (d === 'add') { await add(c.type, c.id); drawDetail(); if (!$('#srch').hidden) drawResults(); }
-  if (d === 'addseen') { b.disabled = true; await add(c.type, c.id, true); drawDetail(); if (!$('#srch').hidden) drawResults(); const r = $('#det .rate'); if (r) $('#det').scrollTo({ top: r.offsetTop + r.offsetParent.offsetTop - 120, behavior: 'smooth' }); }
+  if (d === 'add') { const p = add(c.type, c.id); drawDetail(); p.then(() => detKey === c.type + c.id && drawDetail()); if (!$('#srch').hidden) drawResults(); }
+  if (d === 'addseen') { const p = add(c.type, c.id, true); drawDetail(); p.then(() => detKey === c.type + c.id && drawDetail()); if (!$('#srch').hidden) drawResults(); const r = $('#det .rate'); if (r) $('#det').scrollTo({ top: r.offsetTop + r.offsetParent.offsetTop - 120, behavior: 'smooth' }); }
   if (d === 'seen' && own) { own.seen = !own.seen; own.mod = Date.now(); save(); render(); drawDetail(); toast(own.seen ? 'Marcada como vista: ponle nota' : 'De vuelta a Pendientes'); if (own.seen) { const r = $('#det .rate'); if (r) $('#det').scrollTo({ top: r.offsetTop + r.offsetParent.offsetTop - 120, behavior: 'smooth' }); } }
   if (d === 'score' && own) { const n = +b.dataset.n; own.score = sc(own) === n ? 0 : n; own.stars = Math.round(own.score / 2); own.mod = Date.now(); navigator.vibrate?.(8); save(); render(); drawDetail(); }
   if (d === 'vibe' && own) { const v = b.dataset.v, cur = own.vibe || []; own.vibe = cur.includes(v) ? cur.filter(x => x !== v) : [...cur, v]; own.mod = Date.now(); save(); b.classList.toggle('on'); }
