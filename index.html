@@ -234,6 +234,11 @@ body::before{display:none}
 .bds{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.bd{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--s3);color:var(--txt2)}
 .bd.ok{background:var(--ok);color:#0b2a1a}.bd img{width:14px;height:14px;border-radius:4px}
 .askc{height:28px;padding:0 11px;border-radius:999px;background:transparent;box-shadow:inset 0 0 0 1px var(--line);color:var(--mute);font-weight:500;font-size:12px;display:inline-flex;align-items:center;gap:5px}.askc svg{width:13px;height:13px}
+.renew{margin:34px 18px 8px;max-width:604px;padding:26px 22px 22px;border-radius:28px;background:var(--s2);text-align:center}
+@media(min-width:641px){.renew{margin-inline:auto}}
+.renew .rn-ic{width:44px;height:44px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--sheet);font-size:18px}
+.renew h3{font:700 20px Inter;letter-spacing:-.03em;margin:0 0 6px;color:var(--ink)}.renew p{color:var(--mute);font-size:14px;line-height:1.45;margin:0 auto 18px;max-width:340px}
+.renew button{height:50px;padding:0 22px;border-radius:16px;background:var(--ink);color:var(--sheet);font:600 15px Inter;width:100%;max-width:320px}
 .shh .acts2{display:flex;align-items:center;gap:10px;flex:none}.askc.ic{width:28px;padding:0;justify-content:center;font-size:15px}
 .shh h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.shh .link{white-space:nowrap}
 .shelf.claude .rail{padding-top:12px}
@@ -424,7 +429,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261212234217';
+const VERSION = '20261212234312';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 const sc = i => i ? (i.score ?? (i.stars ? i.stars * 2 : 0)) : 0;   // nota sobre 10 (las antiguas 5★ cuentan doble)
@@ -1195,7 +1200,7 @@ function renderHomeInner(){
     <div><b>${esc(i.title)}</b><small>${esc([(i.prov?.flat || [])[0]?.name || 'Sin plataforma', i.length].filter(Boolean).join(' · '))}</small></div></div>`).join('')
     : `<div class="row" style="padding:16px;color:var(--mute)">Nada pendiente. Toca + para añadir.</div>`;
   const heroBox = $('#homeHero'), body = $('#homeBody');
-  heroBox.innerHTML = colTiles(); watchColRows();
+  heroBox.innerHTML = colTiles() + `<section class="renew"><div class="rn-ic">✦</div><h3>¿Te propongo más?</h3><p>Le paso a Claude lo que has visto y cómo lo has puntuado. Renueva sus recomendaciones, ajusta cada colección y te propone grupos nuevos.</p><button data-askclaude>Renovar listas con Claude</button></section>`; watchColRows();
   if (!key) { body.innerHTML = `<div class="hint"><b>Falta la clave de TMDB</b>Entra con tu cuenta o ponla a mano.<br><button class="pill light" data-go="account">Tu cuenta</button></div>`; return; }
   if (!myPlats.length) { body.innerHTML = `<div class="hint"><b>¿Qué plataformas tienes?</b>Márcalas y aquí verás lo nuevo de cada una.<br><button class="pill light" data-go="settings">Elegir plataformas</button></div>`; return; }
   if (!home.data || !home.data.porPlat) {
@@ -1621,7 +1626,7 @@ async function askClaude(){
   }
   const otherSeen = items.filter(i => i.seen && !inLists.has(i.type + i.id)).sort((a, b) => sc(b) - sc(a)).slice(0, 80).map(fmt);
   const pend = items.filter(i => !i.seen && !inLists.has(i.type + i.id)).slice(0, 40).map(i => i.title);
-  const text = `Actualiza mis listas de ¿Qué vemos?: «Recomendadas por Claude» y las colecciones de abajo (menos las novedades). Notas sobre 10, al estilo FilmAffinity.` + lists +
+  const text = `Renueva ¿Qué vemos? con lo que sabes de mí:\n1. Nueva tanda en «Recomendadas por Claude».\n2. Ajusta cada colección de abajo: quita lo que no encaje con mis notas y añade lo que creas que me va a gustar.\n3. Propónme una o dos colecciones nuevas y retira las que ya no me aporten.\n(Las novedades y «Lo mejor del año» no se tocan. Mis notas son sobre 10, al estilo FilmAffinity.)` + lists +
     '\n' + L('Otras que he visto', otherSeen) + L('Pendientes en mi lista', pend) + L('Géneros que me gustan', likes.genres.map(g => (GEN.movie.find(x => x[0] === g) || [, ''])[1]).filter(Boolean)) + (likes.text ? `\nMis gustos: ${likes.text}` : '') + (likes.dislike ? `\nNo me gusta: ${likes.dislike}` : '') + (myPlats.length ? `\nMis plataformas: ${myPlats.map(p => p.name).join(', ')}` : '');
   let ok = false;
   try { await navigator.clipboard.writeText(text); ok = true; } catch {}
