@@ -429,7 +429,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261213000932';
+const VERSION = '20261213002217';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 const sc = i => i ? (i.score ?? (i.stars ? i.stars * 2 : 0)) : 0;   // nota sobre 10 (las antiguas 5★ cuentan doble)
@@ -1467,6 +1467,7 @@ const COLS = [
     ['Campeones', 2018], ['La librería', 2017], ['Tarde para la ira', 2016], ['Truman', 2015], ['La isla mínima', 2014], ['Vivir es fácil con los ojos cerrados', 2013],
     ['Blancanieves', 2012], ['No habrá paz para los malvados', 2011], ['Pa negre', 2010], ['Celda 211', 2009], ['Camino', 2008], ['La soledad', 2007], ['Volver', 2006],
     ['La vida secreta de las palabras', 2005], ['Mar adentro', 2004], ['Te doy mis ojos', 2003]] },
+  { id: 'trend', g: 'trend', trend: true, title: 'En boca de todos', sub: 'lo más comentado esta semana', blurb: 'Las películas y series de las que más se está hablando ahora mismo, según la actividad de esta semana en TMDB. Se renueva sola cada vez que abres la app.' },
   { id: 'road', g: 'tema', title: 'En la carretera', sub: 'de París, Texas a Una historia verdadera', blurb: 'Tus dieces y nueves tienen mucho de viaje: Wenders, Lynch, Fresas salvajes. Road movies de todas partes, de Wenders y Varda a Kiarostami, Kitano o Alexander Payne.', items: [
     ['Alice in the Cities', 1974], ['Kings of the Road', 1976], ['Il Sorpasso', 1962], ['Two-Lane Blacktop', 1971], ['Badlands', 1973], ['Stranger Than Paradise', 1984],
     ['Down by Law', 1986], ['Vagabond', 1985], ['Wild at Heart', 1990], ['Thelma & Louise', 1991], ['Central Station', 1998], ['Kikujiro', 1999],
@@ -1503,7 +1504,7 @@ const COLS = [
     ['The French Connection', 1971], ['Klute', 1971], ['Harold and Maude', 1971], ['The Long Goodbye', 1973], ['Mean Streets', 1973], ['Serpico', 1973],
     ['The Parallax View', 1974], ['Dog Day Afternoon', 1975], ['Nashville', 1975], ['Three Days of the Condor', 1975], ['Network', 1976], ['All the President\'s Men', 1976],
     ['A Woman Under the Influence', 1974], ['The Conversation', 1974], ['Taxi Driver', 1976], ['The Deer Hunter', 1978], ['Days of Heaven', 1978], ['Being There', 1979], ['Apocalypse Now', 1979], ['Raging Bull', 1980], ['The King of Comedy', 1982]] },
-  { id: 'nv', g: 'tema', title: 'Truffaut y la Nouvelle Vague', sub: 'empezando por Antoine Doinel', blurb: 'Rehecha a partir de tu 9 a Los cuatrocientos golpes: primero la saga de Antoine Doinel y el Truffaut más emocional; luego lo mejor de Godard, Varda, Resnais y Rohmer.', items: [
+  { id: 'nv', hidden: true, g: 'tema', title: 'Truffaut y la Nouvelle Vague', sub: 'empezando por Antoine Doinel', blurb: 'Rehecha a partir de tu 9 a Los cuatrocientos golpes: primero la saga de Antoine Doinel y el Truffaut más emocional; luego lo mejor de Godard, Varda, Resnais y Rohmer.', items: [
     ['Les Quatre Cents Coups', 1959], ['Antoine and Colette', 1962], ['Stolen Kisses', 1968], ['Bed and Board', 1970], ['Love on the Run', 1979], ['Shoot the Piano Player', 1960],
     ['Jules and Jim', 1962], ['The Soft Skin', 1964], ['The Wild Child', 1970], ['Day for Night', 1973], ['The Last Metro', 1980], ['The Woman Next Door', 1981],
     ['Breathless', 1960], ['Contempt', 1963], ['Pierrot le Fou', 1965], ['Cléo from 5 to 7', 1962], ['Hiroshima mon amour', 1959], ['Last Year at Marienbad', 1961],
@@ -1558,11 +1559,15 @@ async function loadCol(c){
     if (c.min && !D) works = works.filter(w => !w.vote_average || w.vote_average >= c.min);
   }
   else if (D) works = [];
+  else if (c.trend) {
+    const [a, b] = await Promise.all([1, 2].map(p => tmdb('/trending/all/week', { page: p }).catch(() => ({}))));
+    works = [...(a.results || []), ...(b.results || [])].filter(x => x.media_type === 'movie' || x.media_type === 'tv').map(x => ({ media_type: x.media_type, id: x.id, title: x.title || x.name, original_title: x.original_title || x.original_name, release_date: x.release_date || x.first_air_date || '', poster_path: x.poster_path || '', backdrop_path: x.backdrop_path || '', overview: x.overview || '', vote_average: x.vote_average, genre_ids: x.genre_ids || [], note: x.media_type === 'tv' ? 'Serie' : '' }));
+  }
   else {
     const [a, b] = await Promise.all([1, 2].map(p => tmdb('/discover/movie', { ...c.disc, page: p }).catch(() => ({}))));
     works = [...(a.results || []), ...(b.results || [])].map(x => ({ media_type: 'movie', id: x.id, title: x.title, original_title: x.original_title, release_date: x.release_date || '', poster_path: x.poster_path || '', backdrop_path: x.backdrop_path || '', overview: x.overview || '', vote_average: x.vote_average, genre_ids: x.genre_ids || [] }));
   }
-  const seen = new Set(); works = works.filter(w => !w.id || (!seen.has(w.id) && seen.add(w.id)));
+  const seen = new Set(); works = works.filter(w => !w.id || (!seen.has((w.media_type || '') + w.id) && seen.add((w.media_type || '') + w.id)));
   colData[c.id] = works;
   return works;
 }
@@ -1578,7 +1583,7 @@ function colRowInner(c, raw){
   return list.length ? list.map(w => colCard(c, w)).join('') : '<div class="m" style="padding:20px 0">Nada con estos filtros.</div>';
 }
 function colTiles(){
-  const o = c => c.claude ? 0 : c.g === 'ano' ? 90 + COLS.indexOf(c) : 9;
+  const o = c => c.claude ? 0 : c.trend ? 1 : c.g === 'ano' ? 90 + COLS.indexOf(c) : 9;
   return COLS.filter(c => !c.hidden).sort((a, b) => o(a) - o(b)).map(c => `<section class="shelf${c.claude ? ' claude' : ''}" data-colrow="${c.id}"><div class="shh"><h2>${esc(c.title)}</h2><div class="acts2">${c.claude ? '<button class="askc ic" data-askclaude aria-label="Pedir nuevas recomendaciones a Claude">↻</button>' : ''}<button class="link" data-col="${c.id}">Ver todo</button></div></div><div class="rail" id="cr-${c.id}">${colRowInner(c, c.claude)}</div></section>`).join('');
 }
 let colObs = null;
