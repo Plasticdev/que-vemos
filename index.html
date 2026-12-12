@@ -319,7 +319,7 @@ small.note{display:block;color:var(--txt2);font-size:13px;line-height:1.35;margi
 #det .dact{display:flex;gap:10px;margin-top:22px;align-items:center}
 #det .dact a,#det .dact button{height:54px;padding:0 22px;border-radius:999px;font-weight:600;font-size:16px;letter-spacing:-.01em;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--s3);color:var(--ink);transition:transform .25s cubic-bezier(.32,.72,0,1),opacity .2s;-webkit-tap-highlight-color:transparent}
 #det .dact a:active,#det .dact button:active{transform:scale(.94)}
-#det .dact .w{flex:1;min-width:0;white-space:nowrap}#det .dact .w svg{width:20px;height:20px}
+#det .dact .w,#det .dact .w2{flex:1;min-width:0;white-space:nowrap;padding:0 12px}#det .dact .w2{background:var(--s3);color:var(--ink)}#det .dact .w2 svg{width:20px;height:20px}#det .dact .w svg{width:20px;height:20px}
 #det .dact .ib{flex:0 0 54px;width:54px;padding:0}#det .dact .ib svg{width:22px;height:22px}
 #det .dact .yt{background:#ff2d2d;color:#fff}#det .dact .yt svg{margin-left:2px}
 #det .dact .f{font:800 16px/1 Inter;letter-spacing:-.03em}
@@ -421,7 +421,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261212232031';
+const VERSION = '20261212232400';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 const sc = i => i ? (i.score ?? (i.stars ? i.stars * 2 : 0)) : 0;   // nota sobre 10 (las antiguas 5★ cuentan doble)
@@ -511,17 +511,17 @@ async function fetchFull(type, id){
   };
 }
 const adding = new Set();
-async function add(type, id){
+async function add(type, id, seen = false){
   const k = type + id;
   if (items.some(i => i.type === type && i.id === id)) { toast('Ya estaba en tu lista'); return; }
   if (adding.has(k)) return; adding.add(k);
   toast('Añadiendo…');
   try {
     const it = await fetchFull(type, id);
-    Object.assign(it, { added: Date.now(), mod: Date.now(), seen: false, stars: 0 });
+    Object.assign(it, { added: Date.now(), mod: Date.now(), seen, stars: 0 });
     it.fa = await findFA(type, id, it.imdb);
     items.unshift(it); save(); render();
-    toast(it.fa ? `${it.title}: añadida con su ficha de FilmAffinity` : `${it.title}: añadida`);
+    toast(seen ? `${it.title}: marcada como vista, ponle nota` : it.fa ? `${it.title}: añadida con su ficha de FilmAffinity` : `${it.title}: añadida`);
   } catch (e) { toast(e.message); }
   adding.delete(k);
 }
@@ -1081,7 +1081,7 @@ function drawDetail(){
     </div>` : '';
   const act = own
     ? `<button class="${own.seen ? 'w done' : 'w'}" data-d="seen">${own.seen ? ICON.check + ' Vista' : 'Marcar vista'}</button>`
-    : `<button class="w" data-d="add">${ICON.plus} Añadir a mi lista</button>`;
+    : `<button class="w" data-d="add">${ICON.plus} Mi lista</button><button class="w2" data-d="addseen">${ICON.check} Ya la vi</button>`;
   const det = $('#det'), head = `<div class="dimg"><span class="grab"></span>${img}<button class="dx" data-d="close" aria-label="Cerrar">${ICON.x}</button></div>`;
   const body = `
       <h2>${esc(c.title)}</h2>
@@ -1149,7 +1149,8 @@ $('#det').addEventListener('click', async e => {
   if (d === 'close') $('#det').close();
   if (d === 'fapaste' && own) { faTarget = own; $('#faIn').value = ''; $('#faDlg').showModal(); }
   if (d === 'add') { await add(c.type, c.id); drawDetail(); if (!$('#srch').hidden) drawResults(); }
-  if (d === 'seen' && own) { own.seen = !own.seen; own.mod = Date.now(); save(); render(); drawDetail(); toast(own.seen ? 'Marcada como vista: ponle estrellas' : 'De vuelta a Pendientes'); }
+  if (d === 'addseen') { b.disabled = true; await add(c.type, c.id, true); drawDetail(); if (!$('#srch').hidden) drawResults(); const r = $('#det .rate'); if (r) $('#det').scrollTo({ top: r.offsetTop + r.offsetParent.offsetTop - 120, behavior: 'smooth' }); }
+  if (d === 'seen' && own) { own.seen = !own.seen; own.mod = Date.now(); save(); render(); drawDetail(); toast(own.seen ? 'Marcada como vista: ponle nota' : 'De vuelta a Pendientes'); if (own.seen) { const r = $('#det .rate'); if (r) $('#det').scrollTo({ top: r.offsetTop + r.offsetParent.offsetTop - 120, behavior: 'smooth' }); } }
   if (d === 'score' && own) { const n = +b.dataset.n; own.score = sc(own) === n ? 0 : n; own.stars = Math.round(own.score / 2); own.mod = Date.now(); navigator.vibrate?.(8); save(); render(); drawDetail(); }
   if (d === 'vibe' && own) { const v = b.dataset.v, cur = own.vibe || []; own.vibe = cur.includes(v) ? cur.filter(x => x !== v) : [...cur, v]; own.mod = Date.now(); save(); b.classList.toggle('on'); }
   if (d === 'del' && own) {
