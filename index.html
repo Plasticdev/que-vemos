@@ -166,6 +166,19 @@ body::before{display:none}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 8px}
 @media(min-width:560px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:900px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .gi{text-align:left;display:flex;flex-direction:column}
+.slist{display:flex;flex-direction:column}
+.srow{display:flex;align-items:center;gap:14px;padding:10px 0;text-align:left;border-bottom:1px solid var(--line);-webkit-tap-highlight-color:transparent}
+.srow:last-child{border-bottom:0}.srow:active{opacity:.6}
+.srow .th{position:relative;flex:0 0 52px;height:78px;border-radius:9px;overflow:hidden;background:var(--s2)}
+.srow .th img,.srow .th .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.srow .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.srow b{font-size:15px;font-weight:600;line-height:1.25;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow small{font-size:13px;color:var(--mute)}
+.srow .vb{font-size:12px;color:var(--txt2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow .mm{font-size:12px;font-style:italic;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow .scb{flex:none;min-width:40px;height:40px;padding:0 4px;border-radius:50%;display:grid;place-items:center;font:700 16px Inter;background:var(--s3);color:var(--ink)}
+.srow .scb.ok{background:#ffc53d40}.srow .scb.hi{background:#ffc53d;color:#1a1400}
+.srow .scb.none{border-radius:999px;padding:0 12px;font:500 12px Inter;color:var(--mute);background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
 .gi .im{position:relative;aspect-ratio:2/3;border-radius:14px;overflow:hidden;background:var(--s2);box-shadow:0 8px 18px var(--sh2)}
 .gi .im img,.gi .im .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .gi .im .pl{position:absolute;left:6px;bottom:6px;width:24px;height:24px;border-radius:7px;object-fit:cover;inset:auto auto 6px 6px;box-shadow:0 2px 6px #0006}
@@ -429,7 +442,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261213002217';
+const VERSION = '20261213004110';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 const sc = i => i ? (i.score ?? (i.stars ? i.stars * 2 : 0)) : 0;   // nota sobre 10 (las antiguas 5★ cuentan doble)
@@ -1261,10 +1274,10 @@ function renderList(){
   $('#listTitle').textContent = seenView ? 'Vistas' : 'Mi lista';
   const chip = (on, attr, label) => `<button class="chip${on ? ' on' : ''}" ${attr}>${label}</button>`;
   $('#listFilters').innerHTML =
-    chip(F.now, 'data-f="now"', 'Puedo verla ya') + chip(F.type === 'movie', 'data-f="movie"', 'Películas') + chip(F.type === 'tv', 'data-f="tv"', 'Series') +
-    chip(F.short, 'data-f="short"', 'Menos de 2 h') + '<span class="csep"></span>' +
-    chip(ui.sort === 'added', 'data-s="added"', 'Recientes') + chip(ui.sort === 'rating', 'data-s="rating"', seenView ? 'Mis estrellas' : 'Mejor nota') + chip(ui.sort === 'short', 'data-s="short"', 'Más cortas');
-  let list = items.filter(i => !!i.seen === seenView && (F.type === 'all' || i.type === F.type) && (!F.now || canNow(i)) && (!F.short || (minsOf(i) && minsOf(i) <= 120)) && (!F.min || (i.rating || 0) >= F.min));
+    (seenView ? '' : chip(F.now, 'data-f="now"', 'Puedo verla ya')) + chip(F.type === 'movie', 'data-f="movie"', 'Películas') + chip(F.type === 'tv', 'data-f="tv"', 'Series') +
+    (seenView ? '' : chip(F.short, 'data-f="short"', 'Menos de 2 h')) + '<span class="csep"></span>' +
+    chip(ui.sort === 'added', 'data-s="added"', 'Recientes') + chip(ui.sort === 'rating', 'data-s="rating"', seenView ? 'Mi nota' : 'Mejor nota') + (seenView ? '' : chip(ui.sort === 'short', 'data-s="short"', 'Más cortas'));
+  let list = items.filter(i => !!i.seen === seenView && (F.type === 'all' || i.type === F.type) && (seenView || ((!F.now || canNow(i)) && (!F.short || (minsOf(i) && minsOf(i) <= 120)))) && (!F.min || (i.rating || 0) >= F.min));
   if (ui.sort === 'rating') list.sort((a, b) => seenView ? sc(b) - sc(a) || (b.rating || 0) - (a.rating || 0) : (b.rating || 0) - (a.rating || 0));
   else if (ui.sort === 'short') list.sort((a, b) => (minsOf(a) || 999) - (minsOf(b) || 999));
   else list.sort((a, b) => (b.added || 0) - (a.added || 0));
@@ -1274,6 +1287,15 @@ function renderList(){
     $('#list').innerHTML = !items.length
       ? `<div class="empty"><b>Tu lista está vacía</b>Busca algo que quieras ver y añádelo.<br><button class="pill light" data-go="search">Buscar</button></div>`
       : `<div class="empty">${seenView && !total ? 'Aún no has marcado nada como visto.' : 'Nada con estos filtros.'}</div>`;
+    return;
+  }
+  if (seenView) {
+    $('#list').innerHTML = '<div class="slist">' + list.map(i => {
+      const s = sc(i), sub = [i.year, i.type === 'tv' ? 'Serie' : (i.people || [])[0]].filter(Boolean).join(' · ');
+      return `<button class="srow" data-li="${items.indexOf(i)}"><span class="th">${poster(i.poster, i.title, 'w185')}</span>
+        <span class="tx"><b>${esc(i.title)}</b><small>${esc(sub)}</small>${i.vibe?.length ? `<span class="vb">${esc(i.vibe.join(' · '))}</span>` : ''}${i.memo?.trim() ? `<span class="mm">«${esc(i.memo.trim())}»</span>` : ''}</span>
+        <span class="scb${s ? (s >= 9 ? ' hi' : s >= 7 ? ' ok' : '') : ' none'}">${s || 'Puntuar'}</span></button>`;
+    }).join('') + '</div>';
     return;
   }
   $('#list').innerHTML = '<div class="grid">' + list.map(i => {
