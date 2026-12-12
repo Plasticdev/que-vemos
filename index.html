@@ -316,15 +316,18 @@ small.note{display:block;color:var(--txt2);font-size:13px;line-height:1.35;margi
 #det .info{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:0;font-size:14px}#det .info dt{color:var(--mute)}#det .info dd{margin:0;color:var(--ink)}
 #det .rail.mini{margin:0 -22px;padding:0 22px 4px;max-width:none;scroll-padding-inline:22px}#det .rail.mini .pc.sm{flex-basis:108px}
 #det .tags{margin:12px 0 0}
-#det .dact{display:flex;gap:10px;margin-top:22px;align-items:center}
-#det .dact a,#det .dact button{height:54px;padding:0 22px;border-radius:999px;font-weight:600;font-size:16px;letter-spacing:-.01em;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--s3);color:var(--ink);transition:transform .25s cubic-bezier(.32,.72,0,1),opacity .2s;-webkit-tap-highlight-color:transparent}
-#det .dact a:active,#det .dact button:active{transform:scale(.94)}
-#det .dact .w,#det .dact .w2{flex:1;min-width:0;white-space:nowrap;padding:0 12px}#det .dact .w2{background:var(--s3);color:var(--ink)}#det .dact .w2 svg{width:20px;height:20px}#det .dact .w svg{width:20px;height:20px}
-#det .dact .ib{flex:0 0 54px;width:54px;padding:0}#det .dact .ib svg{width:22px;height:22px}
-#det .dact .yt{background:#ff2d2d;color:#fff}#det .dact .yt svg{margin-left:2px}
-#det .dact .f{font:800 16px/1 Inter;letter-spacing:-.03em}
+#det .dact{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:24px}#det .dact.one{grid-template-columns:1fr}
+#det .dact button{height:52px;padding:0 16px;border-radius:16px;font:600 16px/1 Inter;letter-spacing:-.01em;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--s3);color:var(--ink);white-space:nowrap;transition:transform .25s cubic-bezier(.32,.72,0,1);-webkit-tap-highlight-color:transparent}
+#det .dact button svg{width:18px;height:18px;flex:none}
+#det .dact button:active{transform:scale(.96)}
 #det .dact .w{background:var(--ink);color:var(--sheet)}#det .dact .w.done{background:var(--ok);color:#0b2a1a}
-#det .dact .f{background:var(--fa);color:#fff}
+#det .dsec{display:flex;gap:6px;margin:18px 0 0 -13px}
+#det .sa{flex:0 0 76px;display:flex;flex-direction:column;align-items:center;gap:7px;color:var(--txt2);font:500 12px/1.2 Inter;text-align:center;-webkit-tap-highlight-color:transparent}
+#det .sa i{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:var(--s3);color:var(--ink);font:800 15px/1 Inter;font-style:normal;letter-spacing:-.03em;transition:transform .25s cubic-bezier(.32,.72,0,1)}
+#det .sa:active i{transform:scale(.9)}
+#det .sa svg{width:21px;height:21px}
+#det .sa.yt i{background:#ff2d2d;color:#fff}#det .sa.yt svg{margin-left:2px}
+#det .sa.fa i{background:var(--fa);color:#fff}
 dialog{background:var(--dlg);color:var(--ink);border:0;border-radius:30px;width:min(92vw,480px);padding:24px;box-shadow:0 30px 60px #0007}
 dialog::backdrop{background:#0009;opacity:calc(1 - var(--p,0))}
 dialog h2{font:800 26px Inter;letter-spacing:-.035em;margin:0 0 6px}
@@ -421,7 +424,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261212232400';
+const VERSION = '20261212232828';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 const sc = i => i ? (i.score ?? (i.stars ? i.stars * 2 : 0)) : 0;   // nota sobre 10 (las antiguas 5★ cuentan doble)
@@ -1090,12 +1093,12 @@ function drawDetail(){
       ${genres.length ? `<div class="gen">${genres.map(g => `<span>${esc(g)}</span>`).join('')}</div>` : ''}
       ${f?.tagline ? `<div class="tagl">${esc(f.tagline)}</div>` : ''}
       ${reason ? `<div class="why">${esc(reason)}</div>` : ''}
-      <div class="dact">
-        ${act}
-        ${trailers[k] ? `<a class="ib yt" href="${esc(trailers[k])}" target="_blank" rel="noopener" aria-label="Ver tráiler"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></a>` : ''}
-        <a class="ib f" href="${esc(fa || faSearch(c))}" target="_blank" rel="noopener" aria-label="FilmAffinity">FA</a>
-        ${own && !fa ? `<button class="ib" data-d="fapaste" aria-label="Pegar enlace de FilmAffinity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></button>` : ''}
-        ${own ? `<button class="ib" data-d="del" aria-label="Quitar de mi lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>` : lastPool.has(k) ? `<button class="ib" data-d="nope" aria-label="No me interesa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg></button>` : ''}
+      <div class="dact ${own ? 'one' : ''}">${act}</div>
+      <div class="dsec">
+        ${trailers[k] ? `<a class="sa yt" href="${esc(trailers[k])}" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></i><span>Tráiler</span></a>` : ''}
+        <a class="sa fa" href="${esc(fa || faSearch(c))}" target="_blank" rel="noopener"><i>FA</i><span>FilmAffinity</span></a>
+        ${own && !fa ? `<button class="sa" data-d="fapaste"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></i><span>Enlace FA</span></button>` : ''}
+        ${own ? `<button class="sa" data-d="del"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></i><span>Quitar</span></button>` : lastPool.has(k) ? `<button class="sa" data-d="nope"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg></i><span>No me interesa</span></button>` : ''}
       </div>
       ${stars}
       ${plats ? `<h4>Dónde verla</h4><div class="tags">${plats}</div>` : f ? '<h4>Dónde verla</h4><div class="m">No está en plataformas en España ahora mismo</div>' : ''}
