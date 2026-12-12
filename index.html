@@ -299,7 +299,16 @@ small.note{display:block;color:var(--txt2);font-size:13px;line-height:1.35;margi
 #det .rt{color:var(--ink);font-weight:600}
 #det .gen{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}#det .gen span{font-size:12px;font-weight:500;padding:4px 10px;border-radius:999px;background:var(--s3);color:var(--txt2)}
 #det .tagl{font-style:italic;color:var(--mute);font-size:14px;margin-top:10px}
-#det .dstars{display:flex;margin-top:10px}#det .dstars button{font-size:28px;color:var(--star0);width:40px;height:44px}#det .dstars button.on{color:#ffc53d}
+#det .rate{margin-top:6px}
+#det .rate .rh{display:flex;align-items:baseline;justify-content:space-between}#det .rate .rv{font-size:14px;color:var(--mute)}#det .rate .rv b{color:var(--ink);font-size:17px}
+#det .sc10{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
+#det .sc10 button{aspect-ratio:1;border-radius:50%;background:var(--s3);color:var(--txt2);font:600 14px Inter;display:grid;place-items:center;transition:background .2s,color .2s,transform .25s cubic-bezier(.32,.72,0,1)}
+#det .sc10 button:active{transform:scale(.88)}
+#det .sc10 button.on{background:#ffc53d40;color:var(--ink)}#det .sc10 button.cur{background:#ffc53d;color:#1a1400;transform:scale(1.08)}
+#det .vibes{display:flex;flex-wrap:wrap;gap:7px}
+#det .vibes button{height:34px;padding:0 13px;border-radius:999px;background:var(--s3);color:var(--txt2);font:500 13px Inter;transition:background .2s,color .2s}
+#det .vibes button.on{background:var(--ink);color:var(--sheet)}
+#det #memo{width:100%;margin-top:12px;border:0;border-radius:16px;background:var(--s3);color:var(--ink);font:15px/1.4 Inter;padding:12px 14px;resize:none;outline:none}
 #det .cast{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;margin:0 -22px;padding:0 22px}#det .cast::-webkit-scrollbar{display:none}
 #det .cast button{flex:0 0 78px;text-align:center;display:flex;flex-direction:column;align-items:center}
 #det .av{width:64px;height:64px;border-radius:50%;overflow:hidden;background:var(--s3);display:block}#det .av img,#det .av i{width:100%;height:100%;object-fit:cover;display:block}
@@ -412,9 +421,12 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261212230613';
+const VERSION = '20261212232031';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
+const sc = i => i ? (i.score ?? (i.stars ? i.stars * 2 : 0)) : 0;   // nota sobre 10 (las antiguas 5★ cuentan doble)
+const SCW = ['', 'Muy mala', 'Mala', 'Flojita', 'Regular', 'Pasable', 'Interesante', 'Buena', 'Notable', 'Muy buena', 'Excelente'];
+const VIBES = ['Obra maestra', 'Me marcó', 'La volvería a ver', 'Gran guion', 'Visualmente brutal', 'Grandes actuaciones', 'Me hizo reír', 'Me removió', 'Lenta', 'Sobrevalorada', 'Final flojo', 'No es para mí'];
 let key = D ? 'demo' : store.get('quevemos.key', '');
 // Enlace de configuración: ...#clave=XXXX guarda la clave en este dispositivo y la borra de la dirección
 if (!D && location.hash.startsWith('#clave=')) {
@@ -904,7 +916,7 @@ async function loadHome(){
 function prefs(){
   const g = {}, ppl = {};
   for (const i of items) {
-    const w = i.seen ? (i.stars >= 4 ? 3 : i.stars && i.stars <= 2 ? -1 : 1) : 1;
+    const w = i.seen ? (sc(i) >= 8 ? 3 : sc(i) && sc(i) <= 4 ? -1 : 1) : 1;
     for (const x of i.genres || []) g[x] = (g[x] || 0) + w;
     for (const p of i.people || []) (ppl[p] ||= []).push(i);
   }
@@ -915,12 +927,12 @@ function score(c, P){
   const rated = [], pend = [];
   for (const r of c.recFrom) {
     const it = items.find(i => i.type === r.type && i.id === r.id); if (!it) continue;
-    if (it.seen && it.stars >= 4) rated.push(it); else if (!it.seen) pend.push(it);
+    if (it.seen && sc(it) >= 8) rated.push(it); else if (!it.seen) pend.push(it);
   }
-  rated.sort((a, b) => b.stars - a.stars);
+  rated.sort((a, b) => sc(b) - sc(a));
   const dir = (c.people || []).map(p => [p, P.ppl[p]]).find(x => x[1]);
   let s = 0, why = '';
-  if (rated.length) { s += 3; why = `Porque le diste ${rated[0].stars} ★ a ${rated[0].title}`; }
+  if (rated.length) { s += 3; why = `Porque le diste un ${sc(rated[0])} a ${rated[0].title}`; }
   if (dir) { s += 2.5; why ||= `De ${dir[0]}, como ${dir[1][0].title}`; }
   if (pend.length) { s += 1.5; why ||= `Parecida a ${pend[0].title}, que tienes pendiente`; }
   const gs = (c.genres || []).reduce((a, x) => a + (P.g[x] || 0), 0) / P.total;
@@ -1059,7 +1071,14 @@ function drawDetail(){
     c.type === 'tv' && ['Estado', STATUS[f.status] || f.status || ''],
     c.type === 'tv' && ['Duración por episodio', hm(f.runtime)],
   ].filter(x => x && x[1]) : [];
-  const stars = own?.seen ? `<div class="dstars">${[1, 2, 3, 4, 5].map(n => `<button data-d="star" data-n="${n}" class="${n <= (own.stars || 0) ? 'on' : ''}" aria-label="${n} estrellas">★</button>`).join('')}</div>` : '';
+  const sv = sc(own);
+  const stars = own?.seen ? `<div class="rate">
+      <div class="rh"><h4>Tu nota</h4><span class="rv">${sv ? `<b>${sv}</b> · ${SCW[sv]}` : 'Sin puntuar'}</span></div>
+      <div class="sc10">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `<button data-d="score" data-n="${n}" class="${n <= sv ? 'on' : ''}${n === sv ? ' cur' : ''}" aria-label="${n} de 10">${n}</button>`).join('')}</div>
+      <h4>¿Qué te pareció?</h4>
+      <div class="vibes">${VIBES.map(v => `<button data-d="vibe" data-v="${esc(v)}" class="${own.vibe?.includes(v) ? 'on' : ''}">${esc(v)}</button>`).join('')}</div>
+      <textarea id="memo" rows="2" placeholder="Una línea sobre ella, para que Claude te conozca mejor (opcional)">${esc(own.memo || '')}</textarea>
+    </div>` : '';
   const act = own
     ? `<button class="${own.seen ? 'w done' : 'w'}" data-d="seen">${own.seen ? ICON.check + ' Vista' : 'Marcar vista'}</button>`
     : `<button class="w" data-d="add">${ICON.plus} Añadir a mi lista</button>`;
@@ -1103,6 +1122,12 @@ function drawDetail(){
   }
   else { det.innerHTML = head + `<div class="dbody">${body}</div>`; det.dataset.k = k; det.dataset.img = img; }
 }
+$('#det').addEventListener('input', e => {
+  if (e.target.id !== 'memo') return;
+  const own = items.find(i => i.type + i.id === detKey); if (!own) return;
+  own.memo = e.target.value.slice(0, 280); own.mod = Date.now();
+  clearTimeout(e.target._t); e.target._t = setTimeout(save, 600);
+});
 function miniCard(r){
   const o = items.find(i => i.type === r.type && i.id === r.id);
   return `<button class="pc sm" data-rec="${r.type}${r.id}"><div class="im">${poster(r.poster, r.title, 'w342')}${o ? `<span class="ok">${ICON.check}</span>` : ''}</div><h3>${esc(r.title)}</h3><div class="meta">${esc([r.rating && '★ ' + r.rating, r.year].filter(Boolean).join(' · '))}</div></button>`;
@@ -1125,7 +1150,8 @@ $('#det').addEventListener('click', async e => {
   if (d === 'fapaste' && own) { faTarget = own; $('#faIn').value = ''; $('#faDlg').showModal(); }
   if (d === 'add') { await add(c.type, c.id); drawDetail(); if (!$('#srch').hidden) drawResults(); }
   if (d === 'seen' && own) { own.seen = !own.seen; own.mod = Date.now(); save(); render(); drawDetail(); toast(own.seen ? 'Marcada como vista: ponle estrellas' : 'De vuelta a Pendientes'); }
-  if (d === 'star' && own) { own.stars = own.stars === +b.dataset.n ? 0 : +b.dataset.n; own.mod = Date.now(); save(); render(); drawDetail(); }
+  if (d === 'score' && own) { const n = +b.dataset.n; own.score = sc(own) === n ? 0 : n; own.stars = Math.round(own.score / 2); own.mod = Date.now(); navigator.vibrate?.(8); save(); render(); drawDetail(); }
+  if (d === 'vibe' && own) { const v = b.dataset.v, cur = own.vibe || []; own.vibe = cur.includes(v) ? cur.filter(x => x !== v) : [...cur, v]; own.mod = Date.now(); save(); b.classList.toggle('on'); }
   if (d === 'del' && own) {
     lastDel = { it: own, at: items.indexOf(own) };
     items.splice(lastDel.at, 1); gone.push({ k: own.type + own.id, t: Date.now() }); save(); render();
@@ -1219,7 +1245,7 @@ function renderList(){
     chip(F.short, 'data-f="short"', 'Menos de 2 h') + '<span class="csep"></span>' +
     chip(ui.sort === 'added', 'data-s="added"', 'Recientes') + chip(ui.sort === 'rating', 'data-s="rating"', seenView ? 'Mis estrellas' : 'Mejor nota') + chip(ui.sort === 'short', 'data-s="short"', 'Más cortas');
   let list = items.filter(i => !!i.seen === seenView && (F.type === 'all' || i.type === F.type) && (!F.now || canNow(i)) && (!F.short || (minsOf(i) && minsOf(i) <= 120)) && (!F.min || (i.rating || 0) >= F.min));
-  if (ui.sort === 'rating') list.sort((a, b) => seenView ? (b.stars || 0) - (a.stars || 0) || (b.rating || 0) - (a.rating || 0) : (b.rating || 0) - (a.rating || 0));
+  if (ui.sort === 'rating') list.sort((a, b) => seenView ? sc(b) - sc(a) || (b.rating || 0) - (a.rating || 0) : (b.rating || 0) - (a.rating || 0));
   else if (ui.sort === 'short') list.sort((a, b) => (minsOf(a) || 999) - (minsOf(b) || 999));
   else list.sort((a, b) => (b.added || 0) - (a.added || 0));
   const total = items.filter(i => !!i.seen === seenView).length;
@@ -1235,7 +1261,7 @@ function renderList(){
     const mine = (i.prov?.flat || []).find(p => myPlats.some(m => m.id === p.id || m.name === p.name));
     const logo = mine?.logo ? `<img class="pl" src="${IMG}w92${esc(mine.logo)}" alt="${esc(mine.name)}">` : mine ? `<span class="pl t">${esc(initials(mine.name))}</span>` : '';
     const meta = [i.type === 'movie' ? (minsOf(i) ? hm(minsOf(i)) : i.year) : (i.length || 'Serie'), i.rating && '★ ' + i.rating].filter(Boolean).join(' · ');
-    return `<button class="gi" data-li="${idx}"><div class="im">${poster(i.poster, i.title, 'w342')}${logo}${i.seen && i.stars ? `<span class="st">★ ${i.stars}</span>` : ''}</div>
+    return `<button class="gi" data-li="${idx}"><div class="im">${poster(i.poster, i.title, 'w342')}${logo}${i.seen && sc(i) ? `<span class="st">★ ${sc(i)}</span>` : ''}</div>
       <b>${esc(i.title)}</b><small>${esc(meta)}</small></button>`;
   }).join('') + '</div>';
 }
@@ -1259,7 +1285,7 @@ $('#list').addEventListener('click', async e => {
   const it = items[+b.dataset.i]; if (!it) return;
   const a = b.dataset.a;
   if (a === 'seen') { it.seen = !it.seen; it.mod = Date.now(); save(); render(); toast(it.seen ? 'Movida a Vistas: ponle estrellas' : 'De vuelta a Pendientes'); }
-  if (a === 'star') { it.stars = it.stars === +b.dataset.n ? 0 : +b.dataset.n; it.mod = Date.now(); save(); render(); }
+
   if (a === 'del') {
     lastDel = { it, at: items.indexOf(it) };
     items.splice(lastDel.at, 1); gone.push({ k: it.type + it.id, t: Date.now() }); save(); render();
@@ -1552,22 +1578,26 @@ function drawCol(){
     }).join('')}`;
 }
 async function askClaude(){
-  const c = COLS.find(x => x.claude);
-  const ws = colData[c.id] || await loadCol(c);
-  const own = w => items.find(i => i.type === 'movie' && i.id === w.id);
+  const fmt = i => { const s = sc(i), bits = [s && `${s}/10`, ...(i.vibe || []).map(v => v.toLowerCase())].filter(Boolean); return i.title + (bits.length ? ` (${bits.join(', ')})` : '') + (i.memo?.trim() ? ` — «${i.memo.trim()}»` : ''); };
   const no = new Set(nope.map(n => n.type + n.id));
-  const st = w => own(w)?.stars ? ` (${own(w).stars}★)` : '';
-  const seen = ws.filter(w => own(w)?.seen).map(w => w.title + st(w));
-  const added = ws.filter(w => own(w) && !own(w).seen).map(w => w.title);
-  const gone_ = ws.filter(w => !own(w) && (no.has('movie' + w.id) || gone.some(g => g.k === 'movie' + w.id))).map(w => w.title);
-  const rest = ws.filter(w => !own(w) && !no.has('movie' + w.id) && !gone.some(g => g.k === 'movie' + w.id)).map(w => w.title);
-  const recSet = new Set(ws.map(w => 'movie' + w.id));
-  const otherSeen = items.filter(i => i.seen && !recSet.has(i.type + i.id)).slice(0, 30).map(i => i.title + (i.stars ? ` (${i.stars}★)` : ''));
-  const pend = items.filter(i => !i.seen && !recSet.has(i.type + i.id)).slice(0, 30).map(i => i.title);
   const L = (t, a) => a.length ? `\n${t}: ${a.join(', ')}` : '';
-  const text = `Actualiza mi lista «Recomendadas por Claude» de ¿Qué vemos?.` +
-    L('Vistas de tus recomendaciones', seen) + L('Añadidas a mi lista, sin ver', added) + L('Quitadas o descartadas', gone_) + L('Sin tocar', rest) +
-    L('Otras que he visto', otherSeen) + L('Pendientes en mi lista', pend) + L('Géneros que me gustan', likes.genres.map(g => (GEN.movie.find(x => x[0] === g) || [, ''])[1]).filter(Boolean)) + (likes.text ? `\nMis gustos: ${likes.text}` : '') + (likes.dislike ? `\nNo me gusta: ${likes.dislike}` : '') + (myPlats.length ? `\nMis plataformas: ${myPlats.map(p => p.name).join(', ')}` : '');
+  const inLists = new Set();
+  let lists = '';
+  for (const c of COLS.filter(c => c.items && !c.hidden)) {
+    const ws = colData[c.id] || await loadCol(c);
+    const own = w => items.find(i => i.type === 'movie' && i.id === w.id);
+    const out = w => no.has('movie' + w.id) || gone.some(g => g.k === 'movie' + w.id);
+    ws.forEach(w => inLists.add('movie' + w.id));
+    const seen = ws.filter(w => own(w)?.seen).map(w => fmt(own(w)));
+    const added = ws.filter(w => own(w) && !own(w).seen).map(w => w.title);
+    const drop = ws.filter(w => !own(w) && out(w)).map(w => w.title);
+    const rest = ws.filter(w => !own(w) && !out(w)).map(w => w.title);
+    lists += `\n\n«${c.title}»` + L('Vistas', seen) + L('Añadidas sin ver', added) + L('Descartadas', drop) + (c.claude ? L('Sin tocar', rest) : rest.length ? `\nSin tocar: ${rest.length} de ${ws.length}` : '');
+  }
+  const otherSeen = items.filter(i => i.seen && !inLists.has(i.type + i.id)).sort((a, b) => sc(b) - sc(a)).slice(0, 80).map(fmt);
+  const pend = items.filter(i => !i.seen && !inLists.has(i.type + i.id)).slice(0, 40).map(i => i.title);
+  const text = `Actualiza mis listas de ¿Qué vemos?: «Recomendadas por Claude» y las colecciones de abajo (menos las novedades). Notas sobre 10, al estilo FilmAffinity.` + lists +
+    '\n' + L('Otras que he visto', otherSeen) + L('Pendientes en mi lista', pend) + L('Géneros que me gustan', likes.genres.map(g => (GEN.movie.find(x => x[0] === g) || [, ''])[1]).filter(Boolean)) + (likes.text ? `\nMis gustos: ${likes.text}` : '') + (likes.dislike ? `\nNo me gusta: ${likes.dislike}` : '') + (myPlats.length ? `\nMis plataformas: ${myPlats.map(p => p.name).join(', ')}` : '');
   let ok = false;
   try { await navigator.clipboard.writeText(text); ok = true; } catch {}
   window.open(CLAUDE_CHAT, '_blank');
