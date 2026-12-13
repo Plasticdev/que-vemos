@@ -98,7 +98,7 @@ main.sheet{padding-top:14px}
 .chip{flex:none;height:38px;padding:0 15px;border-radius:999px;background:var(--glass);backdrop-filter:blur(22px) saturate(1.8);-webkit-backdrop-filter:blur(22px) saturate(1.8);box-shadow:0 8px 24px var(--sh2),inset 0 0 0 .5px var(--glassb),inset 0 1px 0 var(--glasshi);color:var(--mute);font-size:14px;font-weight:500}
 .chip.on{background:var(--ink);color:var(--sheet);font-weight:600}
 .chip,.chip.on,.chip:not(.on){box-shadow:none!important}
-#listFilters{position:sticky;top:calc(env(safe-area-inset-top) + 64px);z-index:14;padding:6px 12px 14px}
+#listFilters{position:sticky;top:env(safe-area-inset-top);z-index:14;padding:8px 12px 12px;background:var(--paper)}
 .chip:not(.on){box-shadow:0 2px 8px var(--sh2),inset 0 0 0 .5px var(--glassb),inset 0 1px 0 var(--glasshi)}
 .rail{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 12px 8px;scroll-padding-inline:12px;scrollbar-width:none;max-width:640px;margin:0 auto}
 .rail::-webkit-scrollbar{display:none}
@@ -465,7 +465,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261213104129';
+const VERSION = '20261213104642';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 const sc = i => i ? (i.score ?? (i.stars ? i.stars * 2 : 0)) : 0;   // nota sobre 10 (las antiguas 5★ cuentan doble)
