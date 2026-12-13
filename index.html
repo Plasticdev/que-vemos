@@ -53,6 +53,9 @@ body::before{display:none}
 .sbtn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fbtn{position:relative;flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--ink);background:var(--s3)}.fbtn svg{width:19px;height:19px}
 .fbtn.on{background:var(--ink);color:var(--sheet)}.fbtn.solo{width:46px;height:46px}
+.shome h3{font:700 17px Inter;letter-spacing:-.02em;margin:10px 2px 12px;color:var(--ink)}.shome h3+.wrapc{margin-bottom:22px}
+.shome .wrapc .chip{height:38px;background:var(--s2)!important;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none!important;color:var(--ink);font-weight:500}
+.strend .row .rk{flex:none;width:18px;text-align:center;font:700 15px Inter;color:var(--mute)}
 .dhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:2px 0 14px}.dhead b{font-size:15px;line-height:1.35}
 .yrs{display:flex;align-items:center;gap:10px}.yrs input{flex:1;height:46px;border-radius:14px;border:0;background:var(--s3);padding:0 14px;font-size:16px;color:var(--ink);outline:none}
 #flt .dl{position:sticky;bottom:0;background:var(--dlg);padding:12px 0 4px;margin-top:18px}
@@ -458,7 +461,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261213020410';
+const VERSION = '20261213020754';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 const sc = i => i ? (i.score ?? (i.stars ? i.stars * 2 : 0)) : 0;   // nota sobre 10 (las antiguas 5★ cuentan doble)
@@ -596,9 +599,41 @@ applyTheme();
 let sTimer, lastRes = [], prevRes = null, personName = '', sugg = null;
 function openSearch(q = '', focus = true){
   $('#srch').hidden = false; setTab('search'); $('#q').value = q; $('#qClear').hidden = !q; prevRes = null; personName = ''; person = null; ui.disc.on = false;
-  if (q) search(q); else $('#sres').innerHTML = '<div class="empty">Busca una película, una serie o a alguien: un director, una actriz…</div>';
+  if (q) search(q); else searchHome();
   // En iPhone el teclado solo sube si el foco se da en el mismo toque, sin esperas
   if (focus) try { $('#q').focus({ preventScroll: true }); } catch { $('#q').focus(); }
+}
+/* Pantalla del buscador antes de escribir: atajos y lo más comentado */
+const YEAR = new Date().getFullYear();
+const SHORTCUTS = [
+  ['Lo mejor en mis plataformas', { type: 'all', mine: true, min: 7.5, sort: 'rating' }],
+  [`Series de ${YEAR}`, { type: 'tv', from: String(YEAR), to: String(YEAR), sort: 'rating' }],
+  [`Películas de ${YEAR}`, { type: 'movie', from: String(YEAR), to: String(YEAR), sort: 'rating' }],
+  ['Nuevo en mis plataformas', { type: 'all', mine: true, sort: 'recent', min: 6.5 }],
+  ['Cine coreano', { type: 'movie', country: 'KR', sort: 'rating' }],
+  ['Cine español reciente', { type: 'movie', country: 'ES', from: '2015', sort: 'rating' }],
+  ['Clásicos de los 70', { type: 'movie', from: '1970', to: '1979', sort: 'rating' }],
+  ['Terror con buena nota', { type: 'movie', genres: [27], min: 7, sort: 'rating' }],
+  ['Thrillers de la década', { type: 'movie', genres: [53], from: String(YEAR - 9), sort: 'rating' }],
+  ['Documentales imprescindibles', { type: 'all', genres: [99], min: 7.5, sort: 'rating' }],
+  ['Series mejor valoradas', { type: 'tv', min: 8, sort: 'popular' }],
+  ['Animación para mayores', { type: 'movie', genres: [16], min: 7.8, sort: 'rating' }]
+];
+async function searchHome(){
+  const box = $('#sres');
+  const head = `<div class="shome"><h3>Atajos</h3><div class="wrapc">${SHORTCUTS.map(([n], i) => `<button class="chip" data-sc="${i}">${esc(n)}</button>`).join('')}</div><h3>En boca de todos</h3><div class="strend"><div class="empty" style="padding:18px 0">Cargando…</div></div></div>`;
+  box.innerHTML = head;
+  const c = COLS.find(x => x.trend); if (!c) return;
+  const ws = (await loadCol(c).catch(() => [])).slice(0, 12);
+  if (!$('#q').value.trim() && !person && !ui.disc.on && box.querySelector('.strend')) {
+    lastRes = ws;
+    box.querySelector('.strend').innerHTML = ws.length ? ws.map((w, i) => {
+      const has = items.some(it => it.type === w.media_type && it.id === w.id);
+      return `<div class="row" data-t="${w.media_type}" data-id="${w.id}"><span class="rk">${i + 1}</span><div class="th">${poster(w.poster_path, w.title, 'w92')}</div>
+        <div><b>${esc(w.title)}</b><small>${esc([w.media_type === 'tv' ? 'Serie' : 'Película', (w.release_date || '').slice(0, 4), w.vote_average && '★ ' + Math.round(w.vote_average * 10) / 10].filter(Boolean).join(' · '))}</small></div>
+        <span class="ab${has ? ' on' : ''}">${has ? 'En tu lista' : '+ Añadir'}</span></div>`;
+    }).join('') : '<div class="m" style="color:var(--mute);font-size:14px">No se ha podido cargar ahora mismo.</div>';
+  }
 }
 function closeSearch(){ $('#srch').hidden = true; setTab(ui.view); }
 $('#sClose').onclick = closeSearch;
@@ -606,7 +641,7 @@ const syncClear = () => { $('#qClear').hidden = !$('#q').value; };
 $('#qClear').addEventListener('click', () => {
   const q = $('#q'); q.value = ''; syncClear(); clearTimeout(sTimer);
   prevRes = null; personName = ''; person = null; sugg = null; lastRes = []; ui.disc.on = false;
-  $('#sres').innerHTML = '<div class="empty">Busca una película, una serie o a alguien: un director, una actriz…</div>';
+  searchHome();
   q.focus();
 });
 $('#q').addEventListener('input', e => {
@@ -614,7 +649,7 @@ $('#q').addEventListener('input', e => {
   syncClear();
   clearTimeout(sTimer); prevRes = null; personName = ''; person = null; sugg = null;
   const v = e.target.value.trim();
-  if (v.length < 2) { $('#sres').innerHTML = ''; return; }
+  if (v.length < 2) { if (!v) searchHome(); else $('#sres').innerHTML = ''; return; }
   sTimer = setTimeout(() => search(v), 280);
 });
 const nrm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -809,6 +844,8 @@ function resRow(x){
   }
 }
 $('#sres').addEventListener('click', async e => {
+  const scb = e.target.closest('[data-sc]');
+  if (scb) { const [, f] = SHORTCUTS[+scb.dataset.sc]; Object.assign(ui.disc, { type: 'all', genres: [], from: '', to: '', min: 0, mine: false, country: '', sort: 'rating' }, f); saveFilters(); runDiscover(1); return; }
   if (e.target.closest('[data-dmore]')) { if (!discLoading) { e.target.closest('[data-dmore]').textContent = 'Cargando…'; runDiscover(discPage + 1); } return; }
   const al = e.target.closest('[data-alt]'); if (al) { $('#q').value = al.dataset.alt; $('#qClear').hidden = false; sugg = null; search(al.dataset.alt); return; }
   if (e.target.closest('[data-back]')) { lastRes = prevRes || []; prevRes = null; personName = ''; person = null; drawResults(); return; }
