@@ -426,7 +426,7 @@ dialog .chip{background:var(--s3);color:var(--mute)}dialog .chip.on{background:v
   <div class="sbar">
     <label><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input id="q" type="text" placeholder="Película, serie, director…" autocomplete="off" enterkeyhint="search"><button type="button" class="qx" id="qClear" aria-label="Borrar" hidden><svg class="i" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button></label>
     <button class="fbtn solo" data-go="filters" aria-label="Filtros"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg><span class="fdot" hidden></span></button>
-    <button class="link" id="sClose">Cerrar</button>
+    <button class="link" id="sClose" hidden>Cerrar</button>
   </div>
   <div class="sres" id="sres"></div>
 </div>
@@ -465,7 +465,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261213104117';
+const VERSION = '20261213104129';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 const sc = i => i ? (i.score ?? (i.stars ? i.stars * 2 : 0)) : 0;   // nota sobre 10 (las antiguas 5★ cuentan doble)
