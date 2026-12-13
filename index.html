@@ -212,24 +212,61 @@ body::before{display:none}
     <div class="chips" id="listFilters" hidden></div>
     <div class="in" style="margin-top:14px"><div id="list"></div></div>
   </section>
+<section id="dlg" class="mepage" hidden>
+  <div class="in lhead"><h1 class="big">Tú</h1><span class="sub">cuenta y ajustes</span></div>
+<div class="mebody">
+<div id="acct"></div>
+  <div id="pwBox" hidden>
+    <h4>Cambiar contraseña</h4>
+    <input id="pw1" type="password" placeholder="Nueva contraseña (6 o más)" autocomplete="new-password">
+    <div class="wrapc" style="margin-top:8px"><button class="db" id="pwSave">Cambiar contraseña</button></div>
+  </div>
+  <div id="keyBox">
+    <h4>Clave de TMDB</h4>
+    <p>Gratis en themoviedb.org → Ajustes → API. Vale la "API Key" o el "Token de lectura". Se guarda en tu cuenta.</p>
+    <input id="key" type="text" placeholder="Pega aquí tu clave" autocomplete="off">
+  </div>
+  <h4>Copia de seguridad</h4>
+  <div class="wrapc">
+    <button class="db" id="exp">Exportar mi lista</button>
+    <label class="db">Importar<input type="file" id="imp" accept=".json,application/json" hidden></label>
+  </div>
+  <h4>Mis plataformas</h4>
+  <p>Las que tienes contratadas: se usan para las novedades y para saber qué puedes ver ya.</p>
+  <div class="wrapc" id="myPlats"></div>
+  <h4>Mis intereses</h4>
+  <p>Géneros que te gustan:</p>
+  <div class="wrapc" id="likeGen"></div>
+  <p>Tus gustos, con tus palabras (Claude los tiene en cuenta al recomendarte):</p>
+  <textarea id="likeTxt" rows="3" placeholder="Ej.: cine de autor europeo, humor seco, terror elevado, Fellini, Kaurismäki…"></textarea>
+  <p>Lo que no te gusta:</p>
+  <textarea id="dislikeTxt" rows="2" placeholder="Ej.: superhéroes, comedias románticas…"></textarea>
+  <h4>Apariencia</h4>
+  <div class="wrapc" id="themePick"><button class="chip" data-th="light">Claro</button><button class="chip" data-th="dark">Oscuro</button><button class="chip" data-th="auto">Automático</button></div>
+  <h4>Datos</h4>
+  <div class="wrapc"><button class="db" id="refAll">Actualizar plataformas de mi lista</button></div>
+  <button id="saveKey" hidden></button><button id="dlgX" hidden></button>
+</div>
+</section>
 </main>
 
 <style>
-.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,calc(env(safe-area-inset-bottom) - 14px));width:min(calc(100% - 28px),460px);display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:8px;border-radius:32px;background:var(--glass);backdrop-filter:blur(24px) saturate(1.8);-webkit-backdrop-filter:blur(24px) saturate(1.8);box-shadow:0 20px 40px var(--sh),inset 0 1px 0 #ffffff14;z-index:20}
-.dock button{position:relative;z-index:1;height:52px;border-radius:24px;display:grid;place-items:center;color:var(--docki);background:transparent;transition:color .35s ease;-webkit-tap-highlight-color:transparent}
+.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,calc(env(safe-area-inset-bottom) - 14px));width:min(calc(100% - 28px),460px);display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:6px;border-radius:32px;background:var(--glass);backdrop-filter:blur(24px) saturate(1.8);-webkit-backdrop-filter:blur(24px) saturate(1.8);box-shadow:0 20px 40px var(--sh),inset 0 1px 0 #ffffff14;z-index:34}
+.dock button{position:relative;z-index:1;height:56px;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--docki);background:transparent;transition:color .35s ease;-webkit-tap-highlight-color:transparent}
+.dock button svg{width:23px;height:23px}
+.dock button span{font:600 10px/1 Inter;letter-spacing:.01em}
 .dock button.on{color:var(--dockia)}
 .dock button.on svg{animation:dockPop .5s cubic-bezier(.32,.72,0,1)}
-@keyframes dockPop{40%{transform:scale(.86)}}
-.dock .dind{position:absolute;top:8px;left:0;height:52px;width:0;border-radius:24px;background:var(--dockon);pointer-events:none;z-index:0;will-change:transform,width;transform-origin:50% 50%}
-.dock .plus{background:var(--ink);color:var(--sheet);box-shadow:0 8px 18px #0005}
-.dock .plus svg{width:26px;height:26px;stroke-width:2.2}
+.dock button:active svg{transform:scale(.88);transition:transform .15s}
+@keyframes dockPop{40%{transform:scale(.84)}}
+.dock .dind{position:absolute;top:6px;left:0;height:56px;width:0;border-radius:26px;background:var(--dockon);pointer-events:none;z-index:0;will-change:transform,width;transform-origin:50% 50%}
 </style>
 <nav class="dock" id="dock">
-  <button data-v="home" class="on" aria-label="Inicio"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></button>
-  <button data-v="list" aria-label="Mi lista"><svg class="i" viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg></button>
-  <button class="plus" data-go="search" aria-label="Añadir"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
-  <button data-v="seen" aria-label="Vistas"><svg class="i" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
-  <button data-go="settings" aria-label="Tu cuenta y ajustes"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.2-3.6 3.8-5.4 7-5.4s5.8 1.8 7 5.4"/></svg></button>
+  <button data-v="home" class="on"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg><span>Inicio</span></button>
+  <button data-v="list"><svg class="i" viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg><span>Mi lista</span></button>
+  <button data-v="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><span>Buscar</span></button>
+  <button data-v="seen"><svg class="i" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Vistas</span></button>
+  <button data-v="me"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.2-3.6 3.8-5.4 7-5.4s5.8 1.8 7 5.4"/></svg><span>Tú</span></button>
 </nav>
 
 <style>
@@ -237,7 +274,7 @@ body::before{display:none}
 .sbar{display:flex;gap:10px;align-items:center;padding:12px 12px;max-width:640px;width:100%;margin:0 auto}
 .sbar label{flex:1;display:flex;align-items:center;gap:10px;height:54px;border-radius:20px;background:var(--s2);padding:0 16px;color:var(--mute)}
 .sbar input{flex:1;background:none;border:0;outline:none;font-size:17px;color:var(--ink)}
-.sres{flex:1;overflow-y:auto;padding:4px 12px 40px;max-width:640px;width:100%;margin:0 auto}
+.sres{flex:1;overflow-y:auto;padding:4px 12px calc(110px + env(safe-area-inset-bottom));max-width:640px;width:100%;margin:0 auto}
 .sres .row{cursor:pointer}
 .qx{flex:none;width:28px;height:28px;border-radius:50%;background:var(--s3);color:var(--ink);display:grid;place-items:center}.qx svg{width:15px;height:15px;stroke-width:2.4}
 .phead{display:flex;align-items:center;gap:14px;margin:4px 0 12px}.phead h2{font:700 22px/1.15 Inter;letter-spacing:-.02em;margin:0}.phead small{color:var(--mute);font-size:14px}
@@ -301,6 +338,9 @@ small.note{display:block;color:var(--txt2);font-size:13px;line-height:1.35;margi
 #det .dbody.fresh{animation:bodyIn .75s cubic-bezier(.16,1,.3,1) both!important}
 .grab{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:42px;height:5px;border-radius:3px;background:#ffffffb3;z-index:3;pointer-events:none}
 #dlg .grab{background:var(--line);top:8px}
+#dlg.mepage{margin:0;width:auto;max-width:none;max-height:none;border-radius:0;padding:0;overflow:visible;background:none;will-change:auto;animation:none}
+.mepage .mebody{max-width:640px;margin:0 auto;padding:4px 12px calc(120px + env(safe-area-inset-bottom))}
+.mepage .mebody h4{font:600 15px Inter;margin:26px 0 8px;color:var(--ink)}.mepage .mebody p{color:var(--mute);font-size:14px;line-height:1.45;margin:0 0 10px}
 .srch{transition:none}
 #det{margin:auto auto 0;width:100%;max-width:640px;max-height:calc(100vh - env(safe-area-inset-top) - 34px);max-height:calc(100dvh - env(safe-area-inset-top) - 34px);height:calc(100dvh - env(safe-area-inset-top) - 34px);border-radius:30px 30px 0 0;padding:0;overflow:auto;background:var(--det);color:var(--ink)}
 #det .dimg{position:relative;height:min(56vh,480px);background:var(--s2);overflow:hidden;border-radius:30px 30px 0 0}
@@ -381,40 +421,7 @@ dialog .chip{background:var(--s3);color:var(--mute)}dialog .chip.on{background:v
 
 
 
-<dialog id="dlg">
-  <div class="dh"><span class="grab"></span><h2>Tu cuenta y ajustes</h2><button class="dx2" id="dlgX" aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-<div id="acct"></div>
-  <div id="pwBox" hidden>
-    <h4>Cambiar contraseña</h4>
-    <input id="pw1" type="password" placeholder="Nueva contraseña (6 o más)" autocomplete="new-password">
-    <div class="wrapc" style="margin-top:8px"><button class="db" id="pwSave">Cambiar contraseña</button></div>
-  </div>
-  <div id="keyBox">
-    <h4>Clave de TMDB</h4>
-    <p>Gratis en themoviedb.org → Ajustes → API. Vale la "API Key" o el "Token de lectura". Se guarda en tu cuenta.</p>
-    <input id="key" type="text" placeholder="Pega aquí tu clave" autocomplete="off">
-  </div>
-  <h4>Copia de seguridad</h4>
-  <div class="wrapc">
-    <button class="db" id="exp">Exportar mi lista</button>
-    <label class="db">Importar<input type="file" id="imp" accept=".json,application/json" hidden></label>
-  </div>
-  <h4>Mis plataformas</h4>
-  <p>Las que tienes contratadas: se usan para las novedades y para saber qué puedes ver ya.</p>
-  <div class="wrapc" id="myPlats"></div>
-  <h4>Mis intereses</h4>
-  <p>Géneros que te gustan:</p>
-  <div class="wrapc" id="likeGen"></div>
-  <p>Tus gustos, con tus palabras (Claude los tiene en cuenta al recomendarte):</p>
-  <textarea id="likeTxt" rows="3" placeholder="Ej.: cine de autor europeo, humor seco, terror elevado, Fellini, Kaurismäki…"></textarea>
-  <p>Lo que no te gusta:</p>
-  <textarea id="dislikeTxt" rows="2" placeholder="Ej.: superhéroes, comedias románticas…"></textarea>
-  <h4>Apariencia</h4>
-  <div class="wrapc" id="themePick"><button class="chip" data-th="light">Claro</button><button class="chip" data-th="dark">Oscuro</button><button class="chip" data-th="auto">Automático</button></div>
-  <h4>Datos</h4>
-  <div class="wrapc"><button class="db" id="refAll">Actualizar plataformas de mi lista</button></div>
-  <div class="dl"><button class="db main" id="saveKey">Listo</button></div>
-</dialog>
+
 
 <dialog id="flt">
   <div class="dh"><span class="grab"></span><h2>Buscar con filtros</h2><button class="dx2" data-fx aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -446,7 +453,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261213014631';
+const VERSION = '20261213015048';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 const sc = i => i ? (i.score ?? (i.stars ? i.stars * 2 : 0)) : 0;   // nota sobre 10 (las antiguas 5★ cuentan doble)
@@ -583,12 +590,12 @@ applyTheme();
 /* ---------- Buscador a pantalla completa ---------- */
 let sTimer, lastRes = [], prevRes = null, personName = '', sugg = null;
 function openSearch(q = ''){
-  $('#srch').hidden = false; $('#q').value = q; $('#qClear').hidden = !q; prevRes = null; personName = ''; person = null; ui.disc.on = false;
+  $('#srch').hidden = false; setTab('search'); $('#q').value = q; $('#qClear').hidden = !q; prevRes = null; personName = ''; person = null; ui.disc.on = false;
   if (q) search(q); else $('#sres').innerHTML = '<div class="empty">Busca una película, una serie o a alguien: un director, una actriz…</div>';
   // En iPhone el teclado solo sube si el foco se da en el mismo toque, sin esperas
   try { $('#q').focus({ preventScroll: true }); } catch { $('#q').focus(); }
 }
-function closeSearch(){ $('#srch').hidden = true; }
+function closeSearch(){ $('#srch').hidden = true; setTab(ui.view); }
 $('#sClose').onclick = closeSearch;
 const syncClear = () => { $('#qClear').hidden = !$('#q').value; };
 $('#qClear').addEventListener('click', () => {
@@ -1762,8 +1769,9 @@ function smoothClose(dlg){
   };
   dlg.addEventListener('cancel', e => { e.preventDefault(); dlg.close(); });
 }
-['#det', '#dlg', '#flt', '#acc'].forEach(s => $(s) && smoothClose($(s)));
-sheetSwipe($('#det')); sheetSwipe($('#dlg'));
+['#det', '#flt', '#acc'].forEach(s => $(s) && smoothClose($(s)));
+sheetSwipe($('#det'));
+{ const me = $('#dlg'); Object.defineProperty(me, 'open', { get: () => !me.hidden }); me.showModal = () => go('me'); me.close = () => { if (!me.hidden) go(prevView || 'home'); }; }
 function backSwipe(el, onBack){
   let x0 = null, y0 = 0, dx = 0, t0 = 0, horiz = null;
   el.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; t0 = Date.now(); horiz = null; el.style.transition = 'none'; }, { passive: true });
@@ -1849,7 +1857,7 @@ $('#flt').addEventListener('click', e => {
 let discPage = 1, discMore = false, discLoading = false;
 async function runDiscover(page){
   const d = ui.disc; d.on = true; discLoading = true;
-  $('#srch').hidden = false; $('#q').value = ''; $('#qClear').hidden = true; person = null; personName = ''; prevRes = null; sugg = null;
+  $('#srch').hidden = false; setTab('search'); $('#q').value = ''; $('#qClear').hidden = true; person = null; personName = ''; prevRes = null; sugg = null;
   if (page === 1) { lastRes = []; $('#sres').innerHTML = `<div class="dhead"><b>${esc(discSummary())}</b></div><div class="empty">Buscando…</div>`; $('#sres').scrollTop = 0; }
   try {
     let res = [], total = 1;
@@ -1915,11 +1923,18 @@ function moveDind(anim){
 }
 addEventListener('resize', () => { dX = null; moveDind(false); });
 requestAnimationFrame(() => moveDind(false));
+let prevView = 'home';
+function setTab(v){ $$('#dock [data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === v)); moveDind(true); }
 function go(v){
+  if (v === 'search') { openSearch(); return; }
+  if (!$('#srch').hidden) $('#srch').hidden = true;
+  if (!$('#page').hidden) closePage();
+  if (ui.view === 'me' && v !== 'me') $('#dlg').dispatchEvent(new Event('close'));
+  if (v !== 'me') prevView = v;
   ui.view = v; ui.type = 'all';
-  $('#v-home').hidden = v !== 'home'; $('#v-list').hidden = v === 'home';
-  $$('#dock [data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === v));
-  moveDind(true);
+  $('#v-home').hidden = v !== 'home'; $('#v-list').hidden = v !== 'list' && v !== 'seen'; $('#dlg').hidden = v !== 'me';
+  if (v === 'me') fillSettings();
+  setTab(v);
   window.scrollTo({ top: 0 });
   render();
 }
@@ -1940,7 +1955,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#srch'
 function render(){ renderPlatRow(); renderHome(); renderList(); }
 
 /* ---------- Ajustes ---------- */
-function openSettings(){ renderAcct(); $('#keyBox').hidden = !!D; $('#key').value = D ? '' : key; $('#pwBox').hidden = !user; renderPlatPicker(); drawLikes(); if (!$('#dlg').open) $('#dlg').showModal(); }
+function fillSettings(){ renderAcct(); $('#keyBox').hidden = !!D; $('#key').value = D ? '' : key; $('#pwBox').hidden = !user; renderPlatPicker(); drawLikes(); }
+function openSettings(){ go('me'); }
 function openAccount(){ openSettings(); }
 $('#pwSave').onclick = async () => {
   const pw = $('#pw1').value; if (pw.length < 6) { toast('La contraseña necesita 6 caracteres o más'); return; }
@@ -1960,7 +1976,6 @@ $('#likeTxt').addEventListener('change', e => { likes.text = e.target.value.trim
 $('#dislikeTxt').addEventListener('change', e => { likes.dislike = e.target.value.trim(); saveLikes(); });
 $('#dlgX').onclick = () => $('#dlg').close();
 $('#saveKey').onclick = () => $('#dlg').close();
-$('#dlg').addEventListener('click', e => { if (e.target === $('#dlg')) $('#dlg').close(); });
 $('#dlg').addEventListener('close', () => {
   if (!D) { const nk = $('#key').value.trim(); if (nk && nk !== key) { key = nk; store.set('quevemos.key', key); home.data = null; home.err = ''; push(); toast('Clave guardada'); } }
   likes.text = $('#likeTxt').value.trim(); likes.dislike = $('#dislikeTxt').value.trim(); store.set('quevemos.likes', likes);
