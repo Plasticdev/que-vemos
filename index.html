@@ -56,6 +56,7 @@ body::before{display:none}
 .shome h3{font:700 17px Inter;letter-spacing:-.02em;margin:10px 2px 12px;color:var(--ink)}.shome h3+.wrapc{margin-bottom:22px}
 .shome .wrapc .chip{height:38px;background:var(--s2)!important;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none!important;color:var(--ink);font-weight:500}
 .strend .row .rk{flex:none;width:18px;text-align:center;font:700 15px Inter;color:var(--mute)}
+.dhead.sc{align-items:center}.dhead.sc b{flex:1;text-align:center;font-size:16px}.dhead.sc span{width:64px}
 .dhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:2px 0 14px}.dhead b{font-size:15px;line-height:1.35}
 .yrs{display:flex;align-items:center;gap:10px}.yrs input{flex:1;height:46px;border-radius:14px;border:0;background:var(--s3);padding:0 14px;font-size:16px;color:var(--ink);outline:none}
 #flt .dl{position:sticky;bottom:0;background:var(--dlg);padding:12px 0 4px;margin-top:18px}
@@ -461,7 +462,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261213020754';
+const VERSION = '20261213021159';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 const sc = i => i ? (i.score ?? (i.stars ? i.stars * 2 : 0)) : 0;   // nota sobre 10 (las antiguas 5★ cuentan doble)
@@ -476,7 +477,7 @@ if (!D && location.hash.startsWith('#clave=')) {
 }
 let myPlats = store.get('quevemos.plats', D ? D.myPlats : []);
 let nope = store.get('quevemos.nope', []);
-const ui = { view: 'home', lf: { now: false, type: 'all', short: false, min: 0 }, disc: Object.assign({ on: false, type: 'all', genres: [], from: '', to: '', min: 0, mine: false, country: '', sort: 'rating' }, (d => d.v2 ? d : { ...d, type: 'all', genres: [], v2: 1 })(store.get('quevemos.disc', {})), { on: false, v2: 1 }), sort: 'added', tab: 'foryou', plat: '', type: 'all', q7: store.get('quevemos.q7', false) };
+const ui = { view: 'home', lf: { now: false, type: 'all', short: false, min: 0 }, disc: Object.assign({ on: false, type: 'all', genres: [], from: '', to: '', min: 0, mine: false, country: '', sort: 'rating' }, (d => d.v3 ? d : { ...d, type: 'all', genres: [], from: '', to: '', min: 0, mine: false, country: '', sort: 'rating', v3: 1 })(store.get('quevemos.disc', {})), { on: false, v3: 1 }), sort: 'added', tab: 'foryou', plat: '', type: 'all', q7: store.get('quevemos.q7', false) };
 
 const ICON = {
   x: '<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
@@ -598,7 +599,7 @@ applyTheme();
 /* ---------- Buscador a pantalla completa ---------- */
 let sTimer, lastRes = [], prevRes = null, personName = '', sugg = null;
 function openSearch(q = '', focus = true){
-  $('#srch').hidden = false; setTab('search'); $('#q').value = q; $('#qClear').hidden = !q; prevRes = null; personName = ''; person = null; ui.disc.on = false;
+  $('#srch').hidden = false; setTab('search'); $('#q').value = q; $('#qClear').hidden = !q; prevRes = null; personName = ''; person = null; endShortcut();
   if (q) search(q); else searchHome();
   // En iPhone el teclado solo sube si el foco se da en el mismo toque, sin esperas
   if (focus) try { $('#q').focus({ preventScroll: true }); } catch { $('#q').focus(); }
@@ -619,6 +620,7 @@ const SHORTCUTS = [
   ['Series mejor valoradas', { type: 'tv', min: 8, sort: 'popular' }],
   ['Animación para mayores', { type: 'movie', genres: [16], min: 7.8, sort: 'rating' }]
 ];
+function endShortcut(){ if (ui.discSaved) { Object.assign(ui.disc, ui.discSaved); ui.discSaved = null; } ui.scName = ''; ui.disc.on = false; }
 async function searchHome(){
   const box = $('#sres');
   const head = `<div class="shome"><h3>Atajos</h3><div class="wrapc">${SHORTCUTS.map(([n], i) => `<button class="chip" data-sc="${i}">${esc(n)}</button>`).join('')}</div><h3>En boca de todos</h3><div class="strend"><div class="empty" style="padding:18px 0">Cargando…</div></div></div>`;
@@ -635,17 +637,17 @@ async function searchHome(){
     }).join('') : '<div class="m" style="color:var(--mute);font-size:14px">No se ha podido cargar ahora mismo.</div>';
   }
 }
-function closeSearch(){ $('#srch').hidden = true; setTab(ui.view); }
+function closeSearch(){ endShortcut(); $('#srch').hidden = true; setTab(ui.view); }
 $('#sClose').onclick = closeSearch;
 const syncClear = () => { $('#qClear').hidden = !$('#q').value; };
 $('#qClear').addEventListener('click', () => {
   const q = $('#q'); q.value = ''; syncClear(); clearTimeout(sTimer);
-  prevRes = null; personName = ''; person = null; sugg = null; lastRes = []; ui.disc.on = false;
+  prevRes = null; personName = ''; person = null; sugg = null; lastRes = []; endShortcut();
   searchHome();
   q.focus();
 });
 $('#q').addEventListener('input', e => {
-  ui.disc.on = false;
+  endShortcut();
   syncClear();
   clearTimeout(sTimer); prevRes = null; personName = ''; person = null; sugg = null;
   const v = e.target.value.trim();
@@ -815,7 +817,7 @@ function drawResults(){
 }
 function drawResultsInner(){
   if (ui.disc.on) {
-    const head = `<div class="dhead"><b>${esc(discSummary())}</b><button class="link" data-go="filters">Editar</button></div>`;
+    const head = ui.scName ? `<div class="dhead sc"><button class="link" data-scback>← Atajos</button><b>${esc(ui.scName)}</b><span></span></div>` : `<div class="dhead"><b>${esc(discSummary())}</b><button class="link" data-go="filters">Editar</button></div>`;
     $('#sres').innerHTML = head + (lastRes.length ? lastRes.map(resRow).join('') + (discMore ? '<div style="text-align:center;margin:14px 0"><button class="pill" data-dmore>Cargar más</button></div>' : '') : '<div class="empty">Nada con estos filtros. Prueba a quitar alguno.</div>');
     return;
   }
@@ -845,7 +847,8 @@ function resRow(x){
 }
 $('#sres').addEventListener('click', async e => {
   const scb = e.target.closest('[data-sc]');
-  if (scb) { const [, f] = SHORTCUTS[+scb.dataset.sc]; Object.assign(ui.disc, { type: 'all', genres: [], from: '', to: '', min: 0, mine: false, country: '', sort: 'rating' }, f); saveFilters(); runDiscover(1); return; }
+  if (scb) { const [n, f] = SHORTCUTS[+scb.dataset.sc]; if (!ui.discSaved) ui.discSaved = { ...ui.disc }; Object.assign(ui.disc, { type: 'all', genres: [], from: '', to: '', min: 0, mine: false, country: '', sort: 'rating' }, f); ui.scName = n; runDiscover(1); return; }
+  if (e.target.closest('[data-scback]')) { endShortcut(); searchHome(); return; }
   if (e.target.closest('[data-dmore]')) { if (!discLoading) { e.target.closest('[data-dmore]').textContent = 'Cargando…'; runDiscover(discPage + 1); } return; }
   const al = e.target.closest('[data-alt]'); if (al) { $('#q').value = al.dataset.alt; $('#qClear').hidden = false; sugg = null; search(al.dataset.alt); return; }
   if (e.target.closest('[data-back]')) { lastRes = prevRes || []; prevRes = null; personName = ''; person = null; drawResults(); return; }
@@ -1878,7 +1881,7 @@ function drawFilters(){
     <h4>Dónde</h4><div class="wrapc">${chip(!d.mine, 'data-fw="0"', 'En cualquier sitio')}${chip(d.mine, 'data-fw="1"', 'Solo en mis plataformas')}</div>
     <h4>Ordenar por</h4><div class="wrapc">${chip(d.sort === 'rating', 'data-fo="rating"', 'Mejor nota')}${chip(d.sort === 'popular', 'data-fo="popular"', 'Más populares')}${chip(d.sort === 'recent', 'data-fo="recent"', 'Más recientes')}</div>`;
 }
-function openFilters(){ drawFilters(); if (!$('#flt').open) $('#flt').showModal(); }
+function openFilters(){ if (ui.scName) endShortcut(); drawFilters(); if (!$('#flt').open) $('#flt').showModal(); }
 const readYears = () => { const f = $('#fFrom'), t = $('#fTo'); if (!f) return; ui.disc.from = (f.value || '').trim(); ui.disc.to = (t.value || '').trim(); };
 $('#flt').addEventListener('input', e => { if (e.target.id === 'fFrom' || e.target.id === 'fTo') { readYears(); saveFilters(); } });
 $('#flt').addEventListener('click', e => {
@@ -1899,7 +1902,7 @@ let discPage = 1, discMore = false, discLoading = false;
 async function runDiscover(page){
   const d = ui.disc; d.on = true; discLoading = true;
   $('#srch').hidden = false; setTab('search'); $('#q').value = ''; $('#qClear').hidden = true; person = null; personName = ''; prevRes = null; sugg = null;
-  if (page === 1) { lastRes = []; $('#sres').innerHTML = `<div class="dhead"><b>${esc(discSummary())}</b></div><div class="empty">Buscando…</div>`; $('#sres').scrollTop = 0; }
+  if (page === 1) { lastRes = []; $('#sres').innerHTML = `<div class="dhead"><b>${esc(ui.scName || discSummary())}</b></div><div class="empty">Buscando…</div>`; $('#sres').scrollTop = 0; }
   try {
     let res = [], total = 1;
     if (D) {
