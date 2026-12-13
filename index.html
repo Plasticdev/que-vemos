@@ -252,21 +252,21 @@ body::before{display:none}
 
 <style>
 .dock{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,calc(env(safe-area-inset-bottom) - 14px));width:min(calc(100% - 28px),460px);display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:6px;border-radius:32px;background:var(--glass);backdrop-filter:blur(24px) saturate(1.8);-webkit-backdrop-filter:blur(24px) saturate(1.8);box-shadow:0 20px 40px var(--sh),inset 0 1px 0 #ffffff14;z-index:34}
-.dock button{position:relative;z-index:1;height:56px;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--docki);background:transparent;transition:color .35s ease;-webkit-tap-highlight-color:transparent}
-.dock button svg{width:23px;height:23px}
+.dock button{position:relative;z-index:1;height:52px;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--docki);background:transparent;transition:color .35s ease;-webkit-tap-highlight-color:transparent}
+.dock button svg{width:24px;height:24px}
 .dock button span{font:600 10px/1 Inter;letter-spacing:.01em}
 .dock button.on{color:var(--dockia)}
 .dock button.on svg{animation:dockPop .5s cubic-bezier(.32,.72,0,1)}
 .dock button:active svg{transform:scale(.88);transition:transform .15s}
 @keyframes dockPop{40%{transform:scale(.84)}}
-.dock .dind{position:absolute;top:6px;left:0;height:56px;width:0;border-radius:26px;background:var(--dockon);pointer-events:none;z-index:0;will-change:transform,width;transform-origin:50% 50%}
+.dock .dind{position:absolute;top:6px;left:0;height:52px;width:0;border-radius:24px;background:var(--dockon);pointer-events:none;z-index:0;will-change:transform,width;transform-origin:50% 50%}
 </style>
 <nav class="dock" id="dock">
-  <button data-v="home" class="on"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg><span>Inicio</span></button>
-  <button data-v="list"><svg class="i" viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg><span>Mi lista</span></button>
-  <button data-v="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><span>Buscar</span></button>
-  <button data-v="seen"><svg class="i" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Vistas</span></button>
-  <button data-v="me"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.2-3.6 3.8-5.4 7-5.4s5.8 1.8 7 5.4"/></svg><span>Tú</span></button>
+  <button data-v="home" class="on" aria-label="Inicio"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></button>
+  <button data-v="list" aria-label="Mi lista"><svg class="i" viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg></button>
+  <button data-v="search" aria-label="Buscar"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button>
+  <button data-v="seen" aria-label="Vistas"><svg class="i" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+  <button data-v="me" aria-label="Tú"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.2-3.6 3.8-5.4 7-5.4s5.8 1.8 7 5.4"/></svg></button>
 </nav>
 
 <style>
@@ -453,7 +453,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261213015153';
+const VERSION = '20261213015222';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 const sc = i => i ? (i.score ?? (i.stars ? i.stars * 2 : 0)) : 0;   // nota sobre 10 (las antiguas 5★ cuentan doble)
