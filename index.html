@@ -252,17 +252,17 @@ body::before{display:none}
 
 <style>
 .dock{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,calc(env(safe-area-inset-bottom) - 14px));width:min(calc(100% - 28px),460px);display:flex;gap:10px;align-items:center;z-index:34}
-.dock .tabs{flex:1;position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:6px;border-radius:32px;background:var(--glass);backdrop-filter:blur(24px) saturate(1.8);-webkit-backdrop-filter:blur(24px) saturate(1.8);box-shadow:0 20px 40px var(--sh),inset 0 1px 0 #ffffff14}
+.dock .tabs{flex:1;position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding:4px;border-radius:999px;background:var(--glass);backdrop-filter:blur(24px) saturate(1.8);-webkit-backdrop-filter:blur(24px) saturate(1.8);box-shadow:0 20px 40px var(--sh),inset 0 1px 0 #ffffff14}
 .dock .sb{flex:0 0 64px;width:64px;height:64px!important;border-radius:50%!important;background:var(--glass);backdrop-filter:blur(24px) saturate(1.8);-webkit-backdrop-filter:blur(24px) saturate(1.8);box-shadow:0 20px 40px var(--sh),inset 0 1px 0 #ffffff14}
 .dock .sb.on{background:var(--dockon)}
 .dock .dind{transition:opacity .3s}.dock .tabs.off .dind{opacity:0}
-.dock button{position:relative;z-index:1;height:52px;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--docki);background:transparent;transition:color .35s ease;-webkit-tap-highlight-color:transparent}
+.dock button{position:relative;z-index:1;height:56px;border-radius:999px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--docki);background:transparent;transition:color .35s ease;-webkit-tap-highlight-color:transparent}
 .dock button svg{width:24px;height:24px}
 .dock button span{font:600 10px/1 Inter;letter-spacing:.01em}
 .dock button.on{color:var(--dockia)}
 .dock button:active svg{transform:scale(.88);transition:transform .15s}
 @keyframes dockPop{40%{transform:scale(.84)}}
-.dock .dind{position:absolute;top:6px;left:0;height:52px;width:0;border-radius:24px;background:var(--dockon);pointer-events:none;z-index:0;will-change:transform,width;transform-origin:50% 50%}
+.dock .dind{position:absolute;top:4px;left:0;height:56px;width:0;border-radius:999px;background:var(--dockon);pointer-events:none;z-index:0;will-change:transform,width;transform-origin:50% 50%}
 </style>
 <nav class="dock" id="dock">
   <div class="tabs">
@@ -458,7 +458,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261213015925';
+const VERSION = '20261213020032';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 const sc = i => i ? (i.score ?? (i.stars ? i.stars * 2 : 0)) : 0;   // nota sobre 10 (las antiguas 5★ cuentan doble)
@@ -1915,12 +1915,10 @@ function moveDind(anim){
   if (dX === null || !anim || !dind.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) place();
   else if (x !== dX) {
     // Como la barra de iOS: viaja de forma continua, se ensancha un poco y crece levemente mientras se mueve, sin rebote
-    const mw = w * 1.14, mx = (dX + x) / 2 - (mw - w) / 2;
-    dind.animate([
-      { transform: `translateX(${dX}px) scale(1)`, width: dW + 'px' },
-      { transform: `translateX(${mx}px) scale(1.04)`, width: mw + 'px', offset: .5 },
-      { transform: `translateX(${x}px) scale(1)`, width: w + 'px' }
-    ], { duration: 440, easing: 'cubic-bezier(.4,0,.2,1)' });
+    const spring = CSS.supports?.('transition-timing-function', 'linear(0, 1)') ? 'linear(0.0, 0.0356, 0.1205, 0.2299, 0.347, 0.461, 0.5656, 0.6577, 0.7362, 0.8011, 0.8537, 0.8952, 0.9273, 0.9516, 0.9695, 0.9824, 0.9914, 0.9974, 1.0012, 1.0035, 1.0046, 1.005, 1.0049, 1.0045, 1.004, 1.0034, 1.0028, 1.0023, 1.0018, 1.0014, 1.0011, 1.0008, 1)' : 'cubic-bezier(.3,1.1,.4,1)';
+    dind.animate([{ transform: `translateX(${dX}px)`, width: dW + 'px' }, { transform: `translateX(${x}px)`, width: w + 'px' }], { duration: 620, easing: spring });
+    // la "lente": mientras viaja se hincha un poco y vuelve
+    dind.animate([{ scale: '1 1' }, { scale: '1.1 1.12', offset: .3 }, { scale: '1 1' }], { duration: 520, easing: 'cubic-bezier(.3,0,.2,1)', composite: 'add' });
     place();
   }
   dX = x; dW = w;
