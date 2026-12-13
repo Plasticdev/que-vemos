@@ -256,7 +256,6 @@ body::before{display:none}
 .dock button svg{width:24px;height:24px}
 .dock button span{font:600 10px/1 Inter;letter-spacing:.01em}
 .dock button.on{color:var(--dockia)}
-.dock button.on svg{animation:dockPop .5s cubic-bezier(.32,.72,0,1)}
 .dock button:active svg{transform:scale(.88);transition:transform .15s}
 @keyframes dockPop{40%{transform:scale(.84)}}
 .dock .dind{position:absolute;top:6px;left:0;height:52px;width:0;border-radius:24px;background:var(--dockon);pointer-events:none;z-index:0;will-change:transform,width;transform-origin:50% 50%}
@@ -453,7 +452,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261213015222';
+const VERSION = '20261213015718';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 const sc = i => i ? (i.score ?? (i.stars ? i.stars * 2 : 0)) : 0;   // nota sobre 10 (las antiguas 5★ cuentan doble)
@@ -1909,13 +1908,13 @@ function moveDind(anim){
   const x = b.offsetLeft, w = b.offsetWidth, place = () => { dind.style.transform = `translateX(${x}px)`; dind.style.width = w + 'px'; };
   if (dX === null || !anim || !dind.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) place();
   else if (x !== dX) {
-    const right = x > dX;
-    const mL = right ? dX + (x - dX) * .25 : x, mR = right ? x + w : dX + dW - (dX - x) * .25;
+    // Como la barra de iOS: viaja de forma continua, se ensancha un poco y crece levemente mientras se mueve, sin rebote
+    const mw = w * 1.14, mx = (dX + x) / 2 - (mw - w) / 2;
     dind.animate([
-      { transform: `translateX(${dX}px) scaleY(1)`, width: dW + 'px' },
-      { transform: `translateX(${mL}px) scaleY(.9)`, width: (mR - mL) + 'px', offset: .4 },
-      { transform: `translateX(${x}px) scaleY(1)`, width: w + 'px' }
-    ], { duration: 560, easing: 'cubic-bezier(.32,.72,0,1)' });
+      { transform: `translateX(${dX}px) scale(1)`, width: dW + 'px' },
+      { transform: `translateX(${mx}px) scale(1.04)`, width: mw + 'px', offset: .5 },
+      { transform: `translateX(${x}px) scale(1)`, width: w + 'px' }
+    ], { duration: 440, easing: 'cubic-bezier(.4,0,.2,1)' });
     place();
   }
   dX = x; dW = w;
