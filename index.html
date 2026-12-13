@@ -487,15 +487,6 @@ dialog .chip{background:var(--s3);color:var(--mute)}dialog .chip.on{background:v
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script>
-/* iOS 26 en modo app: si no informa del hueco de la barra de estado, reservamos uno para que el contenido no pase por detrás de la hora */
-(() => { try {
-  const p = document.createElement('div'); p.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top);visibility:hidden'; document.documentElement.appendChild(p);
-  const sat = p.getBoundingClientRect().height; p.remove();
-  const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
-  if (standalone && sat < 1 && /iPhone/.test(navigator.userAgent)) document.documentElement.style.setProperty('--sat', '54px');
-} catch {} })();
-</script>
-<script>
 {
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -507,7 +498,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261214000252';
+const VERSION = '20261214000614';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 const sc = i => i ? (i.score ?? (i.stars ? i.stars * 2 : 0)) : 0;   // nota sobre 10 (las antiguas 5★ cuentan doble)
