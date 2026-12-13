@@ -44,7 +44,7 @@ body::before{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* Sin buscador arriba: solo una franja del color del fondo bajo la barra de estado */
-.top .bar{display:none!important}.top{padding:env(safe-area-inset-top) 0 0!important}
+.top .bar{display:none!important}.top{padding:var(--sat,env(safe-area-inset-top)) 0 0!important}
 main.sheet{padding-top:14px}
 </style>
 </head>
@@ -98,7 +98,7 @@ main.sheet{padding-top:14px}
 .chip{flex:none;height:38px;padding:0 15px;border-radius:999px;background:var(--glass);backdrop-filter:blur(22px) saturate(1.8);-webkit-backdrop-filter:blur(22px) saturate(1.8);box-shadow:0 8px 24px var(--sh2),inset 0 0 0 .5px var(--glassb),inset 0 1px 0 var(--glasshi);color:var(--mute);font-size:14px;font-weight:500}
 .chip.on{background:var(--ink);color:var(--sheet);font-weight:600}
 .chip,.chip.on,.chip:not(.on){box-shadow:none!important}
-#listFilters{position:sticky;top:env(safe-area-inset-top);z-index:14;padding:8px 12px 12px;background:var(--paper)}
+#listFilters{position:sticky;top:var(--sat,env(safe-area-inset-top));z-index:14;padding:8px 12px 12px;background:var(--paper)}
 .chip:not(.on){box-shadow:0 2px 8px var(--sh2),inset 0 0 0 .5px var(--glassb),inset 0 1px 0 var(--glasshi)}
 .rail{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 12px 8px;scroll-padding-inline:12px;scrollbar-width:none;max-width:640px;margin:0 auto}
 .rail::-webkit-scrollbar{display:none}
@@ -224,36 +224,39 @@ main.sheet{padding-top:14px}
 <section id="dlg" class="mepage" hidden>
   <div class="in lhead"><h1 class="big">Tú</h1><span class="sub">cuenta y ajustes</span></div>
 <div class="mebody">
-<div id="acct"></div>
-  <div id="pwBox" hidden>
-    <h4>Cambiar contraseña</h4>
-    <input id="pw1" type="password" placeholder="Nueva contraseña (6 o más)" autocomplete="new-password">
-    <div class="wrapc" style="margin-top:8px"><button class="db" id="pwSave">Cambiar contraseña</button></div>
+  <div id="acct"></div>
+  <div id="meStats" class="mestats"></div>
+
+  <div class="glabel">Mis plataformas</div>
+  <div class="group pad"><p class="gnote">Las que tienes contratadas. Se usan para saber qué puedes ver ya y avisarte cuando llegue algo.</p><div class="wrapc" id="myPlats"></div></div>
+
+  <div class="glabel">Tus gustos</div>
+  <div class="group pad">
+    <p class="gnote">Géneros que te gustan</p><div class="wrapc" id="likeGen"></div>
+    <p class="gnote" style="margin-top:16px">Con tus palabras (Claude lo tiene en cuenta)</p>
+    <textarea id="likeTxt" rows="3" placeholder="Ej.: cine de autor europeo, humor seco, terror elevado, Fellini…"></textarea>
+    <p class="gnote" style="margin-top:12px">Lo que no te gusta</p>
+    <textarea id="dislikeTxt" rows="2" placeholder="Ej.: superhéroes, comedias románticas…"></textarea>
   </div>
-  <div id="keyBox">
-    <h4>Clave de TMDB</h4>
-    <p>Gratis en themoviedb.org → Ajustes → API. Vale la "API Key" o el "Token de lectura". Se guarda en tu cuenta.</p>
-    <input id="key" type="text" placeholder="Pega aquí tu clave" autocomplete="off">
+
+  <div class="glabel">Apariencia</div>
+  <div class="group pad"><div class="seg" id="themePick"><button class="chip" data-th="light">Claro</button><button class="chip" data-th="dark">Oscuro</button><button class="chip" data-th="auto">Automático</button></div></div>
+
+  <div class="glabel">Datos</div>
+  <div class="group">
+    <button class="grow" id="refAll"><span>Actualizar plataformas de mi lista</span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+    <button class="grow" id="exp"><span>Exportar copia de seguridad</span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+    <label class="grow"><span>Importar copia</span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg><input type="file" id="imp" accept=".json,application/json" hidden></label>
   </div>
-  <h4>Copia de seguridad</h4>
-  <div class="wrapc">
-    <button class="db" id="exp">Exportar mi lista</button>
-    <label class="db">Importar<input type="file" id="imp" accept=".json,application/json" hidden></label>
+
+  <div class="glabel">Cuenta</div>
+  <div class="group">
+    <details class="gdet" id="keyBox"><summary class="grow"><span>Clave de TMDB</span><small id="keyState"></small><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></summary>
+      <div class="gin"><p class="gnote">Gratis en themoviedb.org → Ajustes → API. Vale la «API Key» o el «Token de lectura». Se guarda en tu cuenta.</p><input id="key" type="text" placeholder="Pega aquí tu clave" autocomplete="off"></div></details>
+    <details class="gdet" id="pwBox" hidden><summary class="grow"><span>Cambiar contraseña</span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></summary>
+      <div class="gin"><input id="pw1" type="password" placeholder="Nueva contraseña (6 o más)" autocomplete="new-password"><button class="db main" id="pwSave" style="margin-top:10px">Guardar contraseña</button></div></details>
+    <button class="grow danger" id="logout" hidden><span>Cerrar sesión</span></button>
   </div>
-  <h4>Mis plataformas</h4>
-  <p>Las que tienes contratadas: se usan para las novedades y para saber qué puedes ver ya.</p>
-  <div class="wrapc" id="myPlats"></div>
-  <h4>Mis intereses</h4>
-  <p>Géneros que te gustan:</p>
-  <div class="wrapc" id="likeGen"></div>
-  <p>Tus gustos, con tus palabras (Claude los tiene en cuenta al recomendarte):</p>
-  <textarea id="likeTxt" rows="3" placeholder="Ej.: cine de autor europeo, humor seco, terror elevado, Fellini, Kaurismäki…"></textarea>
-  <p>Lo que no te gusta:</p>
-  <textarea id="dislikeTxt" rows="2" placeholder="Ej.: superhéroes, comedias románticas…"></textarea>
-  <h4>Apariencia</h4>
-  <div class="wrapc" id="themePick"><button class="chip" data-th="light">Claro</button><button class="chip" data-th="dark">Oscuro</button><button class="chip" data-th="auto">Automático</button></div>
-  <h4>Datos</h4>
-  <div class="wrapc"><button class="db" id="refAll">Actualizar plataformas de mi lista</button></div>
   <button id="saveKey" hidden></button><button id="dlgX" hidden></button>
 </div>
 </section>
@@ -353,6 +356,34 @@ small.note{display:block;color:var(--txt2);font-size:13px;line-height:1.35;margi
 .grab{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:42px;height:5px;border-radius:3px;background:#ffffffb3;z-index:3;pointer-events:none}
 #dlg .grab{background:var(--line);top:8px}
 #dlg.mepage{margin:0;width:auto;max-width:none;max-height:none;border-radius:0;padding:0;overflow:visible;background:none;will-change:auto;animation:none}
+.mepage .glabel{font:600 12px Inter;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:26px 16px 8px}
+.mepage .group{background:var(--s2);border-radius:20px;overflow:hidden}
+.mepage .group.pad{padding:16px}
+.mepage .gnote{font-size:13px;color:var(--mute);margin:0 0 10px;line-height:1.4}.mepage .gnote.err,.mepage small.err{color:#e0573a}
+.mepage .grow{width:100%;display:flex;align-items:center;gap:10px;min-height:52px;padding:0 16px;text-align:left;font:500 15px Inter;color:var(--ink);background:none;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent}
+.mepage .grow::-webkit-details-marker{display:none}
+.mepage .grow span{flex:1}.mepage .grow small{color:var(--mute);font-size:14px}
+.mepage .group:not(.pad)>*+*{border-top:.5px solid var(--line)}
+.mepage .grow:active{background:var(--s3)}
+.mepage .grow.danger{color:#e0573a;justify-content:center}.mepage .grow.danger span{flex:none}
+.mepage .chev{width:18px;height:18px;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
+.mepage details[open] .chev{transform:rotate(90deg)}
+.mepage .gin{padding:0 16px 16px}
+.mepage input,.mepage textarea{width:100%;border:0;border-radius:14px;background:var(--s3);color:var(--ink);font:15px/1.4 Inter;padding:12px 14px;outline:none;resize:none}
+.mepage .seg{display:flex;background:var(--s3);border-radius:12px;padding:3px}
+.mepage .seg .chip{flex:1;height:36px;border-radius:10px;background:none!important;box-shadow:none!important;color:var(--ink);font:500 14px Inter;backdrop-filter:none;-webkit-backdrop-filter:none}
+.mepage .seg .chip.on{background:var(--sheet)!important;box-shadow:0 1px 4px #0002!important;font-weight:600}
+.mepage .group .wrapc .chip{background:var(--s3)!important;box-shadow:none!important;backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--ink)}
+.mepage .group .wrapc .chip.on{background:var(--ink)!important;color:var(--sheet)}
+.mepage .pcard{display:flex;align-items:center;gap:14px;background:var(--s2);border-radius:22px;padding:16px;margin-top:6px}
+.mepage .pcard.login{flex-direction:column;align-items:stretch;gap:10px}
+.mepage .av{flex:none;width:54px;height:54px;border-radius:50%;background:var(--ink);color:var(--sheet);display:grid;place-items:center;font:700 22px Inter}
+.mepage .pc-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.mepage .pc-t b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mepage .pc-t small{font-size:13px;color:var(--mute)}.mepage .pc-t small.okc::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#34c759;margin-right:6px;vertical-align:1px}
+.mepage .pc-sync{flex:none;width:40px;height:40px;border-radius:50%;background:var(--s3);display:grid;place-items:center;color:var(--ink)}.mepage .pc-sync svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mepage .pc-sync:active svg{transform:rotate(180deg);transition:transform .4s}
+.mepage .seg2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mepage .seg2 .db{height:46px;border-radius:14px}
+.mepage .mestats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.mepage .mestats div{background:var(--s2);border-radius:18px;padding:12px 6px;text-align:center}.mepage .mestats b{display:block;font:700 20px Inter;letter-spacing:-.03em;color:var(--ink)}.mepage .mestats small{font-size:11px;color:var(--mute)}
 .mepage .mebody{max-width:640px;margin:0 auto;padding:4px 12px calc(120px + env(safe-area-inset-bottom))}
 .mepage .mebody h4{font:600 15px Inter;margin:26px 0 8px;color:var(--ink)}.mepage .mebody p{color:var(--mute);font-size:14px;line-height:1.45;margin:0 0 10px}
 .srch{transition:none}
@@ -456,6 +487,15 @@ dialog .chip{background:var(--s3);color:var(--mute)}dialog .chip.on{background:v
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script>
+/* iOS 26 en modo app: si no informa del hueco de la barra de estado, reservamos uno para que el contenido no pase por detrás de la hora */
+(() => { try {
+  const p = document.createElement('div'); p.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top);visibility:hidden'; document.documentElement.appendChild(p);
+  const sat = p.getBoundingClientRect().height; p.remove();
+  const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  if (standalone && sat < 1 && /iPhone/.test(navigator.userAgent)) document.documentElement.style.setProperty('--sat', '54px');
+} catch {} })();
+</script>
+<script>
 {
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -467,7 +507,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261213191058';
+const VERSION = '20261214000252';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 const sc = i => i ? (i.score ?? (i.stars ? i.stars * 2 : 0)) : 0;   // nota sobre 10 (las antiguas 5★ cuentan doble)
@@ -1499,16 +1539,16 @@ function renderAcct(){
   const b = $('#acct');
   if (D) { b.innerHTML = ''; return; }
   if (!sb) { b.innerHTML = '<p>No se pudo cargar la cuenta. Revisa la conexión y recarga.</p>'; return; }
+  $('#logout').hidden = !user;
   b.innerHTML = user
-    ? `<p>Tu cuenta: <b>${esc(user.email)}</b>. Tu lista, estrellas, plataformas y clave se guardan en la nube y las ves igual en todos tus dispositivos.</p>
-       ${syncErr ? `<p style="color:#d4502b">Último error: ${esc(syncErr)}</p>` : ''}
-       <div class="wrapc"><button class="db" id="syncNow">Sincronizar ahora</button><button class="db" id="logout">Cerrar sesión</button></div>`
-    : `<p><b>Tu cuenta.</b> Entra para tener la misma lista en el móvil y el ordenador (y no volver a poner la clave).</p>
+    ? `<div class="pcard"><div class="av">${esc((user.email || '?')[0].toUpperCase())}</div><div class="pc-t"><b>${esc(user.email)}</b><small class="${syncErr ? 'err' : 'okc'}">${syncErr ? 'Error al sincronizar' : 'Sincronizado en todos tus dispositivos'}</small></div><button class="pc-sync" id="syncNow" aria-label="Sincronizar ahora"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-14.3 4.9M4 12a8 8 0 0 1 14.3-4.9"/><path d="M19 3v4.5h-4.5M5 21v-4.5h4.5"/></svg></button></div>
+       ${syncErr ? `<p class="gnote err" style="margin:8px 4px 0">${esc(syncErr)}</p>` : ''}`
+    : `<div class="pcard login"><div class="pc-t"><b>Entra en tu cuenta</b><small>Para tener tu lista en el móvil y el ordenador.</small></div>
        <input id="em" type="email" placeholder="Email" autocomplete="email" autocapitalize="off">
-       <input id="pw" type="password" placeholder="Contraseña (6 o más caracteres)" autocomplete="current-password" style="margin-top:8px">
-       <div class="wrapc" style="margin-top:10px"><button class="db main" id="login">Entrar</button><button class="db" id="signup">Crear cuenta</button></div>`;
+       <input id="pw" type="password" placeholder="Contraseña (6 o más caracteres)" autocomplete="current-password">
+       <div class="seg2"><button class="db main" id="login">Entrar</button><button class="db" id="signup">Crear cuenta</button></div></div>`;
 }
-$('#acct').addEventListener('click', async e => {
+$('#dlg').addEventListener('click', async e => {
   const id = e.target.id;
   if (id === 'login' || id === 'signup') {
     const email = $('#em').value.trim(), password = $('#pw').value;
@@ -2037,8 +2077,13 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#srch'
 function render(){ renderPlatRow(); renderHome(); renderList(); }
 
 /* ---------- Ajustes ---------- */
-function fillSettings(){ renderAcct(); $('#keyBox').hidden = !!D; $('#key').value = D ? '' : key; $('#pwBox').hidden = !user; renderPlatPicker(); drawLikes(); }
+function fillSettings(){ renderAcct(); renderStats(); $('#keyState').textContent = key ? 'Configurada' : 'Falta'; $('#keyBox').hidden = !!D; $('#key').value = D ? '' : key; $('#pwBox').hidden = !user; renderPlatPicker(); drawLikes(); }
 function openSettings(){ go('me'); }
+function renderStats(){
+  const seen = items.filter(i => i.seen), sco = seen.map(sc).filter(Boolean);
+  const avg = sco.length ? (sco.reduce((a, b) => a + b, 0) / sco.length).toFixed(1).replace('.', ',') : '–';
+  $('#meStats').innerHTML = [[seen.length, 'vistas'], [items.length - seen.length, 'en tu lista'], [avg, 'nota media'], [sco.filter(s => s >= 9).length, 'top']].map(([n, t]) => `<div><b>${n}</b><small>${t}</small></div>`).join('');
+}
 function openAccount(){ openSettings(); }
 $('#pwSave').onclick = async () => {
   const pw = $('#pw1').value; if (pw.length < 6) { toast('La contraseña necesita 6 caracteres o más'); return; }
