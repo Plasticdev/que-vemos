@@ -185,6 +185,7 @@ body::before{display:none}
 .gi .im img,.gi .im .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .gi .im .pl{position:absolute;left:6px;bottom:6px;width:24px;height:24px;border-radius:7px;object-fit:cover;inset:auto auto 6px 6px;box-shadow:0 2px 6px #0006}
 .gi .im .pl.t{display:grid;place-items:center;background:#000a;color:#fff;font-size:9px;font-weight:700}
+.gi .im .arr{position:absolute;left:6px;right:6px;top:6px;background:var(--ok);color:#0b2a1a;font-size:11px;font-weight:700;padding:4px 8px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:max-content;max-width:calc(100% - 12px)}
 .gi .im .st{position:absolute;right:6px;top:6px;background:#000a;color:#ffc53d;font-size:11px;font-weight:700;padding:3px 7px;border-radius:999px}
 .gi b{font-size:14px;font-weight:600;line-height:1.25;margin:7px 1px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .gi small{font-size:12px;color:var(--mute);margin:2px 1px 0}
@@ -462,7 +463,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261213021159';
+const VERSION = '20261213021908';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 const sc = i => i ? (i.score ?? (i.stars ? i.stars * 2 : 0)) : 0;   // nota sobre 10 (las antiguas 5★ cuentan doble)
@@ -1375,7 +1376,8 @@ function renderList(){
     const mine = (i.prov?.flat || []).find(p => myPlats.some(m => m.id === p.id || m.name === p.name));
     const logo = mine?.logo ? `<img class="pl" src="${IMG}w92${esc(mine.logo)}" alt="${esc(mine.name)}">` : mine ? `<span class="pl t">${esc(initials(mine.name))}</span>` : '';
     const meta = [i.type === 'movie' ? (minsOf(i) ? hm(minsOf(i)) : i.year) : (i.length || 'Serie'), i.rating && '★ ' + i.rating].filter(Boolean).join(' · ');
-    return `<button class="gi" data-li="${idx}"><div class="im">${poster(i.poster, i.title, 'w342')}${logo}${i.seen && sc(i) ? `<span class="st">★ ${sc(i)}</span>` : ''}</div>
+    const fresh = i.arrived && Date.now() - i.arrived.t < 14 * 864e5 && canNow(i);
+    return `<button class="gi" data-li="${idx}"><div class="im">${poster(i.poster, i.title, 'w342')}${logo}${fresh ? `<span class="arr">Nueva en ${esc(i.arrived.plat)}</span>` : ''}${i.seen && sc(i) ? `<span class="st">★ ${sc(i)}</span>` : ''}</div>
       <b>${esc(i.title)}</b><small>${esc(meta)}</small></button>`;
   }).join('') + '</div>';
 }
@@ -1526,6 +1528,27 @@ async function checkUpdate(){
 }
 $('#upd').onclick = () => { location.replace(location.pathname + '?v=' + Date.now()); };
 setTimeout(checkUpdate, 1500);
+/* ---------- Avisar cuando algo de Mi lista llega a mis plataformas (suscripción, no alquiler) ---------- */
+async function checkArrivals(){
+  if (D || !key || !myPlats.length) return;
+  const last = store.get('quevemos.arrchk', 0); if (Date.now() - last < 12 * 3600e3) return;
+  store.set('quevemos.arrchk', Date.now());
+  const mine = p => myPlats.find(m => m.id === p.id || m.name === p.name);
+  const pend = items.filter(i => !i.seen).sort((a, b) => (a.checked || 0) - (b.checked || 0)).slice(0, 40);
+  const found = [];
+  for (const it of pend) {
+    const before = new Set((it.prov?.flat || []).filter(mine).map(p => p.id));
+    try { await refresh(it); } catch { continue; }
+    const nu = (it.prov?.flat || []).filter(p => mine(p) && !before.has(p.id));
+    if (nu.length) { it.arrived = { plat: nu[0].name, logo: nu[0].logo || '', t: Date.now() }; it.mod = Date.now(); found.push(it); }
+  }
+  save(); render();
+  if (found.length) {
+    toast(found.length === 1 ? `🎬 ${found[0].title} ya está en ${found[0].arrived.plat}` : `🎬 ${found.length} de tu lista ya están en tus plataformas`);
+    $('#toast').style.pointerEvents = 'auto'; $('#toast').onclick = () => { $('#toast').onclick = null; go('list'); };
+  }
+}
+setTimeout(checkArrivals, 6000);
 
 
 /* ---------- Colecciones ---------- */
