@@ -214,8 +214,11 @@ body::before{display:none}
 
 <style>
 .dock{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,calc(env(safe-area-inset-bottom) - 14px));width:min(calc(100% - 28px),460px);display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:8px;border-radius:32px;background:var(--glass);backdrop-filter:blur(24px) saturate(1.8);-webkit-backdrop-filter:blur(24px) saturate(1.8);box-shadow:0 20px 40px var(--sh),inset 0 1px 0 #ffffff14;z-index:20}
-.dock button{height:52px;border-radius:24px;display:grid;place-items:center;color:var(--docki);background:transparent}
-.dock button.on{background:var(--dockon);color:var(--dockia)}
+.dock button{position:relative;z-index:1;height:52px;border-radius:24px;display:grid;place-items:center;color:var(--docki);background:transparent;transition:color .35s ease;-webkit-tap-highlight-color:transparent}
+.dock button.on{color:var(--dockia)}
+.dock button.on svg{animation:dockPop .5s cubic-bezier(.32,.72,0,1)}
+@keyframes dockPop{40%{transform:scale(.86)}}
+.dock .dind{position:absolute;top:8px;left:0;height:52px;width:0;border-radius:24px;background:var(--dockon);pointer-events:none;z-index:0;will-change:transform,width;transform-origin:50% 50%}
 .dock .plus{background:var(--ink);color:var(--sheet);box-shadow:0 8px 18px #0005}
 .dock .plus svg{width:26px;height:26px;stroke-width:2.2}
 </style>
@@ -441,7 +444,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261213005114';
+const VERSION = '20261213014410';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 const sc = i => i ? (i.score ?? (i.stars ? i.stars * 2 : 0)) : 0;   // nota sobre 10 (las antiguas 5★ cuentan doble)
@@ -1866,10 +1869,32 @@ sheetSwipe($('#flt'));
 
 /* ---------- Navegación ---------- */
 addEventListener('scroll', () => $('.top').classList.toggle('sc', scrollY > 4), { passive: true });
+/* Indicador del menú: se desliza y se estira como en iOS */
+const dind = document.createElement('span'); dind.className = 'dind'; $('#dock').prepend(dind);
+let dX = null, dW = 0;
+function moveDind(anim){
+  const b = $('#dock [data-v].on'); if (!b) return;
+  const x = b.offsetLeft, w = b.offsetWidth, place = () => { dind.style.transform = `translateX(${x}px)`; dind.style.width = w + 'px'; };
+  if (dX === null || !anim || !dind.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) place();
+  else if (x !== dX) {
+    const right = x > dX;
+    const mL = right ? dX + (x - dX) * .25 : x, mR = right ? x + w : dX + dW - (dX - x) * .25;
+    dind.animate([
+      { transform: `translateX(${dX}px) scaleY(1)`, width: dW + 'px' },
+      { transform: `translateX(${mL}px) scaleY(.9)`, width: (mR - mL) + 'px', offset: .4 },
+      { transform: `translateX(${x}px) scaleY(1)`, width: w + 'px' }
+    ], { duration: 560, easing: 'cubic-bezier(.32,.72,0,1)' });
+    place();
+  }
+  dX = x; dW = w;
+}
+addEventListener('resize', () => { dX = null; moveDind(false); });
+requestAnimationFrame(() => moveDind(false));
 function go(v){
   ui.view = v; ui.type = 'all';
   $('#v-home').hidden = v !== 'home'; $('#v-list').hidden = v === 'home';
   $$('#dock [data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  moveDind(true);
   window.scrollTo({ top: 0 });
   render();
 }
