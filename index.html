@@ -453,7 +453,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261213015048';
+const VERSION = '20261213015153';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 const sc = i => i ? (i.score ?? (i.stars ? i.stars * 2 : 0)) : 0;   // nota sobre 10 (las antiguas 5★ cuentan doble)
@@ -1291,9 +1291,8 @@ function renderList(){
     const SORTS = [['best', 'Mejor a peor'], ['worst', 'Peor a mejor'], ['recent', 'Vistas recientes'], ['az', 'Título A–Z'], ['new', 'Más nuevas'], ['old', 'Más antiguas']];
     $('#listFilters').innerHTML =
       `<label class="chip sel on"><span>${SORTS.find(s => s[0] === SV.sort)[1]}</span><svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg><select id="svSort">${SORTS.map(([k, n]) => `<option value="${k}"${SV.sort === k ? ' selected' : ''}>${n}</option>`).join('')}</select></label>` +
-      chip(F.type === 'movie', 'data-f="movie"', 'Películas') + chip(F.type === 'tv', 'data-f="tv"', 'Series') + '<span class="csep"></span>' +
-      [['9', '9–10'], ['7', '7–8'], ['5', '5–6'], ['0', '4 o menos'], ['none', 'Sin nota']].map(([k, n]) => chip(SV.band === k, `data-band="${k}"`, n)).join('') +
-      (used.length ? '<span class="csep"></span>' + `<label class="chip sel${SV.vibe ? ' on' : ''}"><span>${SV.vibe ? esc(SV.vibe) : 'Etiqueta'}</span><svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg><select id="svVibe"><option value="">Todas las etiquetas</option>${used.map(v => `<option${SV.vibe === v ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select></label>` : '');
+      `<label class="chip sel${SV.vibe ? ' on' : ''}"><span>${SV.vibe === '__top' ? 'Mis top' : SV.vibe ? esc(SV.vibe) : 'Todas'}</span><svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg><select id="svVibe"><option value="">Todas</option><option value="__top"${SV.vibe === '__top' ? ' selected' : ''}>Mis top (9 y 10)</option>${used.length ? `<optgroup label="Por etiqueta">${used.map(v => `<option${SV.vibe === v ? ' selected' : ''}>${esc(v)}</option>`).join('')}</optgroup>` : ''}</select></label>` +
+      chip(F.type === 'movie', 'data-f="movie"', 'Películas') + chip(F.type === 'tv', 'data-f="tv"', 'Series');
   } else $('#listFilters').innerHTML =
     (seenView ? '' : chip(F.now, 'data-f="now"', 'Puedo verla ya')) + chip(F.type === 'movie', 'data-f="movie"', 'Películas') + chip(F.type === 'tv', 'data-f="tv"', 'Series') +
     (seenView ? '' : chip(F.short, 'data-f="short"', 'Menos de 2 h')) + '<span class="csep"></span>' +
@@ -1301,7 +1300,7 @@ function renderList(){
   let list = items.filter(i => !!i.seen === seenView && (F.type === 'all' || i.type === F.type) && (seenView || ((!F.now || canNow(i)) && (!F.short || (minsOf(i) && minsOf(i) <= 120)))) && (!F.min || (i.rating || 0) >= F.min));
   if (seenView) {
     const band = s => s >= 9 ? '9' : s >= 7 ? '7' : s >= 5 ? '5' : s ? '0' : 'none';
-    list = list.filter(i => (!SV.band || band(sc(i)) === SV.band) && (!SV.vibe || i.vibe?.includes(SV.vibe)));
+    list = list.filter(i => !SV.vibe || (SV.vibe === '__top' ? sc(i) >= 9 : i.vibe?.includes(SV.vibe)));
     const yr = i => +i.year || 0, by = { best: (a, b) => sc(b) - sc(a) || (b.rating || 0) - (a.rating || 0), worst: (a, b) => (sc(a) || 99) - (sc(b) || 99), recent: (a, b) => (b.added || 0) - (a.added || 0),
       az: (a, b) => a.title.localeCompare(b.title, 'es'), new: (a, b) => yr(b) - yr(a), old: (a, b) => yr(a) - yr(b) };
     list.sort(by[SV.sort] || by.best);
