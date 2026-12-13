@@ -465,11 +465,11 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261213105347';
+const VERSION = '20261213105442';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 const sc = i => i ? (i.score ?? (i.stars ? i.stars * 2 : 0)) : 0;   // nota sobre 10 (las antiguas 5★ cuentan doble)
-const SCW = ['', 'Horrible', 'Muy mala', 'Mala', 'Floja', 'Pasable', 'Está bien', 'Muy buena', 'Excelente', 'Obra maestra', 'De mi vida'];
+const SCW = ['', 'Horrible', 'Muy mala', 'Mala', 'Floja', 'Pasable', 'Está bien', 'Muy buena', 'Excelente', 'Extraordinaria', 'Obra maestra'];
 const VIBES = ['Obra maestra', 'Me marcó', 'La volvería a ver', 'Gran guion', 'Visualmente brutal', 'Grandes actuaciones', 'Me hizo reír', 'Me removió', 'Lenta', 'Sobrevalorada', 'Final flojo', 'No es para mí'];
 let key = D ? 'demo' : store.get('quevemos.key', '');
 // Enlace de configuración: ...#clave=XXXX guarda la clave en este dispositivo y la borra de la dirección
@@ -1780,7 +1780,7 @@ async function askClaude(){
   }
   const otherSeen = items.filter(i => i.seen && !inLists.has(i.type + i.id)).sort((a, b) => sc(b) - sc(a)).slice(0, 80).map(fmt);
   const pend = items.filter(i => !i.seen && !inLists.has(i.type + i.id)).slice(0, 40).map(i => i.title);
-  const text = `Renueva ¿Qué vemos? con lo que sabes de mí:\n1. Nueva tanda en «Recomendadas por Claude».\n2. Ajusta cada colección de abajo: quita lo que no encaje con mis notas y añade lo que creas que me va a gustar.\n3. Propónme una o dos colecciones nuevas y retira las que ya no me aporten.\n(Las novedades y «Lo mejor del año» no se tocan. Mis notas son sobre 10 y puntúo exigente: 6 está bien, 7 muy buena, 8 excelente, 9 obra maestra, 10 una película de mi vida.)` + lists +
+  const text = `Renueva ¿Qué vemos? con lo que sabes de mí:\n1. Nueva tanda en «Recomendadas por Claude».\n2. Ajusta cada colección de abajo: quita lo que no encaje con mis notas y añade lo que creas que me va a gustar.\n3. Propónme una o dos colecciones nuevas y retira las que ya no me aporten.\n(Las novedades y «Lo mejor del año» no se tocan. Mis notas son sobre 10 y puntúo exigente: 6 está bien, 7 muy buena, 8 excelente, 9 extraordinaria, 10 obra maestra, de las películas de mi vida.)` + lists +
     '\n' + L('Otras que he visto', otherSeen) + L('Pendientes en mi lista', pend) + L('Géneros que me gustan', likes.genres.map(g => (GEN.movie.find(x => x[0] === g) || [, ''])[1]).filter(Boolean)) + (likes.text ? `\nMis gustos: ${likes.text}` : '') + (likes.dislike ? `\nNo me gusta: ${likes.dislike}` : '') + (myPlats.length ? `\nMis plataformas: ${myPlats.map(p => p.name).join(', ')}` : '');
   let ok = false;
   try { await navigator.clipboard.writeText(text); ok = true; } catch {}
