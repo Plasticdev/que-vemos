@@ -42,6 +42,10 @@ html[data-theme=dark] .sbtn{background:var(--s2)!important;box-shadow:none!impor
 .fbtn:not(.on){background:var(--s2)}
 body::before{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Sin buscador arriba: solo una franja del color del fondo bajo la barra de estado */
+.top .bar{display:none!important}.top{padding:env(safe-area-inset-top) 0 0!important}
+main.sheet{padding-top:14px}
 </style>
 </head>
 <body>
@@ -461,7 +465,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261213103820';
+const VERSION = '20261213104117';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 const sc = i => i ? (i.score ?? (i.stars ? i.stars * 2 : 0)) : 0;   // nota sobre 10 (las antiguas 5★ cuentan doble)
