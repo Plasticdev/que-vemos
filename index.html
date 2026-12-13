@@ -163,6 +163,8 @@ body::before{display:none}
 .li .po,.li h3{cursor:pointer}
 .lhead{display:flex;align-items:baseline;gap:10px;margin-top:6px}.lhead .sub{margin:0;font-size:14px}
 .csep{flex:none;width:1px;background:var(--line);margin:8px 4px}
+.chip.sel{position:relative;display:inline-flex;align-items:center;gap:4px;padding-right:11px}.chip.sel svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.chip.sel select{position:absolute;inset:0;opacity:0;width:100%;-webkit-appearance:none;appearance:none;font-size:16px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 8px}
 @media(min-width:560px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:900px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .gi{text-align:left;display:flex;flex-direction:column}
@@ -444,7 +446,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261213014410';
+const VERSION = '20261213014631';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 const sc = i => i ? (i.score ?? (i.stars ? i.stars * 2 : 0)) : 0;   // nota sobre 10 (las antiguas 5★ cuentan doble)
@@ -1275,12 +1277,29 @@ function renderList(){
   const seenView = ui.view === 'seen', F = ui.lf;
   $('#listTitle').textContent = seenView ? 'Vistas' : 'Mi lista';
   const chip = (on, attr, label) => `<button class="chip${on ? ' on' : ''}" ${attr}>${label}</button>`;
-  $('#listFilters').innerHTML =
+  const SV = ui.sv || (ui.sv = { band: '', vibe: '', sort: 'best' });
+  $('#listFilters').hidden = !seenView;
+  if (seenView) {
+    const used = VIBES.filter(v => items.some(i => i.seen && i.vibe?.includes(v)));
+    const SORTS = [['best', 'Mejor a peor'], ['worst', 'Peor a mejor'], ['recent', 'Vistas recientes'], ['az', 'Título A–Z'], ['new', 'Más nuevas'], ['old', 'Más antiguas']];
+    $('#listFilters').innerHTML =
+      `<label class="chip sel on"><span>${SORTS.find(s => s[0] === SV.sort)[1]}</span><svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg><select id="svSort">${SORTS.map(([k, n]) => `<option value="${k}"${SV.sort === k ? ' selected' : ''}>${n}</option>`).join('')}</select></label>` +
+      chip(F.type === 'movie', 'data-f="movie"', 'Películas') + chip(F.type === 'tv', 'data-f="tv"', 'Series') + '<span class="csep"></span>' +
+      [['9', '9–10'], ['7', '7–8'], ['5', '5–6'], ['0', '4 o menos'], ['none', 'Sin nota']].map(([k, n]) => chip(SV.band === k, `data-band="${k}"`, n)).join('') +
+      (used.length ? '<span class="csep"></span>' + `<label class="chip sel${SV.vibe ? ' on' : ''}"><span>${SV.vibe ? esc(SV.vibe) : 'Etiqueta'}</span><svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg><select id="svVibe"><option value="">Todas las etiquetas</option>${used.map(v => `<option${SV.vibe === v ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select></label>` : '');
+  } else $('#listFilters').innerHTML =
     (seenView ? '' : chip(F.now, 'data-f="now"', 'Puedo verla ya')) + chip(F.type === 'movie', 'data-f="movie"', 'Películas') + chip(F.type === 'tv', 'data-f="tv"', 'Series') +
     (seenView ? '' : chip(F.short, 'data-f="short"', 'Menos de 2 h')) + '<span class="csep"></span>' +
     chip(ui.sort === 'added', 'data-s="added"', 'Recientes') + chip(ui.sort === 'rating', 'data-s="rating"', seenView ? 'Mi nota' : 'Mejor nota') + (seenView ? '' : chip(ui.sort === 'short', 'data-s="short"', 'Más cortas'));
   let list = items.filter(i => !!i.seen === seenView && (F.type === 'all' || i.type === F.type) && (seenView || ((!F.now || canNow(i)) && (!F.short || (minsOf(i) && minsOf(i) <= 120)))) && (!F.min || (i.rating || 0) >= F.min));
-  if (ui.sort === 'rating') list.sort((a, b) => seenView ? sc(b) - sc(a) || (b.rating || 0) - (a.rating || 0) : (b.rating || 0) - (a.rating || 0));
+  if (seenView) {
+    const band = s => s >= 9 ? '9' : s >= 7 ? '7' : s >= 5 ? '5' : s ? '0' : 'none';
+    list = list.filter(i => (!SV.band || band(sc(i)) === SV.band) && (!SV.vibe || i.vibe?.includes(SV.vibe)));
+    const yr = i => +i.year || 0, by = { best: (a, b) => sc(b) - sc(a) || (b.rating || 0) - (a.rating || 0), worst: (a, b) => (sc(a) || 99) - (sc(b) || 99), recent: (a, b) => (b.added || 0) - (a.added || 0),
+      az: (a, b) => a.title.localeCompare(b.title, 'es'), new: (a, b) => yr(b) - yr(a), old: (a, b) => yr(a) - yr(b) };
+    list.sort(by[SV.sort] || by.best);
+  }
+  else if (ui.sort === 'rating') list.sort((a, b) => seenView ? sc(b) - sc(a) || (b.rating || 0) - (a.rating || 0) : (b.rating || 0) - (a.rating || 0));
   else if (ui.sort === 'short') list.sort((a, b) => (minsOf(a) || 999) - (minsOf(b) || 999));
   else list.sort((a, b) => (b.added || 0) - (a.added || 0));
   const total = items.filter(i => !!i.seen === seenView).length;
@@ -1314,7 +1333,13 @@ $('#listRecs').addEventListener('click', e => {
   const col = e.target.closest('[data-col]'); if (col) { openCol(col.dataset.col); return; }
   const cw = e.target.closest('[data-cw]'); if (cw) openColWork(cw.dataset.cc, +cw.dataset.cw);
 });
+$('#listFilters').addEventListener('change', e => {
+  if (e.target.id === 'svSort') ui.sv.sort = e.target.value;
+  if (e.target.id === 'svVibe') ui.sv.vibe = e.target.value;
+  renderList();
+});
 $('#listFilters').addEventListener('click', e => {
+  const bd = e.target.closest('[data-band]'); if (bd) { ui.sv.band = ui.sv.band === bd.dataset.band ? '' : bd.dataset.band; renderList(); return; }
   const f = e.target.closest('[data-f]'), s = e.target.closest('[data-s]');
   if (f) { const v = f.dataset.f; if (v === 'now') ui.lf.now = !ui.lf.now; else if (v === 'short') ui.lf.short = !ui.lf.short; else ui.lf.type = ui.lf.type === v ? 'all' : v; }
   if (s) ui.sort = s.dataset.s;
