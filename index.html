@@ -139,7 +139,7 @@ main.sheet{padding-top:14px}
 .shelf .shh{margin-top:22px}
 #homeBody>.shelf:first-child .shh{margin-top:10px}
 .pc.sm{flex-basis:170px}
-.pc.xl{flex-basis:calc(100vw - 96px);max-width:460px}.pc.xl .im{border-radius:24px}.pc.xl h3{font-size:18px}.pc.sm .im{border-radius:18px;box-shadow:0 10px 22px var(--sh2)}.pc.sm h3{font-size:14px;margin-top:8px}
+.pc.xl{flex-basis:calc(100vw - 140px);max-width:400px}.pc.xl .im{border-radius:24px}.pc.xl h3{font-size:18px}.pc.sm .im{border-radius:18px;box-shadow:0 10px 22px var(--sh2)}.pc.sm h3{font-size:14px;margin-top:8px}
 .hint{margin:14px 12px 0;max-width:604px;background:var(--s2);border-radius:24px;padding:20px;color:var(--mute);font-size:15px}
 @media(min-width:665px){.hint{margin-inline:auto}}
 .hint b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
@@ -498,7 +498,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261214011142';
+const VERSION = '20261214232529';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 const sc = i => i ? (i.score ?? (i.stars ? i.stars * 2 : 0)) : 0;   // nota sobre 10 (las antiguas 5★ cuentan doble)
