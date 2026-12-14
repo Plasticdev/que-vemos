@@ -498,7 +498,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261214232529';
+const VERSION = '20261214233523';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 const sc = i => i ? (i.score ?? (i.stars ? i.stars * 2 : 0)) : 0;   // nota sobre 10 (las antiguas 5★ cuentan doble)
@@ -1602,23 +1602,23 @@ setTimeout(checkArrivals, 6000);
 /* ---------- Colecciones ---------- */
 const CLAUDE_CHAT = 'https://claude.ai/code/session_01SQtJfKBLzvr8BGhiZSFvPn';
 const COLS = [
-  { id: 'claude', g: 'claude', claude: true, title: 'Recomendadas por Claude', sub: 'sexta tanda, todas por encima de 7,5', blurb: 'Con tu escala exigente en mente: tus dieces (Taxi Driver, Apocalypse Now, Persona, Amarcord, Los Soprano, El viaje de Chihiro) y tus nueves (Buñuel, Bergman, Kieślowski). Más Fellini, Buñuel, Kurosawa y Herzog; Ghibli y la mafia tienen ya su propia colección.', min: 7.5, items: [
-    ['Paths of Glory', 1957, 'Repite: después del 8 a Barry Lyndon y El resplandor, el Kubrick más seco. Un consejo de guerra que indigna.'],
-    ['High and Low', 1963, 'Repite: Kurosawa en clave policiaca. Un secuestro y una investigación contada como un reloj.'],
-    ['The Conformist', 1970, 'Repite: Bertolucci y Storaro. Si las 10 a Taxi Driver y Apocalypse Now van por lo visual, esta es de las más bellas que existen.'],
-    ['Sunset Boulevard', 1950, 'Repite: Wilder y un Hollywood que se devora a sí mismo. Cine negro con un narrador inolvidable.'],
-    ['Ugetsu', 1953, 'Repite: Mizoguchi, fantasmas y guerra. Por tus 8 a Polanski: inquietud bella, sin sustos.'],
-    ['La Strada', 1954, 'Por tu 10 a Amarcord: el Fellini más tierno y desolado, con Giulietta Masina y Anthony Quinn.'],
-    ['The Seventh Seal', 1957, 'Persona es un 10 y Fanny y Alexander un 9: la partida de ajedrez con la Muerte. Bergman esencial.'],
-    ['Viridiana', 1961, 'Por tu 9 a El discreto encanto de la burguesía: Buñuel en España, blasfemo y genial.'],
-    ['Los Olvidados', 1950, 'Buñuel en México: niños de la calle sin consuelo. Neorrealismo con pesadillas surrealistas.'],
-    ['Rashomon', 1950, 'Kurosawa y cuatro versiones de un mismo crimen. Un thriller que te descoloca, en 1950.'],
-    ['Ran', 1985, 'El Rey Lear de Kurosawa a lo grande. Por lo que te arrastra Apocalypse Now: color, batallas y locura.'],
-    ['Fitzcarraldo', 1982, 'Herzog y Kinski subiendo un barco por una montaña en la selva. La pariente alemana de Apocalypse Now.'],
-    ['Aguirre, the Wrath of God', 1972, 'Kinski río abajo hacia la locura. Si Apocalypse Now es un 10, empieza por aquí con Herzog.'],
-    ['Cinema Paradiso', 1988, 'Si Amarcord es un 10: la infancia, el pueblo y el cine. Para emocionarse sin vergüenza.'],
-    ['Opening Night', 1977, 'Cassavetes y Gena Rowlands: una actriz que se rompe antes de un estreno. Por tu 10 a Persona.'],
-    ['The Battle of Algiers', 1966, 'Pontecorvo: la guerra de Argelia filmada como un documental. Tensión de thriller y cine político del bueno.']] },
+  { id: 'claude', g: 'claude', claude: true, title: 'Recomendadas por Claude', sub: 'séptima tanda: más actual, y con series', blurb: 'Las clásicas de la tanda anterior no las tocaste, así que pasan a su propia colección, «Grandes clásicos pendientes». Esta tanda es más actual y mezcla series, que es lo que más estás viendo: Sorogoyen (por Antidisturbios), Fincher, Bong Joon-ho y HBO.', min: 7.5, items: [
+    ['Anatomy of a Fall', 2023, 'Un juicio por la muerte de un marido en la nieve. Thriller de sala con matrimonio dentro, a lo Bergman.'],
+    ['The Beasts', 2022, 'Sorogoyen, el de Antidisturbios (le diste un 8): dos vecinos gallegos y un francés. Tensión que corta.'],
+    ['Parasite', 2019, 'Bong Joon-ho, por tu 9 a Old Boy. Si ya la has visto, márcala; si no, es obligatoria.'],
+    ['The Father', 2020, 'Anthony Hopkins y la demencia contada desde dentro. Te descoloca como Mulholland, pero desde el drama.'],
+    ['Aftersun', 2022, 'Un padre y una hija de vacaciones en Turquía, recordados años después. Pequeña y devastadora.'],
+    ['Society of the Snow', 2023, 'Bayona y los Andes. Supervivencia sin morbo, rodada a lo grande. Está en Netflix.'],
+    ['The Holdovers', 2023, 'Payne y un profesor gruñón en Navidad de 1970. Parece del Nuevo Hollywood; humor y pena a partes iguales.'],
+    ['Roma', 2018, 'Cuarón en blanco y negro: la casa de su infancia. Visualmente brutal, como te gusta.'],
+    ['Perfect Days', 2023, 'Wenders (El amigo americano y París, Texas son dieces) y un limpiador de baños en Tokio. Si te gustó Paterson.'],
+    ['Robot Dreams', 2023, 'Animación española sin diálogos: un perro y un robot en Nueva York. Para el fan de Ghibli que llevas dentro.'],
+    ['Mindhunter', 2017, 'Fincher y los primeros perfiladores del FBI. Si Prisioneros y The Night Of son 8, esta es tuya.', 'tv'],
+    ['Dark', 2017, 'Serie alemana de misterio y viajes en el tiempo en un pueblo. Por tu Galactica y Twin Peaks.', 'tv'],
+    ['Mare of Easttown', 2021, 'Kate Winslet investigando un crimen en un pueblo de Pensilvania. Crimen de HBO del bueno.', 'tv'],
+    ['Band of Brothers', 2001, 'Spielberg y Hanks, la Segunda Guerra Mundial en diez episodios. Si Chernobyl es un 8.', 'tv'],
+    ['Patria', 2020, 'ETA vista desde dos familias de un pueblo. La gran serie española de los últimos años.', 'tv'],
+    ['Slow Horses', 2022, 'Espías caídos en desgracia y Gary Oldman. Thriller británico con mala uva, en tu Apple TV.', 'tv']] },
   { id: 'palma', hidden: true, g: 'prem', title: 'Palmas de Oro', sub: 'Cannes, 2000–2025', blurb: 'Las ganadoras del gran premio de Cannes en lo que va de siglo: del cine social de los Dardenne y Loach al Parásitos de Bong Joon-ho.', items: [
     ['It Was Just an Accident', 2025], ['Anora', 2024], ['Anatomy of a Fall', 2023], ['Triangle of Sadness', 2022], ['Titane', 2021], ['Parasite', 2019], ['Shoplifters', 2018],
     ['The Square', 2017], ['I, Daniel Blake', 2016], ['Dheepan', 2015], ['Winter Sleep', 2014], ['Blue Is the Warmest Color', 2013], ['Amour', 2012], ['The Tree of Life', 2011],
@@ -1639,6 +1639,14 @@ const COLS = [
     ['Blancanieves', 2012], ['No habrá paz para los malvados', 2011], ['Pa negre', 2010], ['Celda 211', 2009], ['Camino', 2008], ['La soledad', 2007], ['Volver', 2006],
     ['La vida secreta de las palabras', 2005], ['Mar adentro', 2004], ['Te doy mis ojos', 2003]] },
   { id: 'trend', g: 'trend', trend: true, title: 'En boca de todos', sub: 'lo más comentado esta semana', blurb: 'Las películas y series de las que más se está hablando ahora mismo, según la actividad de esta semana en TMDB. Se renueva sola cada vez que abres la app.' },
+  { id: 'clasicos', g: 'tema', title: 'Grandes clásicos pendientes', sub: 'para cuando apetezca algo grande', blurb: 'Las que te propuse y aún no has tocado: Fellini, Bergman, Buñuel, Kurosawa, Kubrick, Wilder y Herzog. Sin prisa, para noches con calma.', items: [
+    ['La Strada', 1954], ['The Seventh Seal', 1957], ['Viridiana', 1961], ['Los Olvidados', 1950], ['Rashomon', 1950], ['Ran', 1985],
+    ['Paths of Glory', 1957], ['High and Low', 1963], ['The Conformist', 1970], ['Sunset Boulevard', 1950], ['Ugetsu', 1953], ['Fitzcarraldo', 1982],
+    ['Aguirre, the Wrath of God', 1972], ['Cinema Paradiso', 1988], ['Opening Night', 1977], ['The Battle of Algiers', 1966]] },
+  { id: 'espana', g: 'tema', title: 'Cine español con nervio', sub: 'de Antidisturbios a La isla mínima', blurb: 'Por tu 8 a Antidisturbios y tu 7 a La isla mínima: thriller y drama español con garra, de Sorogoyen, Rodríguez y Urbizu a los clásicos de Erice, Saura y Berlanga.', items: [
+    ['May God Save Us', 2016], ['The Realm', 2018], ['Cell 211', 2009], ['The Fury of a Patient Man', 2016], ['No Rest for the Wicked', 2011], ['Prison 77', 2022],
+    ['Tesis', 1996], ['The Day of the Beast', 1995], ['Mondays in the Sun', 2002], ['The Spirit of the Beehive', 1973], ['Cría Cuervos', 1976], ['The Executioner', 1963],
+    ['Plácido', 1961], ['Alcarràs', 2022], ['20,000 Species of Bees', 2023], ['Undercover', 2024], ['The 47', 2024]] },
   { id: 'ghibli', g: 'tema', title: 'Ghibli y anime de autor', sub: 'por tu 10 a El viaje de Chihiro', blurb: 'Le diste un 10 a Chihiro, un 9 a Totoro y un 8 a Porco Rosso: el resto de Miyazaki y Takahata, y el anime de autor que viene detrás (Satoshi Kon, Otomo, Hosoda, Shinkai).', items: [
     ['Nausicaä of the Valley of the Wind', 1984], ['Castle in the Sky', 1986], ['Grave of the Fireflies', 1988], ['Kiki\'s Delivery Service', 1989], ['Only Yesterday', 1991], ['Princess Mononoke', 1997],
     ['Whisper of the Heart', 1995], ['Howl\'s Moving Castle', 2004], ['The Wind Rises', 2013], ['The Tale of the Princess Kaguya', 2013], ['When Marnie Was There', 2014], ['The Boy and the Heron', 2023],
@@ -1651,7 +1659,7 @@ const COLS = [
     ['Alice in the Cities', 1974], ['Kings of the Road', 1976], ['Il Sorpasso', 1962], ['Two-Lane Blacktop', 1971], ['Badlands', 1973], ['Stranger Than Paradise', 1984],
     ['Down by Law', 1986], ['Vagabond', 1985], ['Wild at Heart', 1990], ['Thelma & Louise', 1991], ['Central Station', 1998], ['Kikujiro', 1999],
     ['Y Tu Mamá También', 2001], ['The Motorcycle Diaries', 2004], ['Broken Flowers', 2005], ['Little Miss Sunshine', 2006], ['Nebraska', 2013], ['Drive My Car', 2021]] },
-  { id: 'satira', g: 'tema', title: 'Comedia negra y sátira', sub: 'para reírse con mala uva', blurb: 'Por tus 8 a El ser querido y ¿Teléfono rojo? y tu 9 a Cómo ser John Malkovich: comedias que muerden, de Buñuel y Ealing a los Coen, Lanthimos y Östlund.', items: [
+  { id: 'satira', hidden: true, g: 'tema', title: 'Comedia negra y sátira', sub: 'para reírse con mala uva', blurb: 'Por tus 8 a El ser querido y ¿Teléfono rojo? y tu 9 a Cómo ser John Malkovich: comedias que muerden, de Buñuel y Ealing a los Coen, Lanthimos y Östlund.', items: [
     ['Kind Hearts and Coronets', 1949], ['The Ladykillers', 1955], ['The Exterminating Angel', 1962], ['The Discreet Charm of the Bourgeoisie', 1972], ['Brazil', 1985], ['Withnail and I', 1987],
     ['Rushmore', 1998], ['Election', 1999], ['Burn After Reading', 2008], ['A Serious Man', 2009], ['In Bruges', 2008], ['Dogtooth', 2009],
     ['Force Majeure', 2014], ['The Lobster', 2015], ['Toni Erdmann', 2016], ['The Square', 2017], ['The Death of Stalin', 2017], ['The Favourite', 2018], ['Triangle of Sadness', 2022], ['The Phantom of Liberty', 1974], ['That Obscure Object of Desire', 1977]] },
@@ -1734,7 +1742,7 @@ async function loadCol(c){
   if (colData[c.id]) return colData[c.id];
   let works;
   if (c.items) {
-    works = (await Promise.all(c.items.map(([t, y, n]) => resolveTitle(t, y, c.tv).then(w => w && (n ? { ...w, note: n } : w))))).filter(Boolean);
+    works = (await Promise.all(c.items.map(([t, y, n, k]) => resolveTitle(t, y, c.tv || k === 'tv').then(w => w && (n ? { ...w, note: n } : w))))).filter(Boolean);
     if (c.min && !D) works = works.filter(w => !w.vote_average || w.vote_average >= c.min);
   }
   else if (D) works = [];
