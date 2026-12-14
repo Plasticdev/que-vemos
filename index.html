@@ -498,7 +498,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const D = window.DEMO || null;
-const VERSION = '20261214000614';
+const VERSION = '20261214011142';
 let items = store.get('quevemos.items', null);
 if (!items) items = D ? D.start.map(s => Object.assign(structuredClone(D.catalog.find(c => c.id === s.id)), s)) : [];
 const sc = i => i ? (i.score ?? (i.stars ? i.stars * 2 : 0)) : 0;   // nota sobre 10 (las antiguas 5★ cuentan doble)
@@ -1602,23 +1602,23 @@ setTimeout(checkArrivals, 6000);
 /* ---------- Colecciones ---------- */
 const CLAUDE_CHAT = 'https://claude.ai/code/session_01SQtJfKBLzvr8BGhiZSFvPn';
 const COLS = [
-  { id: 'claude', g: 'claude', claude: true, title: 'Recomendadas por Claude', sub: 'quinta tanda, todas por encima de 7,5', blurb: 'Tras tus dieces a Gritos y susurros y No amarás y el 9 a Barry Lyndon: más Bergman de cámara, Kubrick, clásicos que se ven como thrillers y algo de comedia con colmillo. Kieślowski, Wong Kar-wai y Scorsese se mudan a sus colecciones.', min: 7.5, items: [
-    ['Autumn Sonata', 1978, 'Si Gritos y susurros es un 10: Ingrid Bergman y Liv Ullmann, madre e hija, una sola noche de cuentas pendientes.'],
-    ['Scenes from a Marriage', 1974, 'Bergman diseccionando una pareja durante diez años. Cámara pegada a las caras, como en Persona.'],
-    ['Hour of the Wolf', 1968, 'El Bergman más cercano al terror: un pintor y sus demonios en una isla. Onírica, para fans de Lynch.'],
-    ['Paths of Glory', 1957, 'Después del 9 a Barry Lyndon: Kubrick y un consejo de guerra en la Primera Guerra Mundial. Seca y perfecta.'],
-    ['The Night of the Hunter', 1955, 'Un predicador asesino persigue a dos niños por el río. Un cuento de pesadilla que anticipa a Lynch.'],
-    ['Ugetsu', 1953, 'Mizoguchi: fantasmas, guerra y ambición en el Japón feudal. Terror de atmósfera, como el que te gusta.'],
-    ['High and Low', 1963, 'Kurosawa en clave de thriller: un secuestro, un rescate y una investigación policial milimétrica.'],
-    ['Army of Shadows', 1969, 'Melville y la Resistencia francesa contada como cine negro. Fría, tensa y devastadora.'],
-    ['The Conformist', 1970, 'Bertolucci y Storaro: un fascista que solo quiere ser normal. Visualmente de las más bellas que existen.'],
-    ['Sunset Boulevard', 1950, 'Wilder y Hollywood devorándose a sí mismo. Cine negro con una de las mejores entradas de la historia.'],
-    ['The Apartment', 1960, 'Wilder otra vez, en comedia triste: Jack Lemmon presta su piso a sus jefes. Divertida y desoladora.'],
-    ['To Be or Not to Be', 1942, 'Lubitsch se ríe de los nazis en plena guerra. Si ¿Teléfono rojo? te dio un 8, esta es su abuela.'],
-    ['I Vitelloni', 1953, 'El Fellini de antes de Amarcord: cinco vagos en un pueblo costero que no se atreven a crecer.'],
-    ['The White Ribbon', 2009, 'Haneke, tras tus 8 a Caché y Amor: un pueblo alemán antes de la Gran Guerra y una violencia que nadie explica.'],
-    ['Once Upon a Time in the West', 1968, 'Leone y Morricone: el western convertido en ópera. Si te va Apocalypse Now, esto es cine a lo grande.'],
-    ['Spider-Man: Across the Spider-Verse', 2023, 'Le diste un 8 a la primera: la segunda es aún más loca visualmente. Para una noche ligera.']] },
+  { id: 'claude', g: 'claude', claude: true, title: 'Recomendadas por Claude', sub: 'sexta tanda, todas por encima de 7,5', blurb: 'Con tu escala exigente en mente: tus dieces (Taxi Driver, Apocalypse Now, Persona, Amarcord, Los Soprano, El viaje de Chihiro) y tus nueves (Buñuel, Bergman, Kieślowski). Más Fellini, Buñuel, Kurosawa y Herzog; Ghibli y la mafia tienen ya su propia colección.', min: 7.5, items: [
+    ['Paths of Glory', 1957, 'Repite: después del 8 a Barry Lyndon y El resplandor, el Kubrick más seco. Un consejo de guerra que indigna.'],
+    ['High and Low', 1963, 'Repite: Kurosawa en clave policiaca. Un secuestro y una investigación contada como un reloj.'],
+    ['The Conformist', 1970, 'Repite: Bertolucci y Storaro. Si las 10 a Taxi Driver y Apocalypse Now van por lo visual, esta es de las más bellas que existen.'],
+    ['Sunset Boulevard', 1950, 'Repite: Wilder y un Hollywood que se devora a sí mismo. Cine negro con un narrador inolvidable.'],
+    ['Ugetsu', 1953, 'Repite: Mizoguchi, fantasmas y guerra. Por tus 8 a Polanski: inquietud bella, sin sustos.'],
+    ['La Strada', 1954, 'Por tu 10 a Amarcord: el Fellini más tierno y desolado, con Giulietta Masina y Anthony Quinn.'],
+    ['The Seventh Seal', 1957, 'Persona es un 10 y Fanny y Alexander un 9: la partida de ajedrez con la Muerte. Bergman esencial.'],
+    ['Viridiana', 1961, 'Por tu 9 a El discreto encanto de la burguesía: Buñuel en España, blasfemo y genial.'],
+    ['Los Olvidados', 1950, 'Buñuel en México: niños de la calle sin consuelo. Neorrealismo con pesadillas surrealistas.'],
+    ['Rashomon', 1950, 'Kurosawa y cuatro versiones de un mismo crimen. Un thriller que te descoloca, en 1950.'],
+    ['Ran', 1985, 'El Rey Lear de Kurosawa a lo grande. Por lo que te arrastra Apocalypse Now: color, batallas y locura.'],
+    ['Fitzcarraldo', 1982, 'Herzog y Kinski subiendo un barco por una montaña en la selva. La pariente alemana de Apocalypse Now.'],
+    ['Aguirre, the Wrath of God', 1972, 'Kinski río abajo hacia la locura. Si Apocalypse Now es un 10, empieza por aquí con Herzog.'],
+    ['Cinema Paradiso', 1988, 'Si Amarcord es un 10: la infancia, el pueblo y el cine. Para emocionarse sin vergüenza.'],
+    ['Opening Night', 1977, 'Cassavetes y Gena Rowlands: una actriz que se rompe antes de un estreno. Por tu 10 a Persona.'],
+    ['The Battle of Algiers', 1966, 'Pontecorvo: la guerra de Argelia filmada como un documental. Tensión de thriller y cine político del bueno.']] },
   { id: 'palma', hidden: true, g: 'prem', title: 'Palmas de Oro', sub: 'Cannes, 2000–2025', blurb: 'Las ganadoras del gran premio de Cannes en lo que va de siglo: del cine social de los Dardenne y Loach al Parásitos de Bong Joon-ho.', items: [
     ['It Was Just an Accident', 2025], ['Anora', 2024], ['Anatomy of a Fall', 2023], ['Triangle of Sadness', 2022], ['Titane', 2021], ['Parasite', 2019], ['Shoplifters', 2018],
     ['The Square', 2017], ['I, Daniel Blake', 2016], ['Dheepan', 2015], ['Winter Sleep', 2014], ['Blue Is the Warmest Color', 2013], ['Amour', 2012], ['The Tree of Life', 2011],
@@ -1639,6 +1639,14 @@ const COLS = [
     ['Blancanieves', 2012], ['No habrá paz para los malvados', 2011], ['Pa negre', 2010], ['Celda 211', 2009], ['Camino', 2008], ['La soledad', 2007], ['Volver', 2006],
     ['La vida secreta de las palabras', 2005], ['Mar adentro', 2004], ['Te doy mis ojos', 2003]] },
   { id: 'trend', g: 'trend', trend: true, title: 'En boca de todos', sub: 'lo más comentado esta semana', blurb: 'Las películas y series de las que más se está hablando ahora mismo, según la actividad de esta semana en TMDB. Se renueva sola cada vez que abres la app.' },
+  { id: 'ghibli', g: 'tema', title: 'Ghibli y anime de autor', sub: 'por tu 10 a El viaje de Chihiro', blurb: 'Le diste un 10 a Chihiro, un 9 a Totoro y un 8 a Porco Rosso: el resto de Miyazaki y Takahata, y el anime de autor que viene detrás (Satoshi Kon, Otomo, Hosoda, Shinkai).', items: [
+    ['Nausicaä of the Valley of the Wind', 1984], ['Castle in the Sky', 1986], ['Grave of the Fireflies', 1988], ['Kiki\'s Delivery Service', 1989], ['Only Yesterday', 1991], ['Princess Mononoke', 1997],
+    ['Whisper of the Heart', 1995], ['Howl\'s Moving Castle', 2004], ['The Wind Rises', 2013], ['The Tale of the Princess Kaguya', 2013], ['When Marnie Was There', 2014], ['The Boy and the Heron', 2023],
+    ['Akira', 1988], ['Ghost in the Shell', 1995], ['Millennium Actress', 2001], ['Tokyo Godfathers', 2003], ['Wolf Children', 2012], ['Your Name.', 2016], ['A Silent Voice', 2016]] },
+  { id: 'mafia', g: 'tema', title: 'Mafia y crimen a lo grande', sub: 'para después de Los Soprano', blurb: 'Los Soprano es un 10: las grandes sagas del crimen, de Coppola y Scorsese a Leone, De Palma, Mann y Garrone.', items: [
+    ['The Godfather', 1972], ['The Godfather Part II', 1974], ['Once Upon a Time in America', 1984], ['Scarface', 1983], ['The Untouchables', 1987], ['Miller\'s Crossing', 1990],
+    ['Goodfellas', 1990], ['Carlito\'s Way', 1993], ['Casino', 1995], ['Heat', 1995], ['Donnie Brasco', 1997], ['Jackie Brown', 1997],
+    ['A History of Violence', 2005], ['Eastern Promises', 2007], ['Gomorrah', 2008], ['A Prophet', 2009], ['The Irishman', 2019]] },
   { id: 'road', g: 'tema', title: 'En la carretera', sub: 'de París, Texas a Una historia verdadera', blurb: 'Tus dieces y nueves tienen mucho de viaje: Wenders, Lynch, Fresas salvajes. Road movies de todas partes, de Wenders y Varda a Kiarostami, Kitano o Alexander Payne.', items: [
     ['Alice in the Cities', 1974], ['Kings of the Road', 1976], ['Il Sorpasso', 1962], ['Two-Lane Blacktop', 1971], ['Badlands', 1973], ['Stranger Than Paradise', 1984],
     ['Down by Law', 1986], ['Vagabond', 1985], ['Wild at Heart', 1990], ['Thelma & Louise', 1991], ['Central Station', 1998], ['Kikujiro', 1999],
@@ -1646,13 +1654,13 @@ const COLS = [
   { id: 'satira', g: 'tema', title: 'Comedia negra y sátira', sub: 'para reírse con mala uva', blurb: 'Por tus 8 a El ser querido y ¿Teléfono rojo? y tu 9 a Cómo ser John Malkovich: comedias que muerden, de Buñuel y Ealing a los Coen, Lanthimos y Östlund.', items: [
     ['Kind Hearts and Coronets', 1949], ['The Ladykillers', 1955], ['The Exterminating Angel', 1962], ['The Discreet Charm of the Bourgeoisie', 1972], ['Brazil', 1985], ['Withnail and I', 1987],
     ['Rushmore', 1998], ['Election', 1999], ['Burn After Reading', 2008], ['A Serious Man', 2009], ['In Bruges', 2008], ['Dogtooth', 2009],
-    ['Force Majeure', 2014], ['The Lobster', 2015], ['Toni Erdmann', 2016], ['The Square', 2017], ['The Death of Stalin', 2017], ['The Favourite', 2018], ['Triangle of Sadness', 2022]] },
-  { id: 'series', g: 'tema', tv: true, title: 'Series de autor', sub: 'cine en formato largo', blurb: 'Por tu 8 a Twin Peaks: series hechas por cineastas o con ambición de cine. Kieślowski, Bergman, Von Trier, Sorrentino, Fassbinder, Jane Campion y las grandes de HBO.', items: [
+    ['Force Majeure', 2014], ['The Lobster', 2015], ['Toni Erdmann', 2016], ['The Square', 2017], ['The Death of Stalin', 2017], ['The Favourite', 2018], ['Triangle of Sadness', 2022], ['The Phantom of Liberty', 1974], ['That Obscure Object of Desire', 1977]] },
+  { id: 'series', g: 'tema', tv: true, title: 'Series de autor', sub: 'cine en formato largo', blurb: 'Con Los Soprano en 10 y Bajo escucha en 8, más drama de HBO y del bueno. Por tu 8 a Twin Peaks: series hechas por cineastas o con ambición de cine. Kieślowski, Bergman, Von Trier, Sorrentino, Fassbinder, Jane Campion y las grandes de HBO.', items: [
     ['Twin Peaks', 1990], ['Dekalog', 1989], ['Scenes from a Marriage', 1973], ['Berlin Alexanderplatz', 1980], ['The Kingdom', 1994], ['The Young Pope', 2016],
     ['Top of the Lake', 2013], ['The Leftovers', 2014], ['The Knick', 2014], ['True Detective', 2014], ['Fargo', 2014], ['Ripley', 2024],
     ['Severance', 2022], ['The Sopranos', 1999], ['The Wire', 2002], ['Mad Men', 2007], ['Better Call Saul', 2015], ['Succession', 2018],
-    ['Babylon Berlin', 2017], ['Shōgun', 2024]] },
-  { id: 'seriesc', g: 'tema', tv: true, title: 'Series con mala uva', sub: 'comedia rara y negra', blurb: 'La versión en serie de El ser querido y Cómo ser John Malkovich: comedias incómodas, absurdas o directamente extrañas.', items: [
+    ['Babylon Berlin', 2017], ['Shōgun', 2024], ['Deadwood', 2004], ['Six Feet Under', 2001], ['Boardwalk Empire', 2010], ['Oz', 1997], ['Gomorrah', 2014], ['Chernobyl', 2019], ['The Bureau', 2015], ['Show Me a Hero', 2015]] },
+  { id: 'seriesc', hidden: true, g: 'tema', tv: true, title: 'Series con mala uva', sub: 'comedia rara y negra', blurb: 'La versión en serie de El ser querido y Cómo ser John Malkovich: comedias incómodas, absurdas o directamente extrañas.', items: [
     ['The Rehearsal', 2022], ['Nathan for You', 2013], ['Atlanta', 2016], ['Fleabag', 2016], ['Barry', 2018], ['Curb Your Enthusiasm', 2000],
     ['The Office', 2001], ['Peep Show', 2003], ['Arrested Development', 2003], ['Louie', 2010], ['Veep', 2012], ['Review', 2014],
     ['What We Do in the Shadows', 2019], ['Russian Doll', 2019], ['Search Party', 2016], ['I Think You Should Leave with Tim Robinson', 2019]] },
@@ -1674,7 +1682,7 @@ const COLS = [
     ['Bonnie and Clyde', 1967], ['Easy Rider', 1969], ['Midnight Cowboy', 1969], ['Five Easy Pieces', 1970], ['McCabe & Mrs. Miller', 1971], ['The Last Picture Show', 1971],
     ['The French Connection', 1971], ['Klute', 1971], ['Harold and Maude', 1971], ['The Long Goodbye', 1973], ['Mean Streets', 1973], ['Serpico', 1973],
     ['The Parallax View', 1974], ['Dog Day Afternoon', 1975], ['Nashville', 1975], ['Three Days of the Condor', 1975], ['Network', 1976], ['All the President\'s Men', 1976],
-    ['A Woman Under the Influence', 1974], ['The Conversation', 1974], ['Taxi Driver', 1976], ['The Deer Hunter', 1978], ['Days of Heaven', 1978], ['Being There', 1979], ['Apocalypse Now', 1979], ['Raging Bull', 1980], ['The King of Comedy', 1982]] },
+    ['A Woman Under the Influence', 1974], ['The Conversation', 1974], ['Taxi Driver', 1976], ['The Deer Hunter', 1978], ['Days of Heaven', 1978], ['Being There', 1979], ['Apocalypse Now', 1979], ['Raging Bull', 1980], ['The King of Comedy', 1982], ['The Godfather Part II', 1974], ['The Exorcist', 1973], ['Paper Moon', 1973], ['Alice Doesn\'t Live Here Anymore', 1974]] },
   { id: 'nv', hidden: true, g: 'tema', title: 'Truffaut y la Nouvelle Vague', sub: 'empezando por Antoine Doinel', blurb: 'Rehecha a partir de tu 9 a Los cuatrocientos golpes: primero la saga de Antoine Doinel y el Truffaut más emocional; luego lo mejor de Godard, Varda, Resnais y Rohmer.', items: [
     ['Les Quatre Cents Coups', 1959], ['Antoine and Colette', 1962], ['Stolen Kisses', 1968], ['Bed and Board', 1970], ['Love on the Run', 1979], ['Shoot the Piano Player', 1960],
     ['Jules and Jim', 1962], ['The Soft Skin', 1964], ['The Wild Child', 1970], ['Day for Night', 1973], ['The Last Metro', 1980], ['The Woman Next Door', 1981],
@@ -1684,13 +1692,13 @@ const COLS = [
     ['Mulholland Drive', 2001], ['Oldboy', 2003], ['Caché', 2005], ['Prisoners', 2013], ['Nightcrawler', 2014],
     ['Memories of Murder', 2003], ['Mother', 2009], ['The Chaser', 2008], ['I Saw the Devil', 2010], ['Sympathy for Mr. Vengeance', 2002], ['Lady Vengeance', 2005], ['The Handmaiden', 2016],
     ['Burning', 2018], ['Decision to Leave', 2022], ['Funny Games', 1997], ['Elle', 2016], ['Insomnia', 1997], ['The Vanishing', 1988],
-    ['Les Diaboliques', 1955], ['The Wages of Fear', 1953], ['Vertigo', 1958], ['Blow Out', 1981], ['The Conversation', 1974], ['Zodiac', 2007], ['Le Samouraï', 1967], ['The Third Man', 1949]] },
-  { id: 'terror', g: 'tema', title: 'Terror de autor', sub: 'inquietud antes que sustos', blurb: 'Rehecha desde cero: El faro es tu mejor nota en terror y lo de género se queda en 5 y 6. Así que terror lento, psicológico y bello, de Polanski y Roeg al Japón clásico y la Corea de hoy.', items: [
+    ['Les Diaboliques', 1955], ['The Wages of Fear', 1953], ['Vertigo', 1958], ['Blow Out', 1981], ['The Conversation', 1974], ['Zodiac', 2007], ['Le Samouraï', 1967], ['The Third Man', 1949], ['Chinatown', 1974], ['Mystic River', 2003], ['The Secret in Their Eyes', 2009], ['Incendies', 2010]] },
+  { id: 'terror', g: 'tema', title: 'Terror de autor', sub: 'inquietud antes que sustos', blurb: 'Tus 8 a La semilla del diablo, Repulsión y El quimérico inquilino lo dejan claro: lo tuyo es el terror psicológico y paranoico. Rehecha desde cero: El faro es tu mejor nota en terror y lo de género se queda en 5 y 6. Así que terror lento, psicológico y bello, de Polanski y Roeg al Japón clásico y la Corea de hoy.', items: [
     ['The Lighthouse', 2019], ['Don\'t Look Now', 1973], ['Rosemary\'s Baby', 1968], ['Repulsion', 1965], ['The Tenant', 1976], ['The Innocents', 1961],
     ['The Haunting', 1963], ['Eyes Without a Face', 1960], ['Carnival of Souls', 1962], ['Vampyr', 1932], ['Häxan', 1922], ['Picnic at Hanging Rock', 1975],
     ['Kwaidan', 1964], ['Onibaba', 1964], ['Kuroneko', 1968], ['Cure', 1997], ['The Wailing', 2016], ['Thirst', 2009],
     ['Who Can Kill a Child?', 1976], ['Arrebato', 1979], ['Under the Shadow', 2016], ['Thelma', 2017], ['A Girl Walks Home Alone at Night', 2014], ['Saint Maud', 2019],
-    ['Enys Men', 2022], ['I Saw the TV Glow', 2024]] },
+    ['Enys Men', 2022], ['I Saw the TV Glow', 2024], ['The Others', 2001], ['Seconds', 1966], ['Images', 1972], ['Audition', 1999], ['Dark Water', 2002]] },
   { id: 'exist', g: 'tema', title: 'Existencialismo y cine', sub: 'Sentido, vacío, muerte', blurb: 'Películas que se preguntan para qué vivimos: el silencio de Dios en Bergman, la incomunicación en Antonioni, la búsqueda en Tarkovski o Kiarostami.', items: [
     ['Ikiru', 1952], ['The Seventh Seal', 1957], ['Wild Strawberries', 1957], ['L\'Avventura', 1960], ['La Dolce Vita', 1960], ['La Notte', 1961], ['L\'Eclisse', 1962],
     ['Ordet', 1955], ['Through a Glass Darkly', 1961], ['Winter Light', 1963], ['8½', 1963], ['The Fire Within', 1963], ['Persona', 1966], ['Solaris', 1972], ['The Passenger', 1975], ['Mirror', 1975], ['Stalker', 1979],
